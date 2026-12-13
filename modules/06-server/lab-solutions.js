@@ -25,7 +25,7 @@ const JS_LABS=[
 ['Доп.','URL — повторение ЛР1',()=>{const re=/^https?:\/\/(?:[\w-]+\.)+[a-z]{2,}(?::\d{1,5})?(?:[/?#][^\s]*)?$/i;return ['https://example.org','not-a-url'].map(x=>[x,re.test(x)]);}],
 ]},
 {n:3,title:'Функции, HTML, объекты',tasks:[
-['1','Десятичная запятая',()=>{const parse=s=>Number(s.trim().replace(',','.'));return ['3,14',parse('3,14'),'2.5',parse('2.5')];}],
+['1','Из дюймов в сантиметры',()=>{function convert(raw){const value=raw.trim().replace(',','.');if(!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(value)||!Number.isFinite(Number(value)*2.54))return 'Введите длину';return Number((Number(value)*2.54).toFixed(8));}return ['2,5','2.5','0','abc'].map(inches=>({inches,cm:convert(inches)}));}],
 ['2','Тригонометрическая таблица',()=>{return [0,15,30,45,60,75,90].map(x=>{let r=x*Math.PI/180;return {x,sin:+Math.sin(r).toFixed(6),cos:+Math.cos(r).toFixed(6),tg:x===90?'не определён':+Math.tan(r).toFixed(6)};});}],
 ['3','Двоичное число',()=>{const binary=s=>{if(!/^[01]+$/.test(s))throw Error('Не двоичное число');return [...s].reduce((a,b)=>a*2+Number(b),0);};return ['110011','111'].map(x=>[x,binary(x)]);}],
 ['4а','Метод бисекции',()=>{const bisect=(f,a,b,eps)=>{if(f(a)*f(b)>0)return 'Нет смены знака';if(f(a)===0)return a;if(f(b)===0)return b;while(b-a>eps){let m=(a+b)/2;if(f(m)===0)return m;if(f(a)*f(m)<=0)b=m;else a=m;}return (a+b)/2;};return [bisect(x=>x*x-Math.cos(x),0,1,.001),bisect(x=>x**4+1.5-Math.sin(x),0,1,.001),'Вторая функция ≥ 0.5: корней на [0,1] нет.'];}],
