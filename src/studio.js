@@ -59,6 +59,10 @@ function workRows(items,editable=false){
 function subjectPage(s){
  const tasks=entries().filter(e=>e.s.id===s.id);
  return actionLink('← Предметы','#/subjects','text-link')+'<div class="page-heading"><h1>'+esc(s.title)+'</h1><p>'+esc(s.teacher)+' · '+esc(s.form)+'</p></div>'+
+ (s.id==='db'||s.id==='server'?'<section class="panel"><h2>Практикум</h2><div class="actions">'+
+ (s.id==='db'?actionLink('ЛР 9–12 · схема и 16 запросов','./practicum.html#db','btn'):
+ actionLink('ЛР 1–6 · выполнить JavaScript','./practicum.html#server','btn')+actionLink('ЛР 8–10 · запуск серверов','./practicum.html#node'))+
+ '</div></section>':'')+
  subjectTools(s)+
  (tasks.length?'<section class="panel"><h2>Работы и практика</h2>'+workRows(tasks)+'</section>':'<section class="panel"><p>Уточните нормативы или индивидуальное задание у преподавателя.</p></section>')+
  '<details class="panel resources"><summary>Учебные материалы</summary><div class="actions">'+(s.id==='pe'?'<button class="tool" data-file="docs/08-physical-education.md">Справка по ОФП / СМГ</button>':actionLink('Файлы и исходники','#/'+s.id+'/code/0')+actionLink('Комплект для сдачи','#/'+s.id+'/deliver/0'))+
