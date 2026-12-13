@@ -1,6 +1,6 @@
 const menu=[['home','Главная'],['subjects','Предметы'],['audit','План сдачи']];
 const EXTRA=['home','subjects','pe','audit','workspace','catalog','projects','docs','defense','settings'];
-const pe = {id:'pe',short:'Физическая культура',title:'Физическая культура (ОФП/СМГ)',teacher:'Преподаватель уточняется',form:'Зачёт',status:'Требования уточняются',labs:[]};
+const pe = {id:'pe',short:'Физическая культура',title:'Физическая культура (ОФП/СМГ)',teacher:'Сопрунов Н. И.',form:'Зачёт',status:'Требования уточняются',labs:[]};
 const allSubjects = ()=>[...SUBJECTS,pe];
 const entries = ()=>SUBJECTS.flatMap(s=>s.labs.map(([n,title,detail],i)=>({s,i,n,title,detail,route:'#/'+s.id+'/demo/'+i})));
 const actionLink=(label,route,cls='btn secondary')=>'<a class="'+cls+'" href="'+esc(route)+'">'+esc(label)+'</a>';
@@ -59,7 +59,8 @@ function workRows(items,editable=false){
 function subjectPage(s){
  const tasks=entries().filter(e=>e.s.id===s.id);
  return actionLink('← Предметы','#/subjects','text-link')+'<div class="page-heading"><h1>'+esc(s.title)+'</h1><p>'+esc(s.teacher)+' · '+esc(s.form)+'</p></div>'+
- (tasks.length?'<section class="panel"><h2>Работы и практика</h2>'+workRows(tasks)+'</section>':'<section class="panel"><p>Преподаватель и требования к зачёту уточняются.</p></section>')+
+ subjectTools(s)+
+ (tasks.length?'<section class="panel"><h2>Работы и практика</h2>'+workRows(tasks)+'</section>':'<section class="panel"><p>Уточните нормативы или индивидуальное задание у преподавателя.</p></section>')+
  '<details class="panel resources"><summary>Учебные материалы</summary><div class="actions">'+(s.id==='pe'?'<button class="tool" data-file="docs/08-physical-education.md">Справка по ОФП / СМГ</button>':actionLink('Файлы и исходники','#/'+s.id+'/code/0')+actionLink('Комплект для сдачи','#/'+s.id+'/deliver/0'))+
  (s.id==='std'?actionLink('Вариант № 3 и отчёт Word','./kanygin.html'):'')+(['db','isit','design'].includes(s.id)?actionLink('Реестр обращений','#/workspace'):'')+'</div></details>';
 }
@@ -123,7 +124,8 @@ function renderStudio(){
  if(!subject||subject==='home')C.innerHTML=overview();
  else if(['subjects','catalog','docs'].includes(subject))C.innerHTML='<div class="page-heading"><h1>Предметы</h1></div>'+cards();
  else if(['settings','audit'].includes(subject)){C.innerHTML=submissionPlan();bindPlan()}
- else if(subject==='pe')C.innerHTML=subjectPage(pe);
+ else if(subject==='pe'){C.innerHTML=subjectPage(pe);bindSubjectTools()}
+ else if(tab==='labs' && SUBJECTS.some(s=>s.id===subject)){C.innerHTML=subjectPage(SUBJECTS.find(s=>s.id===subject));bindSubjectTools()}
  else if(subject==='defense')showDefense();
  else if(['projects','workspace'].includes(subject)){workspace();C.insertAdjacentHTML('afterbegin',actionLink('← Базы данных',routeFor(SUBJECTS[0]),'text-link'))}
  else return false;
@@ -135,4 +137,103 @@ function initStudio(){
  function search(){const q=input.value.trim().toLocaleLowerCase('ru');const items=[...allSubjects().map(s=>[s.title,s.teacher+' · '+s.form,routeFor(s)]),...entries().map(e=>[e.title,e.s.short+' · '+e.n,e.route]),...Object.keys(FILES).map(k=>[FILES[k].name,k,null,k])].filter(x=>x.slice(0,2).join(' ').toLocaleLowerCase('ru').includes(q)).slice(0,40);
  $('#matches').innerHTML=items.map(([title,meta,href,file])=>href?'<a class="list-item" href="'+esc(href)+'"><span><b>'+esc(title)+'</b><small>'+esc(meta)+'</small></span></a>':'<button class="list-item" data-file="'+esc(file)+'"><span><b>'+esc(title)+'</b><small>'+esc(meta)+'</small></span></button>').join('')||'<p class="empty">Совпадений нет</p>';bindFiles()}
  $('#globalSearch').onclick=()=>{input.value='';search();dialog.showModal();input.focus()};input.oninput=search;$('#matches').onclick=()=>dialog.close();document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(!dialog.open)$('#globalSearch').click()}});
+}
+
+// Extra journal topics are practice aids, never graded assignments.
+const serverExample = `#:sdk Microsoft.NET.Sdk.Web
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using System.Xml.Linq;
+
+var app = WebApplication.CreateBuilder(args).Build();
+app.MapGet("/requests", (string? status) =>
+{
+    var rows = new[] { (Id: 101, Status: "open"), (Id: 102, Status: "closed"),
+                       (Id: 103, Status: "open") };
+    var xml = new XElement("requests");
+    foreach (var row in rows)
+        if (status == null || status == row.Status)
+            xml.Add(new XElement("request", new XAttribute("id", row.Id),
+                                  new XAttribute("status", row.Status)));
+    return Results.Text(xml.ToString(), "application/xml");
+});
+app.Run("http://127.0.0.1:5080");
+`;
+const prologExample = `PREDICATES
+    nondeterm ticket(integer, symbol, symbol)
+    nondeterm pending(integer)
+CLAUSES
+    ticket(101, open, high).
+    ticket(102, closed, high).
+    ticket(103, open, normal).
+    pending(Id) :- ticket(Id, open, high).
+GOAL
+    pending(Id), write(Id), nl, fail.
+`;
+
+function subjectTools(s) {
+ const url = new URL(routeFor(s), location.href);
+ url.search = '';
+ const share = location.protocol === 'file:' ? '' :
+   '<div class="actions"><button class="tool" data-share-subject>Скопировать ссылку на предмет</button>'+
+   '<input readonly hidden aria-label="Прямая ссылка" style="max-width:100%" value="'+esc(url.href)+'"></div>';
+ const server = s.id === 'server';
+ if (!server && s.id !== 'iis') return share;
+ const code = server ? serverExample : prologExample;
+ const filename = server ? 'Requests.cs' : 'Tickets.pro';
+ const title = server ? 'ASP.NET Core и XML' : 'Правила Турбо-Пролога';
+ return share + '<section class="panel" data-topic><h2>'+title+'</h2>'+
+ '<p>Дополнительная практика по темам журнала · учебные данные</p>'+
+ (server ? '<p>Отфильтруйте обращения и откройте XML-ответ. В браузере работает модель сервиса на JavaScript.</p>'+
+ '<label>Статус <select data-query><option value="">Все</option><option value="open">Открытые</option><option value="closed">Закрытые</option></select></label>' :
+ '<p>Найдите открытые обращения с высоким приоритетом. Измените приоритет в правиле и сравните результат поиска с возвратом.</p>'+
+ '<label>Приоритет <select data-query><option value="high">Высокий</option><option value="normal">Обычный</option><option value="_">Любой</option></select></label>')+
+ '<pre style="white-space:pre-wrap;overflow-wrap:anywhere" aria-live="polite" data-result></pre>'+
+ '<details><summary>Исходный код и запуск</summary><p>'+
+ (server ? 'Сохраните файл в пустую папку. В .NET 10 SDK выполните dotnet run --file Requests.cs и откройте http://127.0.0.1:5080/requests?status=open. Сравните ID с моделью.' :
+ 'Откройте файл в Turbo Prolog. Цель перебирает решения через fail, поэтому после вывода всех ID поиск завершится неуспехом. В браузере показана пошаговая модель, а не выполнение .pro.')+
+ '</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere"><code data-source>'+esc(code)+'</code></pre>'+
+ '<a class="btn secondary" data-source-download download="'+filename+'">Скачать '+filename+'</a></details></section>';
+}
+
+function updateTopic(panel) {
+ const value = panel.querySelector('[data-query]').value;
+ const rows = [[101,'open','high'],[102,'closed','high'],[103,'open','normal']];
+ const server = subject === 'server';
+ let code, result;
+ if (server) {
+   const path = '/requests'+(value ? '?status='+value : '');
+   const xml = rows.filter(([,status])=>!value || status===value)
+     .map(([id,status])=>'  <request id="'+id+'" status="'+status+'" />');
+   result = ['GET '+path,'<requests>',...xml,'</requests>'].join('\n');
+   code = serverExample;
+ } else {
+   const matches = [];
+   const trace = rows.map(([id,status,priority])=>{
+     const why = status !== 'open' ? 'закрыто' :
+       value !== '_' && priority !== value ? 'другой приоритет' : '';
+     if (!why) matches.push(id);
+     return id+' · '+status+' · '+priority+' → '+(why || 'подходит');
+   });
+   code = prologExample.replace('ticket(Id, open, high)', 'ticket(Id, open, '+value+')');
+   result = [...trace,'Ответ: '+matches.join(', ')].join('\n');
+ }
+ panel.querySelector('[data-result]').textContent = result;
+ panel.querySelector('[data-source]').textContent = code;
+ panel.querySelector('[data-source-download]').href = 'data:text/plain;charset=utf-8,'+encodeURIComponent(code);
+}
+
+function bindSubjectTools() {
+ const main = document.getElementById('main');
+ const share = main.querySelector('[data-share-subject]');
+ if (share) share.onclick = async () => {
+   const input = share.nextElementSibling;
+   try { await navigator.clipboard.writeText(input.value); notify('Ссылка на предмет скопирована'); }
+   catch { input.hidden=false; input.select(); notify('Скопируйте выделенную ссылку'); }
+ };
+ const panel = main.querySelector('[data-topic]');
+ if (panel) {
+   panel.querySelector('[data-query]').onchange=()=>updateTopic(panel);
+   updateTopic(panel);
+ }
 }
