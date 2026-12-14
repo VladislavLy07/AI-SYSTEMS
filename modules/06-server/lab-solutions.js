@@ -12,7 +12,7 @@ const JS_LABS=[
 ['7','Оператор switch',()=>{const f=n=>{switch(n){case 1:return 'Равно 1';case 2:return 'Равно 2';case 3:return 'Равно 3';default:return 'Не равно 1, 2, 3';}};return [1,2,3,9].map(f);}],
 ['8','Дни недели',()=>{const days=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];const day=n=>Number.isInteger(n)&&n>=1&&n<=7?days[n-1]:'Неверный номер';return [1,5,7,9].map(day);}],
 ['9','Оператор ??',()=>{let v=null;return [v??'по умолчанию',0??42,false??true];}],
-['Доп.','Регулярное выражение URL',()=>{const re=/^https?:\/\/(?:[\w-]+\.)+[a-z]{2,}(?::\d{1,5})?(?:[/?#][^\s]*)?$/i;return ['https://example.com/path','http://localhost','bad url'].map(x=>[x,re.test(x)]);}],
+['Доп.','Регулярное выражение URL',()=>{const re=/^https?:\/\/(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d{1,5})?\/[^\s?#]+\.(?:php|html)$/i;return ['http://site.ru/index.php','http://site.com','site.ru/index.php','https://site.ru/page.html'].map(x=>[x,re.test(x)]);}],
 ]},
 {n:2,title:'Массивы, типы, даты',tasks:[
 ['1','Делимость на три двумя способами',()=>{const n=123456789;return {remainder:n%3,digitSum:[...String(n)].reduce((s,x)=>s+Number(x),0),divisible:n%3===0,digitCheck:[...String(n)].reduce((s,x)=>s+Number(x),0)%3===0};}],
@@ -22,7 +22,7 @@ const JS_LABS=[
 ['5','Простые числа 1–100',()=>{const isPrime=n=>{if(n<2)return false;for(let d=2;d*d<=n;d++)if(n%d===0)return false;return true;};return Array.from({length:100},(_,i)=>i+1).filter(isPrime);}],
 ['6','Сортировка массивов',()=>{const a=[32,7,90,-4,15,900,64],b=['HTML','RUBY','CSS','Python','C++'];return [a.sort((a,b)=>a-b),b.sort((a,b)=>a.localeCompare(b,'en'))];}],
 ['7','День недели через 5 и 177 дней',()=>{const f=n=>{let d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('ru-RU',{weekday:'long',year:'numeric',month:'2-digit',day:'2-digit'});};return [f(5),f(177)];}],
-['Доп.','URL — повторение ЛР1',()=>{const re=/^https?:\/\/(?:[\w-]+\.)+[a-z]{2,}(?::\d{1,5})?(?:[/?#][^\s]*)?$/i;return ['https://example.org','not-a-url'].map(x=>[x,re.test(x)]);}],
+['Доп.','URL — повторение ЛР1',()=>{const re=/^https?:\/\/(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d{1,5})?\/[^\s?#]+\.(?:php|html)$/i;return ['https://example.org/start.html','http://site.ru/x.php','https://example.org','ftp://site.ru/index.php','https://example.org/test.html?q=1'].map(x=>[x,re.test(x)]);}],
 ]},
 {n:3,title:'Функции, HTML, объекты',tasks:[
 ['1','Из дюймов в сантиметры',()=>{function convert(raw){const value=raw.trim().replace(',','.');if(!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(value)||!Number.isFinite(Number(value)*2.54))return 'Введите длину';return Number((Number(value)*2.54).toFixed(8));}return ['2,5','2.5','0','abc'].map(inches=>({inches,cm:convert(inches)}));}],
