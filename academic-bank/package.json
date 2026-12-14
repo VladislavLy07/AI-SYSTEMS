@@ -1,0 +1,1 @@
+{"name":"bankflow-class","version":"1.0.0","private":true,"scripts":{"start":"node lab9.cjs","lab8":"node lab8.cjs"},"dependencies":{"express":"5.1.0"}}
