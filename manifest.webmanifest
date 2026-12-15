@@ -1,11 +1,17 @@
 {
-  "name": "BANKFLOW",
-  "short_name": "BANKFLOW",
+  "name": "AI SYSTEMS",
+  "short_name": "AI SYSTEMS",
   "start_url": "./index.html",
   "display": "standalone",
   "theme_color": "#102a43",
   "background_color": "#f7f9fc",
   "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
     {
       "src": "icon-192.png",
       "sizes": "192x192",
@@ -20,5 +26,6 @@
     }
   ],
   "id": "./",
-  "scope": "./"
+  "scope": "./",
+  "description": "Интеллектуальная информационная платформа · BANKFLOW"
 }
