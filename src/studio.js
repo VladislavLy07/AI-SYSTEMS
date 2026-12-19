@@ -137,6 +137,7 @@ function subjectPage(s){
  const tasks=entries().filter(e=>e.s.id===s.id);
  return actionLink('← DGTU Intelligence','#/study','text-link')+'<div class="page-heading"><h1>'+esc(s.title)+'</h1><p>'+esc(s.teacher)+' · '+esc(s.form)+'</p><p>'+esc(s.lead||s.status)+'</p></div>'+
  (s.id==='server'||s.id==='iis'?disciplineFiles(s.id):'')+
+ (s.id==='vmip'?'<section class="panel"><h2>Творческий проект · Информационный компас</h2><p>Частотный анализ текста, ключевые слова и краткое содержание. Самостоятельная демонстрация алгоритмов.</p><div class="actions">'+actionLink('Открыть информационный компас','./modules/02-vmip/information-compass.html','btn')+'</div></section>':'')+
  (s.id==='db'?'<section class="panel"><h2>Практикум</h2><div class="actions">'+
  actionLink('ЛР 9–12 · схема и 16 запросов','./practicum.html#db','btn')+
  '</div></section>':'')+
