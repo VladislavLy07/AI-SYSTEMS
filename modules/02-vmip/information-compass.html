@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>AI SYSTEMS · Информационный компас</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#172c42;font:16px/1.55 system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:28px 20px 50px}header{margin-bottom:20px}a{color:#185981}a:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid #e67c34;outline-offset:3px}.brand{font-size:12px;letter-spacing:.15em;font-weight:800;color:#346782}h1{font-size:clamp(28px,5vw,43px);line-height:1.13;margin:12px 0}h2{font-size:20px;margin:0 0 12px}.muted{color:#53677b}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.panel{background:white;border:1px solid #dce5ed;border-radius:16px;padding:20px;min-width:0}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}.stat{background:#eaf1f7;border-radius:12px;padding:12px}.stat strong{font-size:26px;display:block;font-variant-numeric:tabular-nums}.stat span{font-size:13px;color:#425b72}textarea{display:block;width:100%;min-height:290px;resize:vertical;font:inherit;border:1px solid #bacbd9;border-radius:10px;padding:12px;color:inherit;background:#fcfdff}button{background:#173f60;color:white;border:1px solid #173f60;border-radius:9px;padding:10px 15px;font:inherit;cursor:pointer}button.secondary{color:#173f60;background:white}button:disabled{opacity:.5;cursor:default}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.keyword{display:grid;grid-template-columns:minmax(0,1fr) minmax(40px,1fr) 32px;align-items:center;gap:8px;margin:9px 0}.keyword span{overflow-wrap:anywhere}progress{width:100%;height:12px;accent-color:#287c91}#summary p{border-left:3px solid #e6a46d;padding-left:12px;overflow-wrap:anywhere}details{margin-top:16px}summary{cursor:pointer;font-weight:650}footer{margin-top:20px;font-size:13px;color:#53677b}@media(max-width:720px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body><main><header><a href="../../index.html#/vmip/labs/0">← AI SYSTEMS / ВМИП</a><p class="brand">AI SYSTEMS · CREATIVE LAB / 02</p><h1>Информационный компас</h1><p class="muted">От неструктурированного текста — к понятным показателям. Творческая демонстрация по высокоуровневым методам информатики и программирования.</p></header>
+<div class="grid"><section class="panel"><h2><label for="source">Исходный текст</label></h2><textarea id="source" maxlength="30000" spellcheck="false" placeholder="Вставьте текст для анализа"></textarea><p id="length" class="muted"></p><div class="actions"><button id="example">Пример текста</button><button class="secondary" id="clear">Очистить</button><button class="secondary" id="export" disabled>Скачать отчёт TXT</button></div><p class="muted">Всё вычисляется в браузере. Текст не отправляется на сервер и не сохраняется приложением.</p></section>
+<section class="panel" aria-label="Результаты анализа"><h2>Показатели текста</h2><div class="stats" aria-live="polite"><div class="stat"><strong id="words">0</strong><span>Слов</span></div><div class="stat"><strong id="unique">0</strong><span>Уникальных слов</span></div><div class="stat"><strong id="sentences">0</strong><span>Предложений (оценка)</span></div><div class="stat"><strong id="characters">0</strong><span>Символов без внешних пробелов</span></div><div class="stat"><strong id="duplicates">0</strong><span>Повторных строк</span></div><div class="stat"><strong id="minutes">0</strong><span>Минут чтения (оценка)</span></div></div><h2>Ключевые слова</h2><div id="keywords"></div></section>
+<section class="panel"><h2>Краткое содержание</h2><p class="muted">До трёх исходных предложений, выбранных по частотности значимых слов.</p><div id="summary" aria-live="polite"></div></section>
+<section class="panel"><h2>Как это работает</h2><p>Unicode-токенизация → нормализация регистра → частотный словарь Map → сортировка → ранжирование предложений → вывод.</p><details><summary>Метод и ограничения</summary><p>Частота считается по точной форме слова без лемматизации. Стоп-слова и короткие слова исключены только из ключевых слов. Оценка предложения — сумма частот его уникальных значимых слов, делённая на квадратный корень из числа токенов. Повторные предложения исключаются из краткого содержания. Скорость чтения принята 180 слов/мин. Сокращения и десятичные числа могут влиять на оценку числа предложений. Это детерминированный алгоритм, не языковая модель; он не проверяет достоверность и не понимает смысл текста.</p></details></section></div><footer>Ливенко Владислав Витальевич · ДГТУ · ВОЗПИ-31 · ВМИП. Самостоятельная демонстрация, не официально назначенная лабораторная работа.</footer></main>
+<script>const SAMPLE="Информационная система помогает организовать данные и ускорить поиск. Программные алгоритмы позволяют выделять ключевые слова и находить повторения. Анализ текста превращает неструктурированные данные в понятные показатели. Данные можно обрабатывать локально без отправки на сервер. Такой подход полезен при работе с учебными материалами и деловой документацией. Алгоритмы помогают проверить качество информации и подготовить краткое содержание.";
+function analyze(source) {
+ const text=String(source).trim();
+ const words=s=>s.toLocaleLowerCase('ru').match(/[\p{L}\p{N}]+(?:[-’'][\p{L}\p{N}]+)*/gu)||[];
+ const stop=new Set('а и в во на не но с со к ко у о об от до по из за для или же что это как так при мы вы он она они я ты его ее её их то ли бы уже еще ещё если где когда который которая которые быть есть'.split(' '));
+ const tokens=words(text);
+ const units=(text.match(/[^.!?…\n]+(?:[.!?…]+|$)|[^.!?…\n]+(?=\n)/gu)||[]).map(s=>s.trim()).filter(s=>words(s).length);
+ const counts=new Map();
+ for(const w of tokens)if(w.length>2&&!stop.has(w)&&/\p{L}/u.test(w))counts.set(w,(counts.get(w)||0)+1);
+ const keywords=[...counts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ru')).slice(0,8);
+ const unique=new Set(tokens);
+ const lines=text.split(/\r?\n/).map(x=>x.trim().replace(/\s+/g,' ').toLocaleLowerCase('ru')).filter(Boolean);
+ const duplicates=lines.length-new Set(lines).size;
+ const seen=new Set();
+ const ranked=units.map((sentence,index)=>{const ts=words(sentence);const score=[...new Set(ts)].reduce((acc,w)=>acc+(counts.get(w)||0),0)/Math.sqrt(ts.length||1);return {sentence,index,score,key:ts.join(' ')}}).filter(x=>{if(seen.has(x.key))return false;seen.add(x.key);return true;});
+ const summary=ranked.sort((a,b)=>b.score-a.score||a.index-b.index).slice(0,Math.min(3,Math.max(1,Math.ceil(ranked.length/3)))).sort((a,b)=>a.index-b.index).map(x=>x.sentence);
+ return {characters:[...text].length,words:tokens.length,unique:unique.size,sentences:units.length,duplicates,minutes:tokens.length?Math.max(1,Math.ceil(tokens.length/180)):0,keywords,summary};
+}
+function init(){
+ const $=id=>document.getElementById(id);
+ function render(){
+  const raw=$('source').value;
+  const r=analyze(raw);
+  $('length').textContent=raw.length+' / 30000';
+  for(const [id,value] of Object.entries({words:r.words,unique:r.unique,sentences:r.sentences,duplicates:r.duplicates,minutes:r.minutes,characters:r.characters}))$(id).textContent=String(value);
+  $('keywords').replaceChildren();$('summary').replaceChildren();
+  if(!r.keywords.length)$('keywords').textContent='Нет значимых слов.';
+  r.keywords.forEach(([word,count])=>{
+   const row=document.createElement('div');row.className='keyword';
+   const label=document.createElement('span');label.textContent=word;
+   const bar=document.createElement('progress');bar.max=r.keywords[0][1];bar.value=count;bar.setAttribute('aria-label',word);
+   const num=document.createElement('strong');num.textContent=String(count);row.append(label,bar,num);$('keywords').append(row);
+  });
+  if(!r.summary.length)$('summary').textContent='Введите текст, чтобы получить краткое содержание.';
+  r.summary.forEach(sentence=>{const p=document.createElement('p');p.textContent=sentence;$('summary').append(p)});
+  $('export').disabled=!r.words;
+  return r;
+ }
+ $('source').addEventListener('input',render);
+ $('example').addEventListener('click',()=>{$('source').value=SAMPLE;render()});
+ $('clear').addEventListener('click',()=>{$('source').value='';render();$('source').focus()});
+ $('export').addEventListener('click',()=>{const r=render();const report=['AI SYSTEMS · Информационный компас','Слов: '+r.words,'Уникальных слов: '+r.unique,'Предложений: '+r.sentences,'Символов: '+r.characters,'Повторных строк: '+r.duplicates,'Чтение (мин, 180 слов/мин): '+r.minutes,'','Ключевые слова:',...r.keywords.map(([w,n])=>w+' — '+n),'','Краткое содержание:',...r.summary].join('\n');const url=URL.createObjectURL(new Blob([report],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='AI_SYSTEMS_text_report.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+ $('source').value=SAMPLE;render();
+}
+init();</script></body></html>
