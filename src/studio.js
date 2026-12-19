@@ -1,5 +1,5 @@
 const menu=[['home','Главная'],['subjects','Предметы'],['audit','План сдачи']];
-const EXTRA=['home','subjects','pe','audit','workspace','catalog','projects','docs','defense','settings'];
+const EXTRA=['home','study','subjects','pe','audit','workspace','catalog','projects','docs','defense','settings','module-ai','module-business','module-banking','module-crm','module-psychometric','module-engineering','module-projects'];
 const pe = {id:'pe',short:'Физическая культура',title:'Физическая культура (ОФП/СМГ)',teacher:'Сопрунов Н. И.',form:'Зачёт',status:'Требования уточняются',labs:[]};
 const allSubjects = ()=>[...SUBJECTS,pe];
 const entries = ()=>SUBJECTS.flatMap(s=>s.labs.map(([n,title,detail],i)=>({s,i,n,title,detail,route:'#/'+s.id+'/demo/'+i})));
@@ -7,9 +7,76 @@ const actionLink=(label,route,cls='btn secondary')=>'<a class="'+cls+'" href="'+
 const groupTitle=(title,aside='')=>'<div class="group-title"><h2>'+esc(title)+'</h2>'+aside+'</div>';
 const routeFor=s=>s.id==='pe'?'#/pe':'#/'+s.id+'/labs/0';
 const subjectInitials=['БД','ƒx','AI','SQL','ИС','JS','QA','ФК'];
+
+/* Approved workspace directory. All live destinations use existing internal routes. */
+const aiDirectory=[
+ {id:'module-ai',name:'AI Intelligence',icon:'brain',description:'Интеллектуальные информационные системы и учебные модели.',items:[['Интеллектуальные информационные системы','#/iis/labs/0','Подготовка датасета и аналитика.'],['JARVIS',null,'Самостоятельный ассистент пока не подключён.'],['Memory Intelligence',null,'Планируемый модуль управления знаниями.']]},
+ {id:'module-business',name:'Business Intelligence',icon:'chart',description:'Анализ, расчёты и моделирование бизнес-процессов.',items:[['Вычислительный модуль','#/vmip/demo/0','Учебный калькулятор капитализации.'],['Анализ и проектирование','#/design/labs/0','Предметная область и модели процессов.'],['Business Audit',null,'Отдельный бизнес-аудит пока не подключён.']]},
+ {id:'module-banking',name:'Banking Intelligence',icon:'bank',description:'Учебные банковские продукты и операции BANKFLOW.',items:[['Банковская база данных','#/db/labs/0','Клиенты, продукты и связанные таблицы.'],['Калькулятор вклада','#/vmip/demo/0','Учебный расчёт капитализации.'],['Реестр обращений','#/workspace','Работа с синтетическими данными.']]},
+ {id:'module-crm',name:'CRM Intelligence',icon:'users',description:'Учебный клиентский контур и управление обращениями.',items:[['Реестр обращений','#/workspace','Создание и изменение учебных обращений.'],['Клиентский реестр','#/db/demo/0','Поиск по синтетическим данным.'],['Воронка продаж',null,'Отдельная воронка пока не подключена.']]},
+ {id:'study',name:'DGTU Intelligence',icon:'cap',description:'Дисциплины, преподаватели, лабораторные работы и сдача.'},
+ {id:'module-psychometric',name:'Psychometric Intelligence',icon:'psych',description:'Планируемые инструменты изучения психометрии.',items:[['Межличностные отношения',null,'Методика Лири — инструмент не подключён.'],['RIASEC',null,'Профориентация — инструмент не подключён.'],['Мотивация',null,'Мотивационный модуль пока не подключён.']]},
+ {id:'module-engineering',name:'System Engineering',icon:'network',description:'Проектирование, базы данных и серверные технологии.',items:[['Проектирование ИС','#/design/labs/0','Техническое задание, IDEF0 и IDEF3.'],['Серверные технологии','#/server/labs/0','JavaScript и серверная практика.'],['Информационные системы','#/isit/labs/0','MySQL и права доступа.']]},
+ {id:'module-projects',name:'Projects',icon:'folder',description:'Проекты и учебные демонстрации AI SYSTEMS.',items:[['AI SYSTEMS','#/study','Академический контур проекта.'],['BANKFLOW','#/workspace','Учебный банковский прототип.'],['Business Lab',null,'Экспериментальный раздел пока не подключён.']]}
+];
+const directoryPaths={
+ brain:'M12 5a4 4 0 0 0-7-2 4 4 0 0 0-1 6 4 4 0 0 0 1 7 4 4 0 0 0 7 2V5Zm0 0a4 4 0 0 1 7-2 4 4 0 0 1 1 6 4 4 0 0 1-1 7 4 4 0 0 1-7 2M8 8v3m8-3v3',
+ chart:'M3 19V9m5 10v-6m5 6V7m5 12V3M2 9l7-6 4 3 8-5',
+ bank:'M3 8h18L12 3 3 8Zm2 2v7m5-7v7m4-7v7m5-7v7M3 18h18M2 21h20',
+ users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-4m-3-11a4 4 0 0 1 0 8M9 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z',
+ cap:'M2 9l10-5 10 5-10 5L2 9Zm4 2v6c3 3 9 3 12 0v-6m4-2v7',
+ psych:'M12 4a4 4 0 0 0-7-1 4 4 0 0 0-1 6 4 4 0 0 0 1 7 4 4 0 0 0 7 2V4Zm0 4h5l3-3m-8 7h8m-8 4h5l3 3M20 3v4m-2-2h4',
+ network:'M12 7v5m-8 5v-2a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v2M12 1a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM4 17a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm16 0a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',
+ folder:'M3 5h7l2 3h8a2 2 0 0 1 2 2l-2 9H4a2 2 0 0 1-2-2V7a2 2 0 0 1 1-2Zm0 7h18'
+};
+function directoryIcon(id){return '<svg class="directory-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+directoryPaths[id]+'"/></svg>'}
+function workspaceDirectory(){
+ return '<section class="workspace-directory"><div class="directory-heading"><small>JARVIS / MAIN DIRECTORY</small><h1>Рабочее пространство</h1></div><div class="directory-grid">'+aiDirectory.map(m=>'<a class="directory-entry" href="#/'+m.id+'">'+directoryIcon(m.icon)+'<span>'+esc(m.name)+'</span><small>'+(m.items?(m.items.some(item=>item[1])?'Доступно '+m.items.filter(item=>item[1]).length+' из '+m.items.length:'В разработке'):'8 дисциплин')+'</small></a>').join('')+'</div><footer class="directory-footer"><span><i aria-hidden="true"></i> SYSTEM ONLINE</span><span>JARVIS OS · 5.0</span></footer></section>';
+}
+function moduleDirectory(m){
+ return actionLink('← Рабочее пространство','#/home','text-link')+'<section class="module-directory"><div class="directory-heading">'+directoryIcon(m.icon)+'<h1>'+esc(m.name)+'</h1><p>'+esc(m.description)+'</p></div><div class="directory-list">'+m.items.map(([label,route,detail])=>route?'<a class="directory-item" href="'+esc(route)+'"><span>'+esc(label)+'</span><small>'+esc(detail)+'</small></a>':'<div class="directory-item unavailable"><span>'+esc(label)+'</span><small>'+esc(detail)+'</small></div>').join('')+'</div></section>';
+}
+function guideContext(route){
+ const [id,t,n]=String(route||'#/home').replace(/^#\/?/,'').split('/');
+ const m=aiDirectory.find(x=>x.id===id);
+ const s=allSubjects().find(x=>x.id===id);
+ if(s){
+  const e=entries().find(x=>x.s.id===id&&x.i===Number(n));
+  if(t==='demo'&&e){const d=description(e);return [s.short+' · '+workTitle(e),d.task+' · По реестру: '+d.result,'Перед сдачей: '+d.requirements];}
+  if(t==='code')return [s.title,'Документы и исходники','Выберите файл для просмотра или скачивания.'];
+  if(t==='deliver')return [s.title,'Учебный комплект ZIP',s.next];
+  return [s.title,s.lead||s.status,s.teacher+' · '+s.form+(s.next?' · '+s.next:'')];
+ }
+ if(m)return [m.name,m.description,m.items?(m.items.some(item=>item[1])?'Откройте доступный внутренний модуль.':'Инструменты пока не подключены.'):'Выберите дисциплину или план сдачи.'];
+ if(['subjects','catalog','docs'].includes(id))return ['Дисциплины','Перечень учебных предметов и преподавателей.','Выберите предмет, чтобы открыть его работы.'];
+ if(['audit','settings'].includes(id))return ['План сдачи','Личные отметки выполнения и сдачи.','Статус преподавателя отмечается вручную, не является официальной оценкой.'];
+ if(id==='workspace'||id==='projects')return ['Реестр обращений','Учебный контур BANKFLOW с синтетическими данными.','Создайте обращение или измените его статус.'];
+ return ['Рабочее пространство','Единая навигация AI SYSTEMS.','Выберите раздел; неподключённые инструменты явно помечены.'];
+}
+function updateGuide(route=location.hash){
+ const parts=guideContext(route);
+ for(const [id,value] of [['contextTitle',parts[0]],['contextText',parts[1]],['contextNext',parts[2]]]){const e=document.getElementById(id);if(e)e.textContent=value||'';}
+}
+function setupGuide(){
+ const guide=document.getElementById('contextGuide'),main=document.getElementById('main');
+ if(!guide||!main)return;
+ let temporary=false;
+ const reserveSpace=()=>document.documentElement.style.setProperty('--guide-height',Math.ceil(guide.getBoundingClientRect().height)+'px');
+ new ResizeObserver(reserveSpace).observe(guide);
+ function target(e){return e.target.closest('a[href^="#/"]')}
+ function show(e){const a=target(e);if(!a)return;updateGuide(a.getAttribute('href'));if(((e.type==='pointerover'&&e.pointerType==='mouse'&&matchMedia('(hover:hover)').matches)||(e.type==='focusin'&&a.matches(':focus-visible')))&&!guide.open){guide.open=true;temporary=true;}}
+ main.addEventListener('pointerover',show);main.addEventListener('focusin',show);
+ main.addEventListener('pointerout',e=>{const a=target(e);if(a&&!a.contains(e.relatedTarget)){if(temporary){guide.open=false;temporary=false;}updateGuide();}});
+ main.addEventListener('focusout',e=>{const a=target(e);if(a&&!a.contains(e.relatedTarget)){if(temporary){guide.open=false;temporary=false;}updateGuide();}});
+ guide.querySelector('summary').addEventListener('click',()=>{temporary=false;});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&guide.open){guide.open=false;temporary=false;}});
+ window.addEventListener('hashchange',()=>{guide.open=false;temporary=false;updateGuide();});
+}
+
 function nav(){
- const active=['audit','settings'].includes(subject)?'audit':!subject||subject==='home'?'home':'subjects';
+ const active=['audit','settings'].includes(subject)?'audit':!subject||subject==='home'||subject.startsWith('module-')?'home':'subjects';
  $('#nav').innerHTML=menu.map(([id,name])=>'<a class="rail-link" '+(id===active?'aria-current="page"':'')+' href="#/'+id+'">'+name+'</a>').join('');
+ document.body.classList.toggle('directory-view',!subject||subject==='home');queueMicrotask(()=>updateGuide());
 }
 function logActivity(kind,label,route,file){
  const item={kind,label,route,file,time:new Date().toISOString()};
@@ -53,18 +120,23 @@ function workRows(items,editable=false){
  return items.map(e=>{
   const key=esc(workKey(e)),title=esc(workTitle(e));
   const tools=editable?'<select aria-label="Статус: '+title+'" data-progress="'+key+'">'+planLabels.map((v,i)=>'<option value="'+i+'" '+(mark(e)===i?'selected':'')+'>'+v+'</option>').join('')+'</select><label class="teacher"><input type="checkbox" data-teacher="'+key+'" '+(signed(e)?'checked':'')+'> Отметка преподавателя</label>':tag(e);
-  return '<div class="work-row"><a href="'+e.route+'">'+title+'</a>'+tools+(editable?'':actionLink('Открыть',e.route,'tool'))+'</div>';
+  return '<div class="work-row"><a class="work-description" href="'+e.route+'">'+title+(editable?'':'<small>'+esc(e.detail)+'</small><small class="assignment-status">'+esc(description(e).status)+'</small>')+'</a>'+tools+'</div>';
  }).join('');
+}
+function pendingAssignments(s){
+ const pending=REGISTER.subjects.find(item=>item.id===s.id)?.works.filter(work=>
+  ['db-coursework','server-lr7-unknown','pe-unknown'].includes(work.id))||[];
+ return pending.map(work=>'<section class="panel"><h2>'+esc(work.title)+'</h2><p>'+esc(work.implementation)+'</p><p>Перед сдачей · '+esc(work.remaining_evidence)+'</p><small>'+esc(work.source)+'</small></section>').join('');
 }
 function subjectPage(s){
  const tasks=entries().filter(e=>e.s.id===s.id);
- return actionLink('← Предметы','#/subjects','text-link')+'<div class="page-heading"><h1>'+esc(s.title)+'</h1><p>'+esc(s.teacher)+' · '+esc(s.form)+'</p></div>'+
+ return actionLink('← DGTU Intelligence','#/study','text-link')+'<div class="page-heading"><h1>'+esc(s.title)+'</h1><p>'+esc(s.teacher)+' · '+esc(s.form)+'</p><p>'+esc(s.lead||s.status)+'</p></div>'+
  (s.id==='db'||s.id==='server'?'<section class="panel"><h2>Практикум</h2><div class="actions">'+
  (s.id==='db'?actionLink('ЛР 9–12 · схема и 16 запросов','./practicum.html#db','btn'):
  actionLink('ЛР 1–6 · выполнить JavaScript','./practicum.html#server','btn')+actionLink('ЛР 8–10 · запуск серверов','./practicum.html#node'))+
  '</div></section>':'')+
- subjectTools(s)+
- (tasks.length?'<section class="panel"><h2>Работы и практика</h2>'+workRows(tasks)+'</section>':'<section class="panel"><p>Уточните нормативы или индивидуальное задание у преподавателя.</p></section>')+
+ (tasks.length?'<section class="panel"><h2>Работы и практика</h2>'+workRows(tasks)+'</section>':'')+pendingAssignments(s)+
+ (s.id==='server'||s.id==='iis'?'<details class="panel extra-practice"><summary>Дополнительная практика и ссылка на предмет</summary>'+subjectTools(s)+'</details>':subjectTools(s))+
  '<details class="panel resources"><summary>Учебные материалы</summary><div class="actions">'+(s.id==='pe'?'<button class="tool" data-file="docs/08-physical-education.md">Справка по ОФП / СМГ</button>':actionLink('Файлы и исходники','#/'+s.id+'/code/0')+actionLink('Комплект для сдачи','#/'+s.id+'/deliver/0'))+
  (s.id==='std'?actionLink('Вариант № 3 и отчёт Word','./kanygin.html'):'')+(['db','isit','design'].includes(s.id)?actionLink('Реестр обращений','#/workspace'):'')+'</div></details>';
 }
@@ -99,7 +171,7 @@ function bindPlan(){
  $('#setTheme').onclick=()=>applyTheme(true);
 }
 function settings(){return '<div class="actions"><button class="tool" id="exportAll">Экспорт JSON</button><label class="tool">Импорт JSON <input type="file" id="importAll" accept=".json"></label><button class="tool" id="setTheme">Переключить тему</button></div>'}
-function applyTheme(toggle=false){let dark=readStore('theme','light')==='dark';if(toggle){dark=!dark;writeStore('theme',dark?'dark':'light')}document.documentElement.dataset.theme=dark?'dark':'light'}
+function applyTheme(toggle=false){let dark=readStore('theme','dark')==='dark';if(toggle){dark=!dark;writeStore('theme',dark?'dark':'light')}document.documentElement.dataset.theme=dark?'dark':'light';const button=document.getElementById('shellTheme');if(button){button.setAttribute('aria-label',dark?'Светлая тема':'Тёмная тема');button.title=button.getAttribute('aria-label');button.innerHTML=dark?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 15.1A8.5 8.5 0 0 1 8.9 4 8.5 8.5 0 1 0 20 15.1Z"/></svg>'}}
 function backup(){
  const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(STORE)||/^bf-check-\d+$/.test(k))data[k]=localStorage.getItem(k)}
  return {application:'BANKFLOW',version:2,data};
@@ -125,18 +197,20 @@ function restore(copy){
 function renderStudio(){
  const C=$('#main');C.onchange=null;
  document.body.classList.toggle('defending',subject==='defense');
- if(!subject||subject==='home')C.innerHTML=overview();
+ if(!subject||subject==='home')C.innerHTML=workspaceDirectory();
+ else if(subject==='study')C.innerHTML=actionLink('← Рабочее пространство','#/home','text-link')+overview();
+ else if(subject.startsWith('module-'))C.innerHTML=moduleDirectory(aiDirectory.find(m=>m.id===subject));
  else if(['subjects','catalog','docs'].includes(subject))C.innerHTML='<div class="page-heading"><h1>Предметы</h1></div>'+cards();
  else if(['settings','audit'].includes(subject)){C.innerHTML=submissionPlan();bindPlan()}
  else if(subject==='pe'){C.innerHTML=subjectPage(pe);bindSubjectTools()}
  else if(tab==='labs' && SUBJECTS.some(s=>s.id===subject)){C.innerHTML=subjectPage(SUBJECTS.find(s=>s.id===subject));bindSubjectTools()}
  else if(subject==='defense')showDefense();
- else if(['projects','workspace'].includes(subject)){workspace();C.insertAdjacentHTML('afterbegin',actionLink('← Базы данных',routeFor(SUBJECTS[0]),'text-link'))}
+ else if(['projects','workspace'].includes(subject)){workspace();C.insertAdjacentHTML('afterbegin',actionLink('← Рабочее пространство','#/home','text-link'))}
  else return false;
  bindFiles();return true;
 }
 function initStudio(){
- applyTheme();
+ applyTheme();const theme=document.getElementById('shellTheme');if(theme)theme.onclick=()=>applyTheme(true);setupGuide();
  const dialog=$('#finder'),input=$('#findText');
  function search(){const q=input.value.trim().toLocaleLowerCase('ru');const items=[...allSubjects().map(s=>[s.title,s.teacher+' · '+s.form,routeFor(s)]),...entries().map(e=>[e.title,e.s.short+' · '+e.n,e.route]),...Object.keys(FILES).map(k=>[FILES[k].name,k,null,k])].filter(x=>x.slice(0,2).join(' ').toLocaleLowerCase('ru').includes(q)).slice(0,40);
  $('#matches').innerHTML=items.map(([title,meta,href,file])=>href?'<a class="list-item" href="'+esc(href)+'"><span><b>'+esc(title)+'</b><small>'+esc(meta)+'</small></span></a>':'<button class="list-item" data-file="'+esc(file)+'"><span><b>'+esc(title)+'</b><small>'+esc(meta)+'</small></span></button>').join('')||'<p class="empty">Совпадений нет</p>';bindFiles()}

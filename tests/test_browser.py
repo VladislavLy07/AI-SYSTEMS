@@ -1,4 +1,4 @@
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 from pathlib import Path
 import subprocess,sys,time,urllib.request,json,sqlite3,os,tempfile
 P=Path(__file__).resolve().parents[1]; errors=[];log=[]
@@ -6,12 +6,30 @@ with sync_playwright() as w:
  browser=w.chromium.launch(headless=True,executable_path='/usr/bin/chromium',args=['--no-sandbox'])
  page=browser.new_page(viewport={'width':1280,'height':850},accept_downloads=True)
  page.on('pageerror',lambda e:errors.append(str(e)))
- page.goto((P/'index.html').as_uri()); page.wait_for_selector('.subject-card');assert page.locator('.subject-card').count()==8
+ page.goto(os.getenv('AI_SYSTEMS_TEST_URL') or (P/'index.html').as_uri()); page.wait_for_selector('.directory-entry');assert page.locator('.directory-entry').count()==8
+ assert page.locator('html').get_attribute('data-theme')=='dark';assert not page.locator('#nav').is_visible()
+ geometry=page.locator('.directory-entry').first.bounding_box()
+ page.locator('#shellTheme').click();assert page.locator('html').get_attribute('data-theme')=='light'
+ assert page.locator('.directory-entry').first.bounding_box()==geometry
+ assert page.locator('.brand-hex').count()==1
+ page.screenshot(path=str(P/'tests'/'workspace-light.png'),full_page=True)
+ page.locator('#shellTheme').click();page.screenshot(path=str(P/'tests'/'workspace-dark.png'),full_page=True)
+ page.locator('#shellTheme').click()
+ page.locator('.directory-entry').filter(has_text='DGTU Intelligence').click();page.wait_for_selector('.subject-card');assert page.locator('.subject-card').count()==8
+ page.locator('.subject-card').first.click();page.wait_for_selector('.work-description small');assert page.locator('.assignment-status').count()>0;page.locator('#contextGuide summary').click();assert page.locator('#contextText').inner_text();page.keyboard.press('Escape');assert not page.locator('#contextGuide').get_attribute('open')
+ page.locator('#brand').click();page.locator('.directory-entry').filter(has_text='DGTU Intelligence').click();page.wait_for_selector('.subject-card')
  page.screenshot(path=str(P/'tests'/'preview.png'),full_page=False)
  for s in ['db','vmip','iis','isit','design','server','std']:
   page.evaluate("id=>setRoute(id,'demo',0)",s); page.wait_for_selector('#content .panel');
+  assert not any(text.strip() for text in page.locator('#modelPane pre.code:visible').all_inner_texts()),s
   if s=='db':
-   page.locator('#search').fill('Орлова'); assert 'Найдено 4' in page.locator('#count').inner_text();page.locator('#search').fill('неттакого');assert 'Найдено 0' in page.locator('#count').inner_text();page.locator('#search').fill('');
+   page.locator('.source-view summary').click()
+   assert 'SELECT' in page.locator('.source-view pre').inner_text()
+   page.locator('.source-view summary').click()
+   for query,count in [('Орлова',4),('неттакого',0)]:
+    page.locator('#search').fill(query)
+    expect(page.locator('#count')).to_contain_text(f'Найдено {count} из')
+   page.locator('#search').fill('')
   if s=='vmip':assert '112' in page.locator('#calcResult').inner_text();page.locator('#months').fill('1');assert '101' in page.locator('#calcResult').inner_text()
   if s=='iis':assert '361' in page.locator('#content').inner_text();page.locator('#datasetMode').select_option('raw');assert 'Пропуск' in page.locator('#dataset').inner_text();
   if s=='isit':
@@ -20,6 +38,9 @@ with sync_playwright() as w:
    page.locator('#labSelect').select_option('2');page.locator('#queryChoice').select_option('4');assert 'Анна Орлова' in page.locator('#queryResult').inner_text()
   if s=='design':
    for i in range(3):page.locator('#labSelect').select_option(str(i));page.wait_for_selector('#designLab h3')
+   for i,count in [(3,5),(4,4)]:
+    page.evaluate("i=>setRoute('design','demo',i)",i)
+    assert page.locator('.idef-diagram').count()==count
   if s=='server':
    for i in range(9):page.locator('#labSelect').select_option(str(i));page.wait_for_selector('#serverLab h3');
    page.locator('#labSelect').select_option('0');assert 'Палиндром: да' in page.locator('#exResult').inner_text()

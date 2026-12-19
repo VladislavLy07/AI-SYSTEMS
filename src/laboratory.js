@@ -3,10 +3,18 @@ let defenseRoute='',defenseStep=0;
 const stagesOfDefense=['Цель работы','Постановка задачи','Исходные данные','Демонстрация','Результаты','Вывод','Код и документы'];
 const savedLab=e=>readStore('experiments',{})[stageKey(e.s,e.i)];
 function description(e){
- const work=REGISTER.subjects.find(s=>s.id===e.s.id)?.works[e.i];
+ // Match source requirements by work ID, not array position: server labs 8 and 10
+ // share an unconfirmed record, while lab 9 has a distinct original assignment.
+ const records=REGISTER.subjects.find(s=>s.id===e.s.id)?.works||[];
+ const special={'isit:КР1':'isit-control-1','server:8':'server-extra','server:10':'server-extra','iis:—':'iis-other-unknown','db:ТЗ':'db-unknown-labs','vmip:ТЗ':'vmip-unknown'};
+ const id=special[e.s.id+':'+e.n]||e.s.id+'-lr'+e.n.replace('.','');
+ const work=records.find(w=>w.id===id);
  const book=e.s.id==='std'?stdBook()[e.n]:null;
  const input=e.s.id==='std'?({'1.1':'Справочная билетных касс · 17 этапов','1.2':'Справочная билетных касс · 17 этапов','1.3':'Справочная билетных касс · 17 этапов','1.4':'Гостиница','2.1':'15 000 операторов · 8 прогонов','2.2':'Первая группа 13, вторая 15, общих ошибок 5','2.3':'16 ч, 40 ошибок, C = 6, N₀ = 70, m = 4, p = 1400','3':'ISO/IEC TR 15846:1998'}[e.n]):e.s.lead;
- return {source:e.s.source,input,goal:book?.[0]?.text||e.title,task:e.detail,requirements:work?.remaining_evidence||e.s.next,variant:e.s.id==='std'?'Вариант № 3':'См. исходное задание',status:work?.assignment_state==='original_laboratory_file'?'Есть оригинал задания':'Демонстрация / уточнить ТЗ'};
+ return {
+  result:work?.implementation||e.s.status,
+  assignment:work?.title||'Условия оригинального задания уточняются',
+  source:work?.source||e.s.source,input,goal:book?.[0]?.text||e.title,task:e.detail,requirements:work?.remaining_evidence||e.s.next,variant:e.s.id==='std'?'Вариант № 3':'См. исходное задание',status:work?.assignment_state==='original_laboratory_file'?'Есть оригинал задания':work?.assignment_state==='assignment_variant_unknown'?'Задание известно · вариант уточняется':'Демонстрация / уточнить ТЗ'};
 }
 const numberField=(id,label,value,min=0,step='any')=>'<label>'+esc(label)+'<input type="number" id="'+id+'" required min="'+min+'" step="'+step+'" value="'+value+'"></label>';
 const originalPlan=()=>structuredClone(DATA.schedule);
@@ -50,7 +58,7 @@ function demo(s){
  const C=$('#content'),e=entries().find(x=>x.s.id===s.id&&x.i===lab);if(!C||!e)return;
  const d=description(e),key=stageKey(s,lab),saved=(subject==='defense'&&presentationSnapshot?.route===e.route?presentationSnapshot:savedLab(e));workingPlan??=originalPlan();
  const durations=readStore('planDurations',null);if(e.s.id==='std'&&e.i<3&&Array.isArray(durations)&&durations.length===workingPlan.length)durations.forEach((v,i)=>{if(Number.isInteger(v)&&v>0&&v<=365)workingPlan[i].dur=v});
- C.innerHTML='<header class="page-heading lab-heading"><small>'+esc(s.short)+' · '+esc(e.n)+'</small><h1>'+esc(e.title)+'</h1><p>'+esc(d.task)+'</p></header><details class="panel resources"><summary>Условия задания</summary><p>'+esc(d.input)+'</p><p>'+esc(d.variant)+' · '+esc(d.status)+'</p><p>'+esc(d.source)+'</p><p>'+esc(d.requirements)+'</p></details><div class="lab-body"><div id="modelPane"></div><section class="panel lab-result"><h2>Результат</h2><output id="resultText"></output><label>Мой вывод<textarea id="labNote" rows="3"></textarea></label><div class="actions"><button class="btn" data-op="2">Сохранить</button><button class="tool" data-op="3">Скачать</button>'+(subject==='defense'?'':'<button class="tool" data-op="5">Показать преподавателю</button>')+'</div><details class="minor-actions"><summary>Дополнительно</summary><button class="tool" data-op="1">Проверить</button> <button class="tool" data-op="4">Сбросить</button></details><p id="labMessage" role="status"></p></section></div>';
+ C.innerHTML='<header class="page-heading lab-heading"><small>'+esc(s.short)+' · '+esc(e.n)+'</small><h1>'+esc(e.title)+'</h1><p>'+esc(s.teacher)+' · '+esc(s.form)+'</p></header><section class="panel assignment-brief" aria-label="Пояснение к работе"><h2>Задание</h2><p>'+esc(d.assignment)+'</p><p>'+esc(d.task)+'</p><p><strong>Представлено по реестру</strong> · '+esc(d.result)+'</p><p>'+actionLink('Документы и исходники','#/'+s.id+'/code/0','text-link')+'</p><p class="muted"><strong>Статус задания:</strong> '+esc(d.status)+'</p><p><strong>Что проверить перед сдачей:</strong> '+esc(d.requirements)+'</p><details class="resources"><summary>Исходные данные и источник</summary><p>'+esc(d.input)+'</p><p>'+esc(d.variant)+'</p><p>'+esc(d.source)+'</p></details></section><div class="lab-body"><div id="modelPane"></div><section class="panel lab-result"><h2>Результат</h2><output id="resultText"></output><label>Мой вывод<textarea id="labNote" rows="3"></textarea></label><div class="actions"><button class="btn" data-op="2">Сохранить</button><button class="tool" data-op="3">Скачать</button>'+(subject==='defense'?'':'<button class="tool" data-op="5">Показать преподавателю</button>')+'</div><details class="minor-actions"><summary>Дополнительно</summary><button class="tool" data-op="1">Проверить</button> <button class="tool" data-op="4">Сбросить</button></details><p id="labMessage" role="status"></p></section></div>';
  const pane=$('#modelPane');legacyDemo(s,pane);enhanceModel(pane,e);$('#labNote').value=saved?.note||'';
  const restoreInputs=data=>{for(const el of inputs(pane)){if(!Object.hasOwn(data,el.id))continue;el.value=data[el.id];el.dispatchEvent(new Event(el.tagName==='SELECT'?'change':'input',{bubbles:true}))}};
  if(saved)restoreInputs(saved.inputs);
