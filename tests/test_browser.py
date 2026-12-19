@@ -7,9 +7,16 @@ with sync_playwright() as w:
  page=browser.new_page(viewport={'width':1280,'height':850},accept_downloads=True)
  page.on('pageerror',lambda e:errors.append(str(e)))
  page.goto((P/'index.html').as_uri()); page.wait_for_selector('.directory-entry');assert page.locator('.directory-entry').count()==8
- assert page.locator('html').get_attribute('data-theme')=='dark';page.locator('#shellTheme').click();assert page.locator('html').get_attribute('data-theme')=='light'
+ assert page.locator('html').get_attribute('data-theme')=='dark';assert not page.locator('#nav').is_visible()
+ geometry=page.locator('.directory-entry').first.bounding_box()
+ page.locator('#shellTheme').click();assert page.locator('html').get_attribute('data-theme')=='light'
+ assert page.locator('.directory-entry').first.bounding_box()==geometry
+ assert page.locator('.brand-hex').count()==1
+ page.screenshot(path=str(P/'tests'/'workspace-light.png'),full_page=True)
+ page.locator('#shellTheme').click();page.screenshot(path=str(P/'tests'/'workspace-dark.png'),full_page=True)
+ page.locator('#shellTheme').click()
  page.locator('.directory-entry').filter(has_text='DGTU Intelligence').click();page.wait_for_selector('.subject-card');assert page.locator('.subject-card').count()==8
- page.locator('.subject-card').first.click();page.wait_for_selector('.work-description small');page.locator('#contextGuide summary').click();assert page.locator('#contextText').inner_text();page.keyboard.press('Escape');assert not page.locator('#contextGuide').get_attribute('open')
+ page.locator('.subject-card').first.click();page.wait_for_selector('.work-description small');assert page.locator('.assignment-status').count()>0;page.locator('#contextGuide summary').click();assert page.locator('#contextText').inner_text();page.keyboard.press('Escape');assert not page.locator('#contextGuide').get_attribute('open')
  page.locator('#brand').click();page.locator('.directory-entry').filter(has_text='DGTU Intelligence').click();page.wait_for_selector('.subject-card')
  page.screenshot(path=str(P/'tests'/'preview.png'),full_page=False)
  for s in ['db','vmip','iis','isit','design','server','std']:

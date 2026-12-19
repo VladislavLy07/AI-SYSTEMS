@@ -31,7 +31,7 @@ const directoryPaths={
 };
 function directoryIcon(id){return '<svg class="directory-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+directoryPaths[id]+'"/></svg>'}
 function workspaceDirectory(){
- return '<section class="workspace-directory"><div class="directory-heading"><small>JARVIS / MAIN DIRECTORY</small><h1>Рабочее пространство</h1></div><div class="directory-grid">'+aiDirectory.map(m=>'<a class="directory-entry" href="#/'+m.id+'">'+directoryIcon(m.icon)+'<span>'+esc(m.name)+'</span><small>'+(m.items?m.items.length+' модуля':'8 дисциплин')+'</small></a>').join('')+'</div></section>';
+ return '<section class="workspace-directory"><div class="directory-heading"><small>JARVIS / MAIN DIRECTORY</small><h1>Рабочее пространство</h1></div><div class="directory-grid">'+aiDirectory.map(m=>'<a class="directory-entry" href="#/'+m.id+'">'+directoryIcon(m.icon)+'<span>'+esc(m.name)+'</span><small>'+(m.items?m.items.length+' модуля':'8 дисциплин')+'</small></a>').join('')+'</div><footer class="directory-footer"><span><i aria-hidden="true"></i> SYSTEM ONLINE</span><span>JARVIS OS · 5.0</span></footer></section>';
 }
 function moduleDirectory(m){
  return actionLink('← Рабочее пространство','#/home','text-link')+'<section class="module-directory"><div class="directory-heading">'+directoryIcon(m.icon)+'<h1>'+esc(m.name)+'</h1><p>'+esc(m.description)+'</p></div><div class="directory-list">'+m.items.map(([label,route,detail])=>route?'<a class="directory-item" href="'+esc(route)+'"><span>'+esc(label)+'</span><small>'+esc(detail)+'</small></a>':'<div class="directory-item unavailable"><span>'+esc(label)+'</span><small>'+esc(detail)+'</small></div>').join('')+'</div></section>';
@@ -42,7 +42,7 @@ function guideContext(route){
  const s=allSubjects().find(x=>x.id===id);
  if(s){
   const e=entries().find(x=>x.s.id===id&&x.i===Number(n));
-  if(t==='demo'&&e){const d=description(e);return [workTitle(e),e.detail,'Следующий шаг: '+d.requirements+' · Источник: '+d.source];}
+  if(t==='demo'&&e){const d=description(e);return [workTitle(e),e.detail,d.status+' · Следующий шаг: '+d.requirements+' · Источник: '+d.source];}
   return [s.title,s.lead||s.status,s.teacher+' · '+s.form+(s.next?' · '+s.next:'')];
  }
  if(m)return [m.name,m.description,m.items?'Откройте доступный внутренний модуль.':'Выберите дисциплину или план сдачи.'];
@@ -60,10 +60,10 @@ function setupGuide(){
  if(!guide||!main)return;
  let temporary=false;
  function target(e){return e.target.closest('a[href^="#/"]')}
- function show(e){const a=target(e);if(!a)return;updateGuide(a.getAttribute('href'));if(e.type==='pointerover'&&e.pointerType==='mouse'&&matchMedia('(hover:hover)').matches&&!guide.open){guide.open=true;temporary=true;}}
+ function show(e){const a=target(e);if(!a)return;updateGuide(a.getAttribute('href'));if(((e.type==='pointerover'&&e.pointerType==='mouse'&&matchMedia('(hover:hover)').matches)||(e.type==='focusin'&&a.matches(':focus-visible')))&&!guide.open){guide.open=true;temporary=true;}}
  main.addEventListener('pointerover',show);main.addEventListener('focusin',show);
  main.addEventListener('pointerout',e=>{const a=target(e);if(a&&!a.contains(e.relatedTarget)){if(temporary){guide.open=false;temporary=false;}updateGuide();}});
- main.addEventListener('focusout',e=>{const a=target(e);if(a&&!a.contains(e.relatedTarget))updateGuide();});
+ main.addEventListener('focusout',e=>{const a=target(e);if(a&&!a.contains(e.relatedTarget)){if(temporary){guide.open=false;temporary=false;}updateGuide();}});
  guide.querySelector('summary').addEventListener('click',()=>{temporary=false;});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&guide.open){guide.open=false;temporary=false;}});
  window.addEventListener('hashchange',()=>{guide.open=false;temporary=false;updateGuide();});
@@ -116,7 +116,7 @@ function workRows(items,editable=false){
  return items.map(e=>{
   const key=esc(workKey(e)),title=esc(workTitle(e));
   const tools=editable?'<select aria-label="Статус: '+title+'" data-progress="'+key+'">'+planLabels.map((v,i)=>'<option value="'+i+'" '+(mark(e)===i?'selected':'')+'>'+v+'</option>').join('')+'</select><label class="teacher"><input type="checkbox" data-teacher="'+key+'" '+(signed(e)?'checked':'')+'> Отметка преподавателя</label>':tag(e);
-  return '<div class="work-row"><a class="work-description" href="'+e.route+'">'+title+(editable?'':'<small>'+esc(e.detail)+'</small>')+'</a>'+tools+'</div>';
+  return '<div class="work-row"><a class="work-description" href="'+e.route+'">'+title+(editable?'':'<small>'+esc(e.detail)+'</small><small class="assignment-status">'+esc(description(e).status)+'</small>')+'</a>'+tools+'</div>';
  }).join('');
 }
 function subjectPage(s){
@@ -126,8 +126,8 @@ function subjectPage(s){
  (s.id==='db'?actionLink('ЛР 9–12 · схема и 16 запросов','./practicum.html#db','btn'):
  actionLink('ЛР 1–6 · выполнить JavaScript','./practicum.html#server','btn')+actionLink('ЛР 8–10 · запуск серверов','./practicum.html#node'))+
  '</div></section>':'')+
- subjectTools(s)+
  (tasks.length?'<section class="panel"><h2>Работы и практика</h2>'+workRows(tasks)+'</section>':'<section class="panel"><p>Уточните нормативы или индивидуальное задание у преподавателя.</p></section>')+
+ (s.id==='server'||s.id==='iis'?'<details class="panel extra-practice"><summary>Дополнительная практика и ссылка на предмет</summary>'+subjectTools(s)+'</details>':subjectTools(s))+
  '<details class="panel resources"><summary>Учебные материалы</summary><div class="actions">'+(s.id==='pe'?'<button class="tool" data-file="docs/08-physical-education.md">Справка по ОФП / СМГ</button>':actionLink('Файлы и исходники','#/'+s.id+'/code/0')+actionLink('Комплект для сдачи','#/'+s.id+'/deliver/0'))+
  (s.id==='std'?actionLink('Вариант № 3 и отчёт Word','./kanygin.html'):'')+(['db','isit','design'].includes(s.id)?actionLink('Реестр обращений','#/workspace'):'')+'</div></details>';
 }
