@@ -1,0 +1,155 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI SYSTEMS — СИТ ЛР1–6</title><style>body{font:15px system-ui;background:#f2f5fa;color:#142e58;margin:0}main{max-width:1000px;margin:auto;padding:25px}section{background:white;border-radius:15px;padding:20px;margin:12px 0}button{font:inherit;background:#f36b21;color:white;border:0;padding:8px 13px;border-radius:8px;cursor:pointer}pre{background:#142e58;color:white;padding:13px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}select{font:inherit;padding:10px}article{padding:10px 0;border-bottom:1px solid #ddd}</style><main><h1>AI SYSTEMS · Серверные интернет-технологии</h1><p>Гончаров Д. С. · 45 основных пунктов и дополнительные упражнения. Нажмите на задание, чтобы выполнить JavaScript.</p><select id="select"></select><section id="result"></section><p>ЛР3 №4 повторяется, обозначен 4а/4б. <a href="inches.html">ЛР3.1 · Ввести длину</a></p><h2>Серверы · локальный запуск</h2><p>Код и снимки реального запуска доступны ниже. Для живых запросов распакуйте архив и запустите серверы по инструкции START.txt.</p><details><summary>8 · Node.js</summary><pre>const http = require(&#x27;node:http&#x27;);
+const fs = require(&#x27;node:fs&#x27;);
+const path = require(&#x27;node:path&#x27;);
+const routes = [&#x27;/1.1.html&#x27;,&#x27;/1.2.html&#x27;,&#x27;/images/drink.jpg&#x27;,&#x27;/images/sushi.jpg&#x27;];
+http.createServer((req,res)=&gt;{
+ const url = req.url===&#x27;/&#x27; ? &#x27;/1.2.html&#x27; : req.url;
+ if(!routes.includes(url)){res.writeHead(404);return res.end(&#x27;Not found&#x27;)}
+ fs.readFile(path.join(__dirname,&#x27;web&#x27;,url),(err,data)=&gt;{
+   if(err){res.writeHead(500);return res.end(&#x27;File error&#x27;)}
+   res.setHeader(&#x27;Content-Type&#x27;,url.endsWith(&#x27;jpg&#x27;)?&#x27;image/jpeg&#x27;:&#x27;text/html; charset=utf-8&#x27;);
+   res.end(data);
+ });
+}).listen(8088,&#x27;127.0.0.1&#x27;,()=&gt;console.log(&#x27;http://127.0.0.1:8088&#x27;));
+</pre><img style="max-width:100%" src="8.jpg" alt="Результат HTTP"></details><details><summary>9 · Express и JSON</summary><pre>const express=require(&#x27;express&#x27;);
+const path=require(&#x27;path&#x27;);
+const app=express();
+app.get(&#x27;/&#x27;,(req,res)=&gt;res.send(`&lt;!DOCTYPE html&gt;&lt;html lang=&quot;ru&quot;&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;AI SYSTEMS · Express&lt;/title&gt;&lt;style&gt;body{font:20px system-ui;background:#eef3fa;padding:12px;color:#123469}figure{margin:0}img{width:320px;max-width:100%}&lt;/style&gt;&lt;div id=&quot;intro&quot;&gt;&lt;/div&gt;&lt;script&gt;
+const heading=document.createElement(&#x27;h1&#x27;);
+heading.textContent=&#x27;AI SYSTEMS — сервер Express&#x27;;
+const figure=document.createElement(&#x27;figure&#x27;);
+const image=document.createElement(&#x27;img&#x27;);
+image.src=&#x27;/logo.svg&#x27;;image.alt=&#x27;AI SYSTEMS&#x27;;
+const caption=document.createElement(&#x27;figcaption&#x27;);
+caption.textContent=&#x27;Учебная система банковских обращений&#x27;;
+figure.append(image,caption);
+document.querySelector(&#x27;#intro&#x27;).append(heading,figure);
+&lt;/script&gt;&lt;form&gt;&lt;p&gt;&lt;label&gt;Тема обращения &lt;input required maxlength=&quot;80&quot;&gt;&lt;/label&gt; &lt;button&gt;Создать&lt;/button&gt;&lt;/p&gt;&lt;/form&gt;&lt;pre id=&quot;log&quot;&gt;&lt;/pre&gt;
+&lt;script&gt;
+const log=document.querySelector(&#x27;#log&#x27;);
+async function load(){
+ const items=await (await fetch(&#x27;/api/requests&#x27;)).json();
+ log.textContent=JSON.stringify(items,null,2);
+}
+document.querySelector(&#x27;form&#x27;).onsubmit=async e=&gt;{
+ e.preventDefault();
+ const title=document.querySelector(&#x27;input&#x27;).value;
+ const res=await fetch(&#x27;/api/requests&#x27;,{method:&#x27;POST&#x27;,headers:{&#x27;Content-Type&#x27;:&#x27;application/json&#x27;},body:JSON.stringify({title})});
+ if(res.ok)await load();else log.textContent=(await res.json()).error;
+};
+load();
+&lt;/script&gt;&lt;/html&gt;`));
+app.get(&#x27;/logo.svg&#x27;,(req,res)=&gt;res.type(&#x27;image/svg+xml&#x27;).send(&#x27;&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 320 120&quot;&gt;&lt;rect width=&quot;320&quot; height=&quot;120&quot; rx=&quot;20&quot; fill=&quot;#153b73&quot;/&gt;&lt;path d=&quot;M36 80L62 34H86L60 80Z&quot; fill=&quot;#ff7424&quot;/&gt;&lt;text x=&quot;105&quot; y=&quot;73&quot; font-family=&quot;Arial&quot; font-size=&quot;22&quot; font-weight=&quot;bold&quot; fill=&quot;white&quot;&gt;AI SYSTEMS&lt;/text&gt;&lt;/svg&gt;&#x27;));
+app.get(&#x27;/api/health&#x27;,(req,res)=&gt;res.json({status:&#x27;ok&#x27;,lab:&#x27;Express 9&#x27;}));
+const items=[];
+app.use(express.json({limit:&#x27;4kb&#x27;}));
+app.get(&#x27;/api/requests&#x27;,(req,res)=&gt;res.json(items));
+app.post(&#x27;/api/requests&#x27;,(req,res)=&gt;{
+ const title=req.body?.title;
+ if(typeof title!==&#x27;string&#x27;||!title.trim()||title.length&gt;80)
+   return res.status(400).json({error:&#x27;Введите тему от 1 до 80 символов&#x27;});
+ const item={id:items.length+1,title:title.trim()};
+ items.push(item);
+ res.status(201).json(item);
+});
+app.get(&#x27;/health.xml&#x27;,(req,res)=&gt;res.type(&#x27;application/xml&#x27;).send(&#x27;&lt;service&gt;&lt;status&gt;ok&lt;/status&gt;&lt;/service&gt;&#x27;));
+app.use((req,res)=&gt;res.status(404).json({error:&#x27;Маршрут не найден&#x27;}));
+app.use((err,req,res,next)=&gt;res.status(err.status||500).json({error:&#x27;Ошибка запроса&#x27;}));
+app.listen(3000,&#x27;127.0.0.1&#x27;,()=&gt;console.log(&#x27;http://127.0.0.1:3000&#x27;));
+</pre><img style="max-width:100%" src="9.jpg" alt="Результат HTTP"></details><details><summary>10 · C++</summary><pre>#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;sstream&gt;
+#ifdef _WIN32
+#include &lt;winsock2.h&gt;
+#else
+#include &lt;arpa/inet.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;signal.h&gt;
+using SOCKET=int;
+#define INVALID_SOCKET (-1)
+#define closesocket close
+#endif
+using namespace std;
+// One request per TCP connection. Only Content-Length framing is supported.
+string handle(SOCKET c){
+ string request; char buf[2048];
+ auto more=[&amp;](){int n=recv(c,buf,sizeof(buf),0);
+ if(n&lt;=0)return false;
+ request.append(buf,n);return true;};
+ while(request.find(&quot;\r\n\r\n&quot;)==string::npos){
+  if(request.size()&gt;16384||!more())return &quot;&quot;;
+ }
+ auto offset=request.find(&quot;\r\n\r\n&quot;)+4;
+ istringstream in(request.substr(0,offset));
+ string method,path,version,line;
+ if(!(in&gt;&gt;method&gt;&gt;path&gt;&gt;version))return &quot;&quot;;
+ getline(in,line);
+ size_t length=0;
+ while(getline(in,line)&amp;&amp;line!=&quot;\r&quot;){
+  for(char &amp;ch:line)ch=tolower((unsigned char)ch);
+  if(line.find(&quot;content-length:&quot;)==0){
+   istringstream value(line.substr(15));
+   if(!(value&gt;&gt;length)||length&gt;65536)return &quot;&quot;;
+  }
+ }
+ while(request.size()&lt;offset+length)if(!more())return &quot;&quot;;
+ string output=&quot;AI SYSTEMS / HTTP\nMethod: &quot;+method+&quot;\nURL: &quot;+path+&quot;\nVersion: &quot;+version+
+ &quot;\nHeaders:\n&quot;+request.substr(request.find(&quot;\r\n&quot;)+2,offset-request.find(&quot;\r\n&quot;)-2)+
+ &quot;Body: &quot;+request.substr(offset,length);
+ cout&lt;&lt;output&lt;&lt;endl;return output;
+}
+int main(){
+#ifdef _WIN32
+ WSADATA w;if(WSAStartup(MAKEWORD(2,2),&amp;w))return 1;
+#else
+ signal(SIGPIPE,SIG_IGN);
+#endif
+ SOCKET s=socket(AF_INET,SOCK_STREAM,0);
+ sockaddr_in a{};a.sin_family=AF_INET;a.sin_port=htons(8000);
+ a.sin_addr.s_addr=htonl(INADDR_LOOPBACK);
+ int on=1;setsockopt(s,SOL_SOCKET,SO_REUSEADDR,(char*)&amp;on,sizeof(on));
+ if(bind(s,(sockaddr*)&amp;a,sizeof(a))||listen(s,5))return 2;
+ cout&lt;&lt;&quot;http://127.0.0.1:8000/demo?lab=10&quot;&lt;&lt;endl;
+ for(;;){
+  SOCKET c=accept(s,nullptr,nullptr);if(c==INVALID_SOCKET)break;
+  auto body=handle(c);
+  string msg=string(&quot;HTTP/1.1 &quot;)+(body.empty()?&quot;400 Bad Request&quot;:&quot;200 OK&quot;)+
+  &quot;\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close\r\nContent-Length: &quot;+
+  to_string(body.size())+&quot;\r\n\r\n&quot;+body;
+  for(size_t i=0;i&lt;msg.size();){int n=send(c,msg.data()+i,msg.size()-i,0);if(n&lt;=0)break;i+=n;}
+  closesocket(c);
+ }
+ closesocket(s);
+#ifdef _WIN32
+ WSACleanup();
+#endif
+}
+</pre><img style="max-width:100%" src="10.jpg" alt="Результат HTTP"></details><details><summary>Дополнение · ASP.NET Core</summary><pre>using System.Xml.Linq;
+var app = WebApplication.CreateBuilder(args).Build();
+app.MapGet(&quot;/hours/{minutes:int}&quot;, (int minutes) =&gt; {
+    if (minutes &lt; 0) return Results.BadRequest();
+    var xml = new XElement(&quot;duration&quot;, new XElement(&quot;hours&quot;, minutes / 60m));
+    return Results.Text(xml.ToString(), &quot;application/xml&quot;);
+});
+app.Run();
+</pre></details><details><summary>Протокол HTTP</summary><pre>8088 / 200 575 bytes
+8088 /1.1.html 200 466 bytes
+8088 /1.2.html 200 575 bytes
+8088 /images/drink.jpg 200 914 bytes
+8088 /images/sushi.jpg 200 8544 bytes
+8088 /missing 404 9 bytes
+3000 / 200 1119 bytes
+3000 /logo.svg 200 277 bytes
+3000 /api/health 200 33 bytes
+3000 /api/requests 201 23 bytes
+3000 /api/requests 200 68 bytes
+3000 /api/requests 400 39 bytes
+3000 /api/requests 400 67 bytes
+3000 /api/requests 400 67 bytes
+3000 /api/requests 400 67 bytes
+3000 /missing 404 44 bytes
+3000 /health.xml 200 38 bytes
+8000 /demo?lab=10 200 164 bytes
+8000 /demo 200 183 bytes
+OK
+</pre></details></main><script src="lab-solutions.js"></script><script>const sel=document.querySelector('#select'),r=document.querySelector('#result');JS_LABS.forEach(l=>{let o=document.createElement('option');o.value=l.n;o.textContent='ЛР'+l.n+' — '+l.title;sel.append(o)});function render(){let l=JS_LABS.find(x=>x.n==sel.value);r.replaceChildren();let timer;for(let t of l.tasks){let a=document.createElement('article'),h=document.createElement('h3'),b=document.createElement('button'),c=document.createElement('button'),pre=document.createElement('pre');h.textContent=t[0]+'. '+t[1];b.textContent='Выполнить';c.textContent='Код';c.style.marginLeft='8px';pre.hidden=true;a.append(h,b,c,pre);r.append(a);b.onclick=()=>{pre.hidden=false;pre.textContent=displayResult(t[2]());if(l.n===3&&t[0]==='4б'){clearInterval(timer);timer=setInterval(()=>{if(!pre.isConnected){clearInterval(timer);return}pre.textContent=t[2]()},1000)}};c.onclick=()=>{pre.hidden=false;pre.textContent=t[2].toString()}}if(l.n===1||l.n===5){let b=document.createElement('button');b.textContent='Запустить prompt / alert';b.onclick=l.n===1?runPromptLab1:runPromptLab5;r.append(b)}}sel.onchange=render;render();</script></html>

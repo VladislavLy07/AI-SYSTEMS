@@ -89,7 +89,7 @@ function draw(){
  el('tabs').innerHTML=choices.map(([id,label])=>'<a class="'+(tab===id?'primary':'')+'" href="#'+id+'">'+label+'</a>').join('');
  if(tab==='node'){
  el('view').innerHTML='<section><h1>Запуск на компьютере</h1><p>Для №8 и №9 нужен Node.js. Каждую команду запускайте из папки server. Остановить сервер можно сочетанием Ctrl+C.</p>'+
- [['8 · HTTP и файлы','node lab8.cjs','http://127.0.0.1:8088/','Проверьте страницы /1.1.html, /1.2.html и запрос /missing с кодом 404.'],['9 · Express и DOM','node lab9.cjs','http://127.0.0.1:3000/','Скрипт создаёт заголовок, изображение и подпись. Если зависимостей нет, сначала выполните npm ci.'],['10 · C++ и сокеты','g++ -std=c++17 cpp/lab10.cpp -o lab10\n./lab10','http://127.0.0.1:8010/demo?lab=10','Пример по презентации. В MinGW добавьте -lws2_32 при сборке. Проверьте метод и путь запроса.']].map(([h,c,u,t])=>'<article><h2>'+h+'</h2><pre>'+c+'</pre><p>'+t+'</p><code>'+u+'</code></article>').join('')+'<p>№7 в переданном архиве отсутствует. Отдельного задания к №10 нет.</p></section>';return}
+ [['8 · HTTP и файлы','node lab8.cjs','http://127.0.0.1:8088/','Проверьте страницы /1.1.html, /1.2.html и запрос /missing с кодом 404.'],['9 · Express и DOM','node lab9.cjs','http://127.0.0.1:3000/','Скрипт создаёт заголовок, изображение и подпись. Если зависимостей нет, сначала выполните npm ci.'],['10 · C++ и сокеты','g++ -std=c++17 cpp/lab10.cpp -o lab10\n./lab10','http://127.0.0.1:8000/demo?lab=10','Пример по презентации. В MinGW добавьте -lws2_32 при сборке. Проверьте метод и путь запроса.']].map(([h,c,u,t])=>'<article><h2>'+h+'</h2><pre>'+c+'</pre><p>'+t+'</p><code>'+u+'</code></article>').join('')+'<p>№7 в переданном архиве отсутствует. Отдельного задания к №10 нет.</p></section>';return}
  const selector='<nav>'+numbers.map(k=>'<a class="'+(k===n?'primary':'')+'" href="#'+tab+'/'+k+'">№'+k+'</a>').join('')+'</nav>';
  if(isDB){
  const items=tasks.filter(x=>x.n.startsWith(n+'.'));
@@ -119,3 +119,4 @@ function draw(){
 }
 window.addEventListener('hashchange',draw);draw()
 </script></html>
+

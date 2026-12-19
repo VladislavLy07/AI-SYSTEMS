@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><title>AI SYSTEMS · 3.1</title>
+<button onclick="convert()">Перевести дюймы в сантиметры</button><output></output>
+<script>
+function convert(){
+ const raw=prompt('Дюймы');
+ if(raw===null)return;
+ const x=raw.trim().replace(',','.');
+ const result=/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(x)&&Number.isFinite(+x*2.54)
+ ? Number((+x*2.54).toFixed(8))+' см':'Введите длину';
+ document.querySelector('output').textContent=result;alert(result);
+}
+</script>

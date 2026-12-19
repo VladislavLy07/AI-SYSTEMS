@@ -136,9 +136,9 @@ function pendingAssignments(s){
 function subjectPage(s){
  const tasks=entries().filter(e=>e.s.id===s.id);
  return actionLink('← DGTU Intelligence','#/study','text-link')+'<div class="page-heading"><h1>'+esc(s.title)+'</h1><p>'+esc(s.teacher)+' · '+esc(s.form)+'</p><p>'+esc(s.lead||s.status)+'</p></div>'+
- (s.id==='db'||s.id==='server'?'<section class="panel"><h2>Практикум</h2><div class="actions">'+
- (s.id==='db'?actionLink('ЛР 9–12 · схема и 16 запросов','./practicum.html#db','btn'):
- actionLink('ЛР 1–6 · выполнить JavaScript','./practicum.html#server','btn')+actionLink('ЛР 8–10 · запуск серверов','./practicum.html#node'))+
+ (s.id==='server'||s.id==='iis'?disciplineFiles(s.id):'')+
+ (s.id==='db'?'<section class="panel"><h2>Практикум</h2><div class="actions">'+
+ actionLink('ЛР 9–12 · схема и 16 запросов','./practicum.html#db','btn')+
  '</div></section>':'')+
  (tasks.length?'<section class="panel"><h2>Работы и практика</h2>'+workRows(tasks)+'</section>':'')+pendingAssignments(s)+
  (s.id==='server'||s.id==='iis'?'<details class="panel extra-practice"><summary>Дополнительная практика и ссылка на предмет</summary>'+subjectTools(s)+'</details>':subjectTools(s))+
@@ -394,4 +394,14 @@ function bindSubjectTools() {
    panel.querySelector('[data-query]').onchange=()=>updateTopic(panel);
    updateTopic(panel);
  }
+}
+
+
+function disciplineFiles(id){
+ const dir='./delivery/'+id+'/';
+ const sit=id==='server';
+ const zipName='Ливенко_ВВ_ВОЗПИ-31_'+(sit?'Серверные_интернет_технологии':'Интеллектуальные_ИС')+'.zip';
+ return '<div class="actions">'+actionLink(sit?'ЛР 1–6, 8–10 · код и результаты':'ЛР 1 · код и результаты',dir+(sit?'labs.html':'results.html'),'btn')+
+ ['PDF','DOCX','ZIP'].map(ext=>'<a class="btn secondary" download="'+(ext==='ZIP'?zipName:'')+'" href="'+dir+'AI_SYSTEMS_'+(sit?'SIT':'IIS')+'.'+ext.toLowerCase()+'">'+(ext==='ZIP'?'Весь комплект':'Отчёт')+' · '+ext+'</a>').join('')+
+ (sit?actionLink('Практикум JS','./practicum.html#server')+actionLink('Запуск серверов','./practicum.html#node'):'')+'</div>';
 }
