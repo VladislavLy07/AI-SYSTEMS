@@ -51,7 +51,7 @@ def update_request(id,data):
         cur=c.execute('UPDATE requests SET status=? WHERE id=?',(data['status'],id))
         if not cur.rowcount:raise LookupError('Unknown request')
         return dict(c.execute('SELECT * FROM requests WHERE id=?',(id,)).fetchone())
-STATIC={'/':'index.html','/index.html':'index.html','/manifest.webmanifest':'manifest.webmanifest','/icon.svg':'icon.svg','/icon-192.png':'icon-192.png','/icon-512.png':'icon-512.png','/sw.js':'sw.js'}
+STATIC={'/':'index.html','/favicon.ico':'icon.svg','/index.html':'index.html','/manifest.webmanifest':'manifest.webmanifest','/icon.svg':'icon.svg','/icon-192.png':'icon-192.png','/icon-512.png':'icon-512.png','/sw.js':'sw.js'}
 # Only publish files selected by the static build, including the course downloads.
 import mimetypes
 manifest = ROOT/'assets/public-files.json'

@@ -99,7 +99,7 @@ button,input,textarea,select{font-family:inherit}.defense-head small,.workmap>st
 .context-guide summary{display:flex;align-items:center;gap:7px;cursor:pointer;padding:9px 12px;font-size:12px;color:var(--shell-muted);list-style:none;min-height:42px}
 .context-guide summary::-webkit-details-marker{display:none}
 .context-guide summary svg{width:19px;height:19px;color:var(--accent)}
-.context-copy{padding:0 14px 14px;max-height:40vh;overflow:auto}
+.context-copy{padding:0 14px 14px}
 .context-copy h2{font-size:15px;font-weight:600;margin:0 0 8px}
 .context-copy p{font-size:12px;line-height:1.55;overflow-wrap:anywhere;margin:5px 0}
 #contextNext{color:var(--shell-muted)}
@@ -115,14 +115,21 @@ pre,.code{max-width:100%;overflow-x:auto;overflow-wrap:normal}
 .directory-view .main{padding-top:27px;padding-bottom:24px}
 .directory-view .simple-head .brand strong{font-weight:600;letter-spacing:-.02em}
 .directory-view .brand-hex{width:24px;height:24px}
-.directory-view .directory-entry{min-height:128px;padding:12px;gap:12px}
+.directory-view .directory-entry{min-height:clamp(110px,calc(25dvh - 94px),128px);padding:8px 12px;gap:10px}
 .directory-view .directory-grid{gap:12px 24px}
 .directory-view .directory-entry span{font-size:16px;font-weight:500;line-height:1.45}
 .directory-view .directory-entry small{font-size:11px}
 .directory-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--shell-line);padding:20px 0 0;margin-top:24px;font-size:11px;font-weight:400;color:var(--shell-muted)}
 .directory-footer>span:first-child{display:flex;align-items:center;gap:8px}
 .directory-footer i{width:7px;height:7px;border-radius:50%;background:var(--accent)}
-.directory-view .context-guide:not([open]){visibility:hidden}
+@media screen{
+ body:has(.context-guide) .layout{height:calc(100dvh - var(--guide-height,42px) - 22px);min-height:0;overflow:auto;overscroll-behavior:contain}
+}
+.context-guide[open]{max-height:38dvh;overflow:auto;box-shadow:none}
+.context-guide:not([open]){border:0;box-shadow:none}
+.context-guide:not([open]) summary span{display:none}
+.source-view summary{cursor:pointer;color:var(--blue);padding-block:10px}
+
 .extra-practice>summary,.assignment-brief summary{cursor:pointer;font-weight:500}
 .assignment-brief h2{font-size:17px;font-weight:600}
 .assignment-brief strong{font-weight:600}
