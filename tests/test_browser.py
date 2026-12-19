@@ -15,6 +15,19 @@ with sync_playwright() as w:
  page.screenshot(path=str(P/'tests'/'workspace-light.png'),full_page=True)
  page.locator('#shellTheme').click();page.screenshot(path=str(P/'tests'/'workspace-dark.png'),full_page=True)
  page.locator('#shellTheme').click()
+ page.locator('#globalSearch').click()
+ field=page.locator('#findText')
+ top=field.bounding_box()['y']
+ field.fill('IDEF3')
+ assert field.bounding_box()['y']==top
+ page.keyboard.press('ArrowDown')
+ page.keyboard.press('Enter')
+ page.wait_for_selector('.idef-diagram')
+ assert 'IDEF3' in page.title()
+ page.keyboard.press('Control+k')
+ expect(page.locator('#matches a').first).to_contain_text('IDEF3')
+ page.keyboard.press('Escape')
+ page.locator('#brand').click()
  page.locator('.directory-entry').filter(has_text='DGTU Intelligence').click();page.wait_for_selector('.subject-card');assert page.locator('.subject-card').count()==8
  page.locator('.subject-card').first.click();page.wait_for_selector('.work-description small');assert page.locator('.assignment-status').count()>0;page.locator('#contextGuide summary').click();assert page.locator('#contextText').inner_text();page.keyboard.press('Escape');assert not page.locator('#contextGuide').get_attribute('open')
  page.locator('#brand').click();page.locator('.directory-entry').filter(has_text='DGTU Intelligence').click();page.wait_for_selector('.subject-card')

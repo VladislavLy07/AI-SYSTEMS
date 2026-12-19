@@ -31,7 +31,7 @@ const directoryPaths={
 };
 function directoryIcon(id){return '<svg class="directory-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+directoryPaths[id]+'"/></svg>'}
 function workspaceDirectory(){
- return '<section class="workspace-directory"><div class="directory-heading"><small>JARVIS / MAIN DIRECTORY</small><h1>Рабочее пространство</h1></div><div class="directory-grid">'+aiDirectory.map(m=>'<a class="directory-entry" href="#/'+m.id+'">'+directoryIcon(m.icon)+'<span>'+esc(m.name)+'</span><small>'+(m.items?(m.items.some(item=>item[1])?'Доступно '+m.items.filter(item=>item[1]).length+' из '+m.items.length:'В разработке'):'8 дисциплин')+'</small></a>').join('')+'</div><footer class="directory-footer"><span><i aria-hidden="true"></i> SYSTEM ONLINE</span><span>JARVIS OS · 5.0</span></footer></section>';
+ return '<section class="workspace-directory"><div class="directory-heading"><small>JARVIS / MAIN DIRECTORY</small><h1>Рабочее пространство</h1></div><div class="directory-grid">'+aiDirectory.map(m=>'<a class="directory-entry" href="#/'+m.id+'">'+directoryIcon(m.icon)+'<span>'+esc(m.name)+'</span><small>'+(m.items?(m.items.some(item=>item[1])?'Доступно '+m.items.filter(item=>item[1]).length+' из '+m.items.length:'В разработке'):'8 дисциплин')+'</small></a>').join('')+'</div><footer class="directory-footer"><span><i aria-hidden="true"></i> <span id="connectionStatus"></span></span><span>JARVIS OS · 5.0</span></footer></section>';
 }
 function moduleDirectory(m){
  return actionLink('← Рабочее пространство','#/home','text-link')+'<section class="module-directory"><div class="directory-heading">'+directoryIcon(m.icon)+'<h1>'+esc(m.name)+'</h1><p>'+esc(m.description)+'</p></div><div class="directory-list">'+m.items.map(([label,route,detail])=>route?'<a class="directory-item" href="'+esc(route)+'"><span>'+esc(label)+'</span><small>'+esc(detail)+'</small></a>':'<div class="directory-item unavailable"><span>'+esc(label)+'</span><small>'+esc(detail)+'</small></div>').join('')+'</div></section>';
@@ -76,7 +76,12 @@ function setupGuide(){
 function nav(){
  const active=['audit','settings'].includes(subject)?'audit':!subject||subject==='home'||subject.startsWith('module-')?'home':'subjects';
  $('#nav').innerHTML=menu.map(([id,name])=>'<a class="rail-link" '+(id===active?'aria-current="page"':'')+' href="#/'+id+'">'+name+'</a>').join('');
- document.body.classList.toggle('directory-view',!subject||subject==='home');queueMicrotask(()=>updateGuide());
+ document.body.classList.toggle('directory-view',!subject||subject==='home');queueMicrotask(()=>{
+  updateGuide();
+  updateConnection();
+  const heading=$('#main h1')?.textContent;
+  document.title=heading?heading+' · AI SYSTEMS':'AI SYSTEMS';
+ });
 }
 function logActivity(kind,label,route,file){
  const item={kind,label,route,file,time:new Date().toISOString()};
@@ -211,10 +216,85 @@ function renderStudio(){
 }
 function initStudio(){
  applyTheme();const theme=document.getElementById('shellTheme');if(theme)theme.onclick=()=>applyTheme(true);setupGuide();
- const dialog=$('#finder'),input=$('#findText');
- function search(){const q=input.value.trim().toLocaleLowerCase('ru');const items=[...allSubjects().map(s=>[s.title,s.teacher+' · '+s.form,routeFor(s)]),...entries().map(e=>[e.title,e.s.short+' · '+e.n,e.route]),...Object.keys(FILES).map(k=>[FILES[k].name,k,null,k])].filter(x=>x.slice(0,2).join(' ').toLocaleLowerCase('ru').includes(q)).slice(0,40);
- $('#matches').innerHTML=items.map(([title,meta,href,file])=>href?'<a class="list-item" href="'+esc(href)+'"><span><b>'+esc(title)+'</b><small>'+esc(meta)+'</small></span></a>':'<button class="list-item" data-file="'+esc(file)+'"><span><b>'+esc(title)+'</b><small>'+esc(meta)+'</small></span></button>').join('')||'<p class="empty">Совпадений нет</p>';bindFiles()}
- $('#globalSearch').onclick=()=>{input.value='';search();dialog.showModal();input.focus()};input.oninput=search;$('#matches').onclick=()=>dialog.close();document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(!dialog.open)$('#globalSearch').click()}});
+ setupFinder();
+ window.addEventListener('online',updateConnection);
+ window.addEventListener('offline',updateConnection);
+}
+function updateConnection(){
+ const status=$('#connectionStatus');
+ if(status)status.textContent=navigator.onLine?'SYSTEM ONLINE':'SYSTEM OFFLINE';
+}
+
+function setupFinder(){
+ const dialog=$('#finder'), input=$('#findText'), results=$('#matches');
+ const normalize=text=>text.toLocaleLowerCase('ru').replaceAll('ё','е').trim();
+ const sections=aiDirectory.map(m=>({title:m.name,meta:m.description,href:'#/'+m.id}));
+ sections.push({title:'План сдачи',meta:'Прогресс и настройки',href:'#/audit'},
+               {title:'Реестр обращений',meta:'BANKFLOW · CRM Intelligence',href:'#/workspace'});
+ const subjects=allSubjects().map(s=>({title:s.title,meta:s.teacher+' · '+s.form,href:routeFor(s)}));
+ const works=entries().map(e=>({title:workTitle(e),meta:e.s.title,href:e.route,detail:e.detail}));
+ const files=Object.keys(FILES).map(file=>({title:FILES[file].name,meta:'Скачать · '+file,file}));
+ const catalog=[...sections,...subjects,...works,...files];
+ function group(label,items){
+  if(!items.length)return '';
+  return '<h3>'+esc(label)+'</h3>'+items.map(item=>{
+   const text='<span><b>'+esc(item.title)+'</b><small>'+esc(item.meta)+'</small></span>';
+   return item.file?'<button data-download="'+esc(item.file)+'">'+text+'</button>':
+                    '<a href="'+esc(item.href)+'">'+text+'</a>';
+  }).join('');
+ }
+ function search(){
+  const query=normalize(input.value);
+  if(query){
+   const words=query.split(/\s+/);
+   const found=catalog.filter(item=>{
+    const text=normalize([item.title,item.meta,item.detail].join(' '));
+    return words.every(word=>text.includes(word));
+   });
+   found.sort((a,b)=>Number(normalize(b.title).includes(query))-Number(normalize(a.title).includes(query)));
+   results.innerHTML=group('Найдено · '+found.length,found)||'<p class="empty">Нет совпадений. Попробуйте название предмета или номер работы.</p>';
+  }else{
+   const activity=readStore('activity',[]);
+   const recent=Array.isArray(activity)?activity.map(record=>works.find(w=>w.href===record?.route)).filter(Boolean).slice(0,4):[];
+   results.innerHTML=group('Недавние работы',recent)+group('Разделы',sections)+group('Дисциплины',subjects);
+  }
+  results.scrollTop=0;
+ }
+ $('#globalSearch').onclick=()=>{
+  $('#contextGuide').open=false;
+  input.value='';
+  search();
+  dialog.showModal();
+  input.focus();
+ };
+ input.oninput=search;
+ results.onclick=event=>{
+  const item=event.target.closest('a,button');
+  if(!item)return;
+  dialog.close();
+  if(item.dataset.download)dlFile(item.dataset.download);
+ };
+ dialog.addEventListener('keydown',event=>{
+  if(event.isComposing)return;
+  const items=[...results.querySelectorAll('a,button')];
+  if(event.key==='Enter'&&event.target===input){
+   event.preventDefault();
+   items[0]?.click();
+  }
+  if(!['ArrowDown','ArrowUp'].includes(event.key)||!items.length)return;
+  event.preventDefault();
+  const index=items.indexOf(event.target);
+  const next=event.key==='ArrowDown'?index+1:index-1;
+  if(next<0||next>=items.length)input.focus();
+  else items[next].focus();
+ });
+ document.addEventListener('keydown',event=>{
+  if((event.ctrlKey||event.metaKey)&&event.code==='KeyK'){
+   event.preventDefault();
+   if(dialog.open)dialog.close();
+   else $('#globalSearch').click();
+  }
+ });
 }
 
 // Extra journal topics are practice aids, never graded assignments.

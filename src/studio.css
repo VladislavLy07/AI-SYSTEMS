@@ -111,7 +111,7 @@ pre,.code{max-width:100%;overflow-x:auto;overflow-wrap:normal}
 /* Screenshot alignment: identical geometry for both palettes. */
 .directory-view .simple-head{border-bottom:0}
 .directory-view .simple-head>div{border-bottom:1px solid var(--shell-line);min-height:84px;gap:12px}
-.directory-view .simple-head #nav,.directory-view #globalSearch,.directory-view .system-footer{display:none}
+.directory-view .simple-head #nav,.directory-view .shell-tools a[href="#/home"],.directory-view .system-footer{display:none}
 .directory-view .main{padding-top:27px;padding-bottom:24px}
 .directory-view .simple-head .brand strong{font-weight:600;letter-spacing:-.02em}
 .directory-view .brand-hex{width:24px;height:24px}
@@ -136,3 +136,15 @@ pre,.code{max-width:100%;overflow-x:auto;overflow-wrap:normal}
 .assignment-status{font-size:11px}
 @media(max-width:620px){.directory-view .simple-head>div{min-height:72px;flex-wrap:nowrap}.directory-view .directory-entry{min-height:108px;padding:8px 4px;gap:10px}.directory-view .directory-entry span{font-size:13px}.directory-view .directory-grid{gap:8px 12px}.directory-view .main{padding-top:22px}.directory-view .directory-footer{font-size:10px}}
 @media print{.directory-footer{display:none}}
+
+#finder{margin:7dvh auto auto;color:var(--shell-ink);background:var(--shell-bg);border-color:var(--shell-line);max-height:85dvh}
+#finder[open]{display:flex;flex-direction:column}
+#finder form{display:flex;align-items:center;justify-content:space-between;font-weight:500}
+#finder form button{width:36px;height:36px;cursor:pointer}
+#findText{flex:none;font-size:16px}
+#matches{overflow:auto;overscroll-behavior:contain}
+#matches h3{margin:16px 10px 6px;font-size:12px;color:var(--shell-muted);font-weight:500}
+#matches :is(a,button){display:block;width:100%;padding:10px;text-align:left;background:none;border:0;border-radius:6px;color:inherit;font:inherit;text-decoration:none;overflow-wrap:anywhere;cursor:pointer}
+#matches b{font-size:14px;font-weight:500}
+#matches small{display:block;color:var(--shell-muted);font-size:12px;margin-top:3px;line-height:1.45}
+#matches :is(a,button):is(:hover,:focus-visible){background:var(--wash);outline-offset:-2px}
