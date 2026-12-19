@@ -6,7 +6,11 @@ with sync_playwright() as w:
  browser=w.chromium.launch(headless=True,executable_path='/usr/bin/chromium',args=['--no-sandbox'])
  page=browser.new_page(viewport={'width':1280,'height':850},accept_downloads=True)
  page.on('pageerror',lambda e:errors.append(str(e)))
- page.goto((P/'index.html').as_uri()); page.wait_for_selector('.subject-card');assert page.locator('.subject-card').count()==8
+ page.goto((P/'index.html').as_uri()); page.wait_for_selector('.directory-entry');assert page.locator('.directory-entry').count()==8
+ assert page.locator('html').get_attribute('data-theme')=='dark';page.locator('#shellTheme').click();assert page.locator('html').get_attribute('data-theme')=='light'
+ page.locator('.directory-entry').filter(has_text='DGTU Intelligence').click();page.wait_for_selector('.subject-card');assert page.locator('.subject-card').count()==8
+ page.locator('.subject-card').first.click();page.wait_for_selector('.work-description small');page.locator('#contextGuide summary').click();assert page.locator('#contextText').inner_text();page.keyboard.press('Escape');assert not page.locator('#contextGuide').get_attribute('open')
+ page.locator('#brand').click();page.locator('.directory-entry').filter(has_text='DGTU Intelligence').click();page.wait_for_selector('.subject-card')
  page.screenshot(path=str(P/'tests'/'preview.png'),full_page=False)
  for s in ['db','vmip','iis','isit','design','server','std']:
   page.evaluate("id=>setRoute(id,'demo',0)",s); page.wait_for_selector('#content .panel');

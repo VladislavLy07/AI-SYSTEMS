@@ -36,7 +36,7 @@ with tempfile.TemporaryDirectory() as tmp:
    page.locator('#workSearch').fill('362');assert page.locator('#workCount').inner_text()=='Найдено: 1'
    with page.expect_download() as d:page.locator('#exportWork').click()
    assert d.value.suggested_filename=='bankflow-requests.csv'
-   page.evaluate("setRoute('audit')");page.locator('[data-progress]').first.select_option('2');page.evaluate("setRoute(null)");assert '1 из' in page.locator('.plan-preview p').inner_text()
+   page.evaluate("setRoute('audit')");page.locator('[data-progress]').first.select_option('2');page.evaluate("setRoute('study')");assert '1 из' in page.locator('.plan-preview p').inner_text()
    page.evaluate("setRoute('audit')");page.get_by_text('Данные и настройки',exact=True).click()
    with page.expect_download() as d:page.locator('#exportAll').click()
    saved=Path(tmp)/'saved.json';d.value.save_as(str(saved));assert 'Готово к показу' in json.loads(json.loads(saved.read_text())['data']['bankflow:v1.1:progress']).values()
