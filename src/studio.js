@@ -401,7 +401,7 @@ function disciplineFiles(id){
  const dir='./delivery/'+id+'/';
  const sit=id==='server';
  const zipName='Ливенко_ВВ_ВОЗПИ-31_'+(sit?'Серверные_интернет_технологии':'Интеллектуальные_ИС')+'.zip';
- return '<div class="actions">'+actionLink(sit?'ЛР 1–6, 8–10 · код и результаты':'ЛР 1 · код и результаты',dir+(sit?'labs.html':'results.html'),'btn')+
- ['PDF','DOCX','ZIP'].map(ext=>'<a class="btn secondary" download="'+(ext==='ZIP'?zipName:'')+'" href="'+dir+'AI_SYSTEMS_'+(sit?'SIT':'IIS')+'.'+ext.toLowerCase()+'">'+(ext==='ZIP'?'Весь комплект':'Отчёт')+' · '+ext+'</a>').join('')+
+ return '<div class="actions">'+(sit?actionLink('Защита · Горбанев А. Н.','./delivery/server/defense/labs.html','btn'):'')+actionLink(sit?'Практикум · Гончаров':'ЛР 1 · код и результаты',dir+(sit?'labs.html':'results.html'),'btn')+
+ ['PDF','DOCX','ZIP'].map(ext=>'<a class="btn secondary" download="'+(ext==='ZIP'?zipName:'')+'" href="'+dir+'AI_SYSTEMS_'+(sit?'SIT':'IIS')+'.'+ext.toLowerCase()+'">'+(sit?'Гончаров · ':'')+(ext==='ZIP'?'Весь комплект':'Отчёт')+' · '+ext+'</a>').join('')+
  (sit?actionLink('Практикум JS','./practicum.html#server')+actionLink('Запуск серверов','./practicum.html#node'):'')+'</div>';
 }

@@ -1,0 +1,13 @@
+{
+  "name": "ai-systems-express-lab9",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node check.js",
+    "lab8": "node lab8.cjs"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

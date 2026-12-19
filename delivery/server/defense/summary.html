@@ -1,0 +1,273 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Практикум и результаты проверки</title><style>body{font:17px/1.45 Arial,sans-serif;color:#142e47;max-width:900px;margin:auto;padding:5vw;overflow-wrap:anywhere}b,h3{color:#006e69}h1{font-size:1.75em}h2{border-top:2px solid #148378;padding-top:10px}p{margin:4px 0 11px}h3{margin:13px 0 0;font-size:1em}pre{white-space:pre-wrap;background:#edf5f6;padding:12px;overflow-wrap:anywhere}article{break-inside:avoid}@page{size:A4;margin:18mm 19mm}@media print{body{padding:0;font:11pt/1.33 'Liberation Sans'}section{break-before:page}h3{margin-top:11pt}p{margin-bottom:6pt}}</style><body><b>AI SYSTEMS &nbsp; / &nbsp; Серверные интернет-технологии</b><h1>Практикум и результаты проверки</h1><p>№ 1–6 и 9 имеют текстовые условия. № 7 не найден. № 8 и 10 — реализации по примерам. Обязательный объём зачёта не установлен.</p><p>19 декабря 2026 · Node.js 24.24.0 · Express 4.22.3 · Linux · Chromium 131. Весь вывод ниже сохранён при проверке.</p><h2>Лабораторная № 1</h2><details><summary>1. Деление на ноль</summary><pre>()=&gt;{let x=10,y=15,z=0;return x+y/z;}</pre><pre>PASS 1.1 Деление на ноль Infinity</pre></details><details><summary>2. Сложение строк и числа</summary><pre>()=&gt;{let s1=&#x27;123&#x27;,s2=&#x27;456&#x27;,s3=&#x27;name&#x27;,n=123;return [s1+s2,n+s2,n+s3,&#x27;Оператор + при строковом операнде выполняет конкатенацию&#x27;];}</pre><pre>PASS 1.2 Сложение строк и числа [&quot;123456&quot;,&quot;123456&quot;,&quot;123name&quot;,&quot;Оператор + при строковом операнде выполняет конкатенацию&quot;]</pre></details><details><summary>3. Шаблонная строка</summary><pre>()=&gt;{let num1=123,num2=456;return `Результат = ${num1+num2}`;}</pre><pre>PASS 1.3 Шаблонная строка &quot;Результат = 579&quot;</pre></details><details><summary>4. Проверка палиндромов</summary><pre>()=&gt;{let poly=&#x27;abcdedcba&#x27;,test=&#x27;teststring&#x27;;const check=s=&gt;s===[...s].reverse().join(&#x27;&#x27;);return [poly,check(poly),test,check(test)];}</pre><pre>PASS 1.4 Проверка палиндромов [&quot;abcdedcba&quot;,true,&quot;teststring&quot;,false]</pre></details><details><summary>5. Максимум трёх чисел</summary><pre>()=&gt;{let a=10,b=17,c=5;return Math.max(a,b,c);}</pre><pre>PASS 1.5 Максимум трёх чисел 17</pre></details><details><summary>6. Площадь треугольника</summary><pre>()=&gt;{const area=(a,b,c)=&gt;{if(Math.min(a,b,c)&lt;=0||a+b&lt;=c||a+c&lt;=b||b+c&lt;=a)return &#x27;Треугольник не существует&#x27;;let p=(a+b+c)/2;return Math.sqrt(p*(p-a)*(p-b)*(p-c));};return [[5,6,7,area(5,6,7)],[10,12,25,area(10,12,25)]];}</pre><pre>PASS 1.6 Площадь треугольника [[5,6,7,14.696938456699069],[10,12,25,&quot;Треугольник не существует&quot;]]</pre></details><details><summary>7. Оператор switch</summary><pre>()=&gt;{const f=n=&gt;{switch(n){case 1:return &#x27;Равно 1&#x27;;case 2:return &#x27;Равно 2&#x27;;case 3:return &#x27;Равно 3&#x27;;default:return &#x27;Не равно 1, 2, 3&#x27;;}};return [1,2,3,9].map(f);}</pre><pre>PASS 1.7 Оператор switch [&quot;Равно 1&quot;,&quot;Равно 2&quot;,&quot;Равно 3&quot;,&quot;Не равно 1, 2, 3&quot;]</pre></details><details><summary>8. Дни недели</summary><pre>()=&gt;{const days=[&#x27;Понедельник&#x27;,&#x27;Вторник&#x27;,&#x27;Среда&#x27;,&#x27;Четверг&#x27;,&#x27;Пятница&#x27;,&#x27;Суббота&#x27;,&#x27;Воскресенье&#x27;];const day=n=&gt;Number.isInteger(n)&amp;&amp;n&gt;=1&amp;&amp;n&lt;=7?days[n-1]:&#x27;Неверный номер&#x27;;return [1,5,7,9].map(day);}</pre><pre>PASS 1.8 Дни недели [&quot;Понедельник&quot;,&quot;Пятница&quot;,&quot;Воскресенье&quot;,&quot;Неверный номер&quot;]</pre></details><details><summary>9. Оператор ??</summary><pre>()=&gt;{let v=null;return [v??&#x27;по умолчанию&#x27;,0??42,false??true];}</pre><pre>PASS 1.9 Оператор ?? [&quot;по умолчанию&quot;,0,false]</pre></details><details><summary>Доп.. Регулярное выражение URL</summary><pre>()=&gt;{const re=/^https?:\/\/(?:[\w-]+\.)+[a-z]{2,}(?::\d{1,5})?\/[^\s?#]*\.(php|html)$/i;return [&#x27;http://site.ru/index.php&#x27;,&#x27;https://site.ru/a.html&#x27;,&#x27;http://site.com&#x27;,&#x27;site.ru/index.php&#x27;].map(x=&gt;[x,re.test(x)]);}</pre><pre>PASS 1.Доп. Регулярное выражение URL [[&quot;http://site.ru/index.php&quot;,true],[&quot;https://site.ru/a.html&quot;,true],[&quot;http://site.com&quot;,false],[&quot;site.ru/index.php&quot;,false]]</pre></details><h2>Лабораторная № 2</h2><details><summary>1. Делимость на три двумя способами</summary><pre>()=&gt;{const n=123456789;return {remainder:n%3,digitSum:[...String(n)].reduce((s,x)=&gt;s+Number(x),0),divisible:n%3===0,digitCheck:[...String(n)].reduce((s,x)=&gt;s+Number(x),0)%3===0};}</pre><pre>PASS 2.1 Делимость на три двумя способами {&quot;remainder&quot;:0,&quot;digitSum&quot;:45,&quot;divisible&quot;:true,&quot;digitCheck&quot;:true}</pre></details><details><summary>2. Типы данных</summary><pre>()=&gt;{let test_function=(a,b)=&gt;a+b;return [null,5,&#x27;teststring&#x27;,[1,2,&#x27;str1&#x27;],test_function].map(x=&gt;[x===null?&#x27;null&#x27;:Array.isArray(x)?&#x27;array&#x27;:String(x),typeof x]);}</pre><pre>PASS 2.2 Типы данных [[&quot;null&quot;,&quot;object&quot;],[&quot;5&quot;,&quot;number&quot;],[&quot;teststring&quot;,&quot;string&quot;],[&quot;array&quot;,&quot;object&quot;],[&quot;(a,b)=&gt;a+b&quot;,&quot;function&quot;]]</pre></details><details><summary>3. Инверсия регистра</summary><pre>()=&gt;{const s=&#x27;A1b2C3d4E5g6H&#x27;;return [s,[...s].map(c=&gt;c===c.toUpperCase()?c.toLowerCase():c.toUpperCase()).join(&#x27;&#x27;)];}</pre><pre>PASS 2.3 Инверсия регистра [&quot;A1b2C3d4E5g6H&quot;,&quot;a1B2c3D4e5G6h&quot;]</pre></details><details><summary>4. Сумма числовых элементов</summary><pre>()=&gt;{const a=[2,&#x27;name&#x27;,4.5,&#x27;str1&#x27;,&#x27;str2&#x27;,9,[&#x27;true&#x27;,&#x27;false&#x27;],0.5],b=[&#x27;name&#x27;,&#x27;str1&#x27;,&#x27;str2&#x27;,[&#x27;true&#x27;,&#x27;false&#x27;]];const sum=a=&gt;a.filter(x=&gt;typeof x===&#x27;number&#x27;&amp;&amp;Number.isFinite(x)).reduce((s,x)=&gt;s+x,0);return [sum(a),sum(b)];}</pre><pre>PASS 2.4 Сумма числовых элементов [16,0]</pre></details><details><summary>5. Простые числа 1–100</summary><pre>()=&gt;{const isPrime=n=&gt;{if(n&lt;2)return false;for(let d=2;d*d&lt;=n;d++)if(n%d===0)return false;return true;};return Array.from({length:100},(_,i)=&gt;i+1).filter(isPrime);}</pre><pre>PASS 2.5 Простые числа 1–100 [2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97]</pre></details><details><summary>6. Сортировка массивов</summary><pre>()=&gt;{const a=[32,7,90,-4,15,900,64],b=[&#x27;HTML&#x27;,&#x27;RUBY&#x27;,&#x27;CSS&#x27;,&#x27;Python&#x27;,&#x27;C++&#x27;];return [a.sort((a,b)=&gt;a-b),b.sort((a,b)=&gt;a.localeCompare(b,&#x27;en&#x27;))];}</pre><pre>PASS 2.6 Сортировка массивов [[-4,7,15,32,64,90,900],[&quot;C++&quot;,&quot;CSS&quot;,&quot;HTML&quot;,&quot;Python&quot;,&quot;RUBY&quot;]]</pre></details><details><summary>7. День недели через 5 и 177 дней</summary><pre>()=&gt;{const f=n=&gt;{let d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString(&#x27;ru-RU&#x27;,{weekday:&#x27;long&#x27;,year:&#x27;numeric&#x27;,month:&#x27;2-digit&#x27;,day:&#x27;2-digit&#x27;});};return [f(5),f(177)];}</pre><pre>PASS 2.7 День недели через 5 и 177 дней [&quot;четверг, 24.12.2026&quot;,&quot;понедельник, 14.06.2027&quot;]</pre></details><details><summary>Доп.. URL — повторение ЛР1</summary><pre>()=&gt;{const re=/^https?:\/\/(?:[\w-]+\.)+[a-z]{2,}(?::\d{1,5})?\/[^\s?#]*\.(php|html)$/i;return [&#x27;http://site.ru/index.php&#x27;,&#x27;https://site.ru/a.html&#x27;,&#x27;http://site.com&#x27;,&#x27;site.ru/index.php&#x27;].map(x=&gt;[x,re.test(x)]);}</pre><pre>PASS 2.Доп. URL — повторение ЛР1 [[&quot;http://site.ru/index.php&quot;,true],[&quot;https://site.ru/a.html&quot;,true],[&quot;http://site.com&quot;,false],[&quot;site.ru/index.php&quot;,false]]</pre></details><h2>Лабораторная № 3</h2><details><summary>1. Из дюймов в сантиметры</summary><pre>(input)=&gt;{function convert(raw){const value=raw.trim().replace(&#x27;,&#x27;,&#x27;.&#x27;);if(!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(value)||!Number.isFinite(Number(value)*2.54))return &#x27;Введите длину&#x27;;return Number((Number(value)*2.54).toFixed(8));}if(typeof input===&#x27;string&#x27;)return convert(input);return [&#x27;2,5&#x27;,&#x27;2.5&#x27;,&#x27;0&#x27;,&#x27;abc&#x27;].map(inches=&gt;({inches,cm:convert(inches)}));}</pre><pre>PASS 3.1 Из дюймов в сантиметры [{&quot;inches&quot;:&quot;2,5&quot;,&quot;cm&quot;:6.35},{&quot;inches&quot;:&quot;2.5&quot;,&quot;cm&quot;:6.35},{&quot;inches&quot;:&quot;0&quot;,&quot;cm&quot;:0},{&quot;inches&quot;:&quot;abc&quot;,&quot;cm&quot;:&quot;Введите длину&quot;}]</pre></details><details><summary>2. Тригонометрическая таблица</summary><pre>()=&gt;{return [0,15,30,45,60,75,90].map(x=&gt;{let r=x*Math.PI/180;return {x,sin:+Math.sin(r).toFixed(6),cos:+Math.cos(r).toFixed(6),tg:x===90?&#x27;не определён&#x27;:+Math.tan(r).toFixed(6)};});}</pre><pre>PASS 3.2 Тригонометрическая таблица [{&quot;x&quot;:0,&quot;sin&quot;:0,&quot;cos&quot;:1,&quot;tg&quot;:0},{&quot;x&quot;:15,&quot;sin&quot;:0.258819,&quot;cos&quot;:0.965926,&quot;tg&quot;:0.267949},{&quot;x&quot;:30,&quot;sin&quot;:0.5,&quot;cos&quot;:0.866025,&quot;tg&quot;:0.57735},{&quot;x&quot;:45,&quot;sin&quot;:0.707107,&quot;cos&quot;:0.707107,&quot;tg&quot;:1},{&quot;x&quot;:60,&quot;sin&quot;:0.866025,&quot;cos&quot;:0.5,&quot;tg&quot;:1.732051},{&quot;x&quot;:75,&quot;sin&quot;:0.965926,&quot;cos&quot;:0.258819,&quot;tg&quot;:3.732051},{&quot;x&quot;:90,&quot;sin&quot;:1,&quot;cos&quot;:0,&quot;tg&quot;:&quot;не определён&quot;}]</pre></details><details><summary>3. Двоичное число</summary><pre>()=&gt;{const binary=s=&gt;{if(!/^[01]+$/.test(s))throw Error(&#x27;Не двоичное число&#x27;);return [...s].reduce((a,b)=&gt;a*2+Number(b),0);};return [&#x27;110011&#x27;,&#x27;111&#x27;].map(x=&gt;[x,binary(x)]);}</pre><pre>PASS 3.3 Двоичное число [[&quot;110011&quot;,51],[&quot;111&quot;,7]]</pre></details><details><summary>4а. Метод бисекции</summary><pre>()=&gt;{const bisect=(f,a,b,eps)=&gt;{if(f(a)*f(b)&gt;0)return &#x27;Нет смены знака&#x27;;if(f(a)===0)return a;if(f(b)===0)return b;while(b-a&gt;eps){let m=(a+b)/2;if(f(m)===0)return m;if(f(a)*f(m)&lt;=0)b=m;else a=m;}return (a+b)/2;};return [bisect(x=&gt;x*x-Math.cos(x),0,1,.001),bisect(x=&gt;x**4+1.5-Math.sin(x),0,1,.001),&#x27;Вторая функция ≥ 0.5: корней на [0,1] нет.&#x27;];}</pre><pre>PASS 3.4а Метод бисекции [0.82373046875,&quot;Нет смены знака&quot;,&quot;Вторая функция ≥ 0.5: корней на [0,1] нет.&quot;]</pre></details><details><summary>4б. Часы HH:MM:SS</summary><pre>()=&gt;{const now=new Date(),p=x=&gt;String(x).padStart(2,&#x27;0&#x27;);return [p(now.getHours()),p(now.getMinutes()),p(now.getSeconds())].join(&#x27;:&#x27;);}</pre><pre>PASS 3.4б Часы HH:MM:SS &quot;16:50:28&quot;</pre></details><details><summary>5. Поиск Bob в массиве объектов</summary><pre>()=&gt;{let user=[{name:&#x27;John&#x27;,age:30},{name:&#x27;Bob&#x27;,age:21},{name:&#x27;Anna&#x27;,age:19}];let bob=user.find(x=&gt;x.name===&#x27;Bob&#x27;);return bob;}</pre><pre>PASS 3.5 Поиск Bob в массиве объектов {&quot;name&quot;:&quot;Bob&quot;,&quot;age&quot;:21}</pre></details><details><summary>6. Ключи и значения объекта</summary><pre>()=&gt;{let an_obj={100:&#x27;a&#x27;,2:&#x27;b&#x27;,7:&#x27;c&#x27;};return {keys:Object.keys(an_obj),values:Object.values(an_obj)};}</pre><pre>PASS 3.6 Ключи и значения объекта {&quot;keys&quot;:[&quot;2&quot;,&quot;7&quot;,&quot;100&quot;],&quot;values&quot;:[&quot;b&quot;,&quot;c&quot;,&quot;a&quot;]}</pre></details><details><summary>7. Логарифмы и удаление нечисловых свойств</summary><pre>()=&gt;{let menu={width:200,height:300,title:&#x27;My menu&#x27;};const logs=o=&gt;{for(const [k,v] of Object.entries(o))if(typeof v===&#x27;number&#x27;&amp;&amp;v&gt;0)o[&#x27;log_&#x27;+k]=Math.log10(v);return o;};const nums=o=&gt;{for(const k of Object.keys(o))if(typeof o[k]!==&#x27;number&#x27;)delete o[k];return o;};return nums(logs(menu));}</pre><pre>PASS 3.7 Логарифмы и удаление нечисловых свойств {&quot;width&quot;:200,&quot;height&quot;:300,&quot;log_width&quot;:2.3010299956639813,&quot;log_height&quot;:2.4771212547196626}</pre></details><h2>Лабораторная № 4</h2><details><summary>1. Список свойств студента</summary><pre>()=&gt;{let student={name:&#x27;David&#x27;,last_name:&#x27;Smirnoff&#x27;,year:3,average_mark:95};return Object.keys(student);}</pre><pre>PASS 4.1 Список свойств студента [&quot;name&quot;,&quot;last_name&quot;,&quot;year&quot;,&quot;average_mark&quot;]</pre></details><details><summary>2. Ссылки user/admin/director</summary><pre>()=&gt;{let user={name:&#x27;David&#x27;,job:&#x27;manager&#x27;,salary:50000};let admin=user;admin.name=&#x27;Alex&#x27;;let a=user.name;user=null;let b=admin.name;let director=admin;director.salary+=1000;director.job=&#x27;boss&#x27;;let c={...admin};admin=null;director=null;let d;try{d=director.job}catch(e){d=e.name};return {afterRename:a,afterUserNull:b,sharedObject:c,afterDirectorNull:d};}</pre><pre>PASS 4.2 Ссылки user/admin/director {&quot;afterRename&quot;:&quot;Alex&quot;,&quot;afterUserNull&quot;:&quot;Alex&quot;,&quot;sharedObject&quot;:{&quot;name&quot;:&quot;Alex&quot;,&quot;job&quot;:&quot;boss&quot;,&quot;salary&quot;:51000},&quot;afterDirectorNull&quot;:&quot;TypeError&quot;}</pre></details><details><summary>3. Удвоить числовые свойства</summary><pre>()=&gt;{const multNum=o=&gt;{for(const k of Object.keys(o))if(typeof o[k]===&#x27;number&#x27;)o[k]*=2;return o;};return multNum({width:200,height:300,depth:250,title:&#x27;My cube&#x27;});}</pre><pre>PASS 4.3 Удвоить числовые свойства {&quot;width&quot;:400,&quot;height&quot;:600,&quot;depth&quot;:500,&quot;title&quot;:&quot;My cube&quot;}</pre></details><details><summary>4. Общие свойства с одинаковыми значениями</summary><pre>()=&gt;{const a={a:1,b:2,c:3,d:4,e:5,str1:&#x27;name&#x27;,str2:&#x27;Peter&#x27;},b={z:1,w:2,c:3,d:4,e:5,str1:&#x27;family&#x27;,str2:&#x27;Peter&#x27;};return Object.fromEntries(Object.entries(a).filter(([k,v])=&gt;Object.hasOwn(b,k)&amp;&amp;b[k]===v));}</pre><pre>PASS 4.4 Общие свойства с одинаковыми значениями {&quot;c&quot;:3,&quot;d&quot;:4,&quot;e&quot;:5,&quot;str2&quot;:&quot;Peter&quot;}</pre></details><details><summary>5. Объект → пары ключ/значение</summary><pre>()=&gt;{let o={name:&#x27;Ann&#x27;,age:22,city:&#x27;Rostov&#x27;};return Object.entries(o);}</pre><pre>PASS 4.5 Объект → пары ключ/значение [[&quot;name&quot;,&quot;Ann&quot;],[&quot;age&quot;,22],[&quot;city&quot;,&quot;Rostov&quot;]]</pre></details><details><summary>6. Обмен ключей и значений</summary><pre>()=&gt;{let o={name:&#x27;Ann&#x27;,age:22,city:&#x27;Rostov&#x27;};return Object.fromEntries(Object.entries(o).map(([k,v])=&gt;[String(v),k]));}</pre><pre>PASS 4.6 Обмен ключей и значений {&quot;22&quot;:&quot;age&quot;,&quot;Ann&quot;:&quot;name&quot;,&quot;Rostov&quot;:&quot;city&quot;}</pre></details><details><summary>7. Найти jQuery</summary><pre>()=&gt;{let o={js:[&#x27;jQuery&#x27;,&#x27;Angular&#x27;],php:&#x27;hello&#x27;,css:&#x27;world&#x27;};let jq=o.js.find(x=&gt;x===&#x27;jQuery&#x27;);return jq;}</pre><pre>PASS 4.7 Найти jQuery &quot;jQuery&quot;</pre></details><details><summary>8. Глубокая копия объекта</summary><pre>()=&gt;{let obj2={city:&#x27;Rostov&#x27;},obj1={name:&#x27;Ann&#x27;,inner_obj:obj2};let obj3=structuredClone(obj1);obj2.city=&#x27;Krasnodar&#x27;;return {obj1,obj3};}</pre><pre>PASS 4.8 Глубокая копия объекта {&quot;obj1&quot;:{&quot;name&quot;:&quot;Ann&quot;,&quot;inner_obj&quot;:{&quot;city&quot;:&quot;Krasnodar&quot;}},&quot;obj3&quot;:{&quot;name&quot;:&quot;Ann&quot;,&quot;inner_obj&quot;:{&quot;city&quot;:&quot;Rostov&quot;}}}</pre></details><h2>Лабораторная № 5</h2><details><summary>1. Конструктор с параметром по умолчанию</summary><pre>()=&gt;{function Person(name,age,profession=&#x27;unknown&#x27;){this.name=name;this.age=age;this.profession=profession;}return [new Person(&#x27;Ann&#x27;,21),new Person(&#x27;Bob&#x27;,30,NaN),new Person(&#x27;Tom&#x27;,25,false)].map(p=&gt;({...p,profession:String(p.profession)}));}</pre><pre>PASS 5.1 Конструктор с параметром по умолчанию [{&quot;name&quot;:&quot;Ann&quot;,&quot;age&quot;:21,&quot;profession&quot;:&quot;unknown&quot;},{&quot;name&quot;:&quot;Bob&quot;,&quot;age&quot;:30,&quot;profession&quot;:&quot;NaN&quot;},{&quot;name&quot;:&quot;Tom&quot;,&quot;age&quot;:25,&quot;profession&quot;:&quot;false&quot;}]</pre></details><details><summary>2. Калькулятор с пятью методами</summary><pre>()=&gt;{let calculator={read(a,b){if(!Number.isFinite(a)||!Number.isFinite(b))throw Error(&#x27;Нужны числа&#x27;);this.a=a;this.b=b;return this;},sum(){return this.a+this.b;},mul(){return this.a*this.b;},substr(){return this.a-this.b;},div(){if(this.a===0)throw Error(&#x27;Деление на ноль&#x27;);return this.b/this.a;}};calculator.read(5,10);return {sum:calculator.sum(),mul:calculator.mul(),substr:calculator.substr(),div:calculator.div()};}</pre><pre>PASS 5.2 Калькулятор с пятью методами {&quot;sum&quot;:15,&quot;mul&quot;:50,&quot;substr&quot;:-5,&quot;div&quot;:2}</pre></details><details><summary>3. Три книги</summary><pre>()=&gt;{function Book(title,price){this.title=title;this.price=price;this.show=function(){return `${this.title}: ${this.price}`;};}return [new Book(&#x27;JS&#x27;,500),new Book(&#x27;SQL&#x27;,700),new Book(&#x27;Python&#x27;,900)].map(b=&gt;b.show());}</pre><pre>PASS 5.3 Три книги [&quot;JS: 500&quot;,&quot;SQL: 700&quot;,&quot;Python: 900&quot;]</pre></details><details><summary>4. Лестница с цепочкой вызовов</summary><pre>()=&gt;{let out=[];let ladder={step:0,up(){this.step++;return this;},down(){this.step=Math.max(0,this.step-1);return this;},showStep(){out.push(this.step);return this;}};ladder.up().up().down().showStep().down().showStep().down().showStep();return out;}</pre><pre>PASS 5.4 Лестница с цепочкой вызовов [1,0,0]</pre></details><details><summary>5. this обычной и стрелочной функции</summary><pre>()=&gt;{const call={caller:&#x27;mom&#x27;,says:function(){return `Hey, ${this.caller} just called.`;}};function makeArrow(){return {caller:&#x27;mom&#x27;,says:()=&gt;`Hey, ${this.caller} just called.`};}const arrow=makeArrow.call({caller:&#x27;outer&#x27;});const direct={caller:&#x27;mom&#x27;,says:()=&gt;`Hey, ${this?.caller} just called.`};return [call.says(),direct.says(),arrow.says(),&#x27;Стрелка наследует this из внешней функции, а не из объекта call.&#x27;];}</pre><pre>PASS 5.5 this обычной и стрелочной функции [&quot;Hey, mom just called.&quot;,&quot;Hey, undefined just called.&quot;,&quot;Hey, outer just called.&quot;,&quot;Стрелка наследует this из внешней функции, а не из объекта call.&quot;]</pre></details><details><summary>6. Symbol и for…in</summary><pre>()=&gt;{const unique=Symbol(&#x27;unique&#x27;);let user={name:&#x27;Ann&#x27;,age:25,profession:&#x27;manager&#x27;,salary:50000,[unique]:123};let values=[];for(let k in user)values.push(user[k]);return {values,symbolValue:user[unique],explanation:&#x27;for...in не перечисляет Symbol&#x27;};}</pre><pre>PASS 5.6 Symbol и for…in {&quot;values&quot;:[&quot;Ann&quot;,25,&quot;manager&quot;,50000],&quot;symbolValue&quot;:123,&quot;explanation&quot;:&quot;for...in не перечисляет Symbol&quot;}</pre></details><h2>Лабораторная № 6</h2><details><summary>1. Пять ключей, включая Symbol</summary><pre>()=&gt;{let a=Symbol(&#x27;a&#x27;),b=Symbol(&#x27;b&#x27;),o={name:&#x27;Ann&#x27;,age:22,city:&#x27;Rostov&#x27;,[a]:1,[b]:2};return {keys:Object.keys(o),json:JSON.stringify(o),reflect:Reflect.ownKeys(o).map(String),why:&#x27;Object.keys и JSON пропускают символьные ключи. Reflect.ownKeys возвращает все собственные ключи.&#x27;};}</pre><pre>PASS 6.1 Пять ключей, включая Symbol {&quot;keys&quot;:[&quot;name&quot;,&quot;age&quot;,&quot;city&quot;],&quot;json&quot;:&quot;{\&quot;name\&quot;:\&quot;Ann\&quot;,\&quot;age\&quot;:22,\&quot;city\&quot;:\&quot;Rostov\&quot;}&quot;,&quot;reflect&quot;:[&quot;name&quot;,&quot;age&quot;,&quot;city&quot;,&quot;Symbol(a)&quot;,&quot;Symbol(b)&quot;],&quot;why&quot;:&quot;Object.keys и JSON пропускают символьные ключи. Reflect.ownKeys возвращает все собственные ключи.&quot;}</pre></details><details><summary>2. Map с массивами в ключах</summary><pre>()=&gt;{let a=[1,2],b=[3,4],m=new Map([[a,&#x27;first&#x27;],[b,&#x27;second&#x27;]]);return {entries:[...m],getSameReference:m.get(a),getNewArray:m.get([1,2])??&#x27;undefined&#x27;};}</pre><pre>PASS 6.2 Map с массивами в ключах {&quot;entries&quot;:[[[1,2],&quot;first&quot;],[[3,4],&quot;second&quot;]],&quot;getSameReference&quot;:&quot;first&quot;,&quot;getNewArray&quot;:&quot;undefined&quot;}</pre></details><details><summary>3. Map с объектом → Object.fromEntries</summary><pre>()=&gt;{let key={id:1},m=new Map([[key,&#x27;client&#x27;],[&#x27;name&#x27;,&#x27;Ann&#x27;]]);return Object.fromEntries(m);}</pre><pre>PASS 6.3 Map с объектом → Object.fromEntries {&quot;[object Object]&quot;:&quot;client&quot;,&quot;name&quot;:&quot;Ann&quot;}</pre></details><details><summary>4. Топ-5 языков</summary><pre>()=&gt;{let a=[{Swahili:4},{Arabic:25},{Russian:9},{English:91},{Portuguese:9},{Dutch:8},{German:7},{French:45},{Chinese:5},{Spanish:24},{Serbian:4}];return a.flatMap(Object.entries).sort((x,y)=&gt;y[1]-x[1]||x[0].localeCompare(y[0])).slice(0,5);}</pre><pre>PASS 6.4 Топ-5 языков [[&quot;English&quot;,91],[&quot;French&quot;,45],[&quot;Arabic&quot;,25],[&quot;Spanish&quot;,24],[&quot;Portuguese&quot;,9]]</pre></details><details><summary>5. Уникальные строки</summary><pre>()=&gt;{let a=[&#x27;card&#x27;,&#x27;loan&#x27;,&#x27;card&#x27;,&#x27;deposit&#x27;,&#x27;loan&#x27;,&#x27;deposit&#x27;];return [...new Set(a)];}</pre><pre>PASS 6.5 Уникальные строки [&quot;card&quot;,&quot;loan&quot;,&quot;deposit&quot;]</pre></details><details><summary>6. Очистка массива от анаграмм</summary><pre>()=&gt;{const aclean=a=&gt;{let m=new Map();for(const s of a)m.set([...s.toLowerCase()].sort().join(&#x27;&#x27;),s);return [...m.values()];};return aclean([&#x27;сон&#x27;,&#x27;нос&#x27;,&#x27;ток&#x27;,&#x27;кот&#x27;,&#x27;кто&#x27;,&#x27;дом&#x27;,&#x27;мод&#x27;]);}</pre><pre>PASS 6.6 Очистка массива от анаграмм [&quot;нос&quot;,&quot;кто&quot;,&quot;мод&quot;]</pre></details><details><summary>7. Пара с заданной суммой</summary><pre>()=&gt;{const hasPair=(a,sum)=&gt;{let seen=new Set();for(const x of a){if(seen.has(sum-x))return true;seen.add(x);}return false;};return [hasPair([2,7,11,15],9),hasPair([1,3,6,8],14+2)];}</pre><pre>PASS 6.7 Пара с заданной суммой [true,false]</pre></details><h2>Серверы и клиент</h2><p>8088 · HTML и изображения. 3000 · Express, JSON и XML. 8000 · HTTP поверх TCP. Windows и .NET не проверялись.</p><h3>http.txt</h3><pre>8088 / 200 575 bytes
+8088 /1.1.html 200 466 bytes
+8088 /1.2.html 200 575 bytes
+8088 /images/drink.jpg 200 914 bytes
+8088 /images/sushi.jpg 200 8544 bytes
+8088 /missing 404 9 bytes
+3000 / 200 3616 bytes
+3000 /logo.svg 200 734 bytes
+3000 /api/health 200 45 bytes
+3000 /api/requests 201 39 bytes
+3000 /api/requests 200 41 bytes
+3000 /api/requests 400 29 bytes
+3000 /api/requests 400 61 bytes
+3000 /api/requests 400 61 bytes
+3000 /api/requests 400 61 bytes
+3000 /missing 404 35 bytes
+3000 /health.xml 200 38 bytes
+8000 /demo?lab=10 200 164 bytes
+8000 /demo 200 183 bytes
+8000 / 200 77 bytes
+3000 /api/requests/1 200 39 bytes
+3000 /api/requests/99999 404 44 bytes
+3000 /api/requests 413 48 bytes
+3000 /api/requests 400 61 bytes
+3000 /api/requests 415 {&quot;error&quot;:&quot;Нужен application/json&quot;}
+OK
+</pre><h3>browser.txt</h3><pre>131.0.6778.0 · file://
+ЛР 1 · 10 карточек выполнено
+ЛР 2 · 8 карточек выполнено
+ЛР 3 · 8 карточек выполнено
+ЛР 4 · 8 карточек выполнено
+ЛР 5 · 6 карточек выполнено
+ЛР 6 · 7 карточек выполнено
+Часы обновились
+[&#x27;Задание 1: Infinity&#x27;, &#x27;Сторона a&#x27;, &#x27;Сторона b&#x27;, &#x27;Сторона c&#x27;, &#x27;Площадь: 14.696938456699069&#x27;, &#x27;Первое число&#x27;, &#x27;Второе число&#x27;, &#x27;Сумма: 15; произведение: 50; разность: -5; частное: 2&#x27;]
+2.1.html · 2,5 → 6.35
+file:// · API отключён
+POST /api/requests
+{&quot;title&quot;:&quot;Выпуск карты&quot;}
+HTTP 201 Created · 5 мс
+application/json; charset=utf-8
+
+{
+  &quot;id&quot;: 2,
+  &quot;title&quot;: &quot;Выпуск карты&quot;,
+  &quot;status&quot;: &quot;open&quot;
+}
+GET /api/requests
+
+HTTP 200 OK · 3 мс
+application/json; charset=utf-8
+
+[
+  {
+    &quot;id&quot;: 1,
+    &quot;title&quot;: &quot;Test&quot;,
+    &quot;status&quot;: &quot;open&quot;
+  },
+  {
+    &quot;id&quot;: 2,
+    &quot;title&quot;: &quot;Выпуск карты&quot;,
+    &quot;status&quot;: &quot;open&quot;
+  }
+]
+GET /health.xml
+
+HTTP 200 OK · 7 мс
+application/xml; charset=utf-8
+
+&lt;service&gt;&lt;status&gt;ok&lt;/status&gt;&lt;/service&gt;
+POST /api/requests
+{&quot;title&quot;:&quot;   &quot;}
+HTTP 400 Bad Request · 3 мс
+application/json; charset=utf-8
+
+{
+  &quot;error&quot;: &quot;Название от 1 до 100 символов&quot;
+}
+800 px · четыре вкладки без горизонтального переполнения страницы
+390 px · четыре вкладки без горизонтального переполнения страницы
+1280 px · четыре вкладки без горизонтального переполнения страницы
+Ошибок JavaScript не зарегистрировано</pre><h3>demo.js</h3><pre>const el=id=&gt;document.getElementById(id);
+let clock,lab,idx;
+const live=location.protocol===&#x27;http:&#x27;&amp;&amp;location.port===&#x27;3000&#x27;;
+function tab(id){
+ for(const section of document.querySelectorAll(&#x27;section&#x27;))section.hidden=section.id!==id;
+ for(const b of document.querySelectorAll(&#x27;nav button&#x27;))b.classList.toggle(&#x27;active&#x27;,b.dataset.tab===id);
+}
+document.querySelectorAll(&#x27;nav button&#x27;).forEach(b=&gt;b.onclick=()=&gt;tab(b.dataset.tab));
+function button(parent,label,fn,active=false){
+ const b=document.createElement(&#x27;button&#x27;);b.textContent=label;b.onclick=fn;
+ if(active)b.className=&#x27;active&#x27;;el(parent).append(b);return b;
+}
+function select(n,i=0){
+ clearInterval(clock);lab=JS_LABS[n-1];idx=i;
+ for(const k of [&#x27;labs&#x27;,&#x27;items&#x27;,&#x27;controls&#x27;])el(k).replaceChildren();
+ JS_LABS.forEach(l=&gt;button(&#x27;labs&#x27;,&#x27;ЛР &#x27;+l.n,()=&gt;select(l.n),l.n===n));
+ lab.tasks.forEach(([num,t],j)=&gt;button(&#x27;items&#x27;,num+&#x27;  &#x27;+t,()=&gt;select(n,j),i===j));
+ const [num,t,f]=lab.tasks[i];
+ el(&#x27;number&#x27;).textContent=&#x27;ЛР &#x27;+n+&#x27;   /   &#x27;+lab.title;el(&#x27;title&#x27;).textContent=num+&#x27; · &#x27;+t;
+ el(&#x27;orig&#x27;).textContent=originals[n-1];el(&#x27;code&#x27;).textContent=f.toString();
+ el(&#x27;out&#x27;).textContent=&#x27;Нажмите «Выполнить», чтобы получить результат.&#x27;;
+ button(&#x27;controls&#x27;,&#x27;Выполнить&#x27;,run).id=&#x27;run&#x27;;
+ if(n===1&amp;&amp;(i===0||i===5))button(&#x27;controls&#x27;,&#x27;Диалог с вводом&#x27;,runPromptLab1);
+ if(n===5&amp;&amp;i===1)button(&#x27;controls&#x27;,&#x27;Ввести числа&#x27;,runPromptLab5);
+ if(n===3&amp;&amp;i===0){const input=document.createElement(&#x27;input&#x27;);input.id=&#x27;inches&#x27;;input.value=&#x27;2,5&#x27;;input.setAttribute(&#x27;aria-label&#x27;,&#x27;Дюймы&#x27;);el(&#x27;controls&#x27;).append(input)}
+}
+function run(){
+ clearInterval(clock);
+ const f=lab.tasks[idx][2],n=lab.n,o=el(&#x27;out&#x27;),v=f();o.textContent=displayResult(v);
+ if(n===3&amp;&amp;idx===0){const r=f(el(&#x27;inches&#x27;).value);o.textContent=typeof r===&#x27;number&#x27;?r+&#x27; см&#x27;:r}
+ if(n===3&amp;&amp;idx===4)clock=setInterval(()=&gt;o.textContent=f(),1000);
+ if(n===2&amp;&amp;idx===1){const ul=document.createElement(&#x27;ul&#x27;);for(const pair of v){let li=document.createElement(&#x27;li&#x27;);li.textContent=pair.join(&#x27; → &#x27;);ul.append(li)}o.replaceChildren(ul)}
+ if(n===3&amp;&amp;idx===1){const t=document.createElement(&#x27;table&#x27;);for(const row of [[&#x27;x°&#x27;,&#x27;sin&#x27;,&#x27;cos&#x27;,&#x27;tg&#x27;],...v.map(Object.values)]){
+ const tr=t.insertRow();for(const val of row)tr.insertCell().textContent=val}o.replaceChildren(t)}
+}
+const heading=document.createElement(&#x27;h1&#x27;),figure=document.createElement(&#x27;figure&#x27;),image=document.createElement(&#x27;img&#x27;),caption=document.createElement(&#x27;figcaption&#x27;);
+heading.textContent=&#x27;AI SYSTEMS · Сервер Express&#x27;;image.src=&#x27;logo.svg&#x27;;image.alt=&#x27;Браузер отправляет POST и получает 201 Created&#x27;;
+caption.textContent=&#x27;Схема создания заявки через HTTP&#x27;;figure.append(image,caption);el(&#x27;intro&#x27;).append(heading,figure);
+el(&#x27;mode&#x27;).textContent=live?&#x27;HTTP · сервер проверяется при запросе&#x27;:&#x27;Автономно · для API запустите node server.js и откройте http://127.0.0.1:3000/&#x27;;
+for(const id of [&#x27;post&#x27;,&#x27;get&#x27;,&#x27;xml&#x27;])el(id).disabled=!live;
+async function request(method,path,body){
+ const start=performance.now(),pre=el(&#x27;response&#x27;);pre.textContent=&#x27;Отправка…&#x27;;
+ try{
+ const r=await fetch(path,{method,headers:body?{&#x27;Content-Type&#x27;:&#x27;application/json&#x27;}:{},body,cache:&#x27;no-store&#x27;,signal:AbortSignal.timeout(5000)});
+ const type=r.headers.get(&#x27;content-type&#x27;)||&#x27;&#x27;,raw=await r.text();
+ pre.textContent=method+&#x27; &#x27;+path+&#x27;\n&#x27;+(body||&#x27;&#x27;)+&#x27;\nHTTP &#x27;+r.status+&#x27; &#x27;+r.statusText+&#x27; · &#x27;+Math.round(performance.now()-start)+&#x27; мс\n&#x27;+type+&#x27;\n\n&#x27;+(type.includes(&#x27;json&#x27;)?JSON.stringify(JSON.parse(raw),null,2):raw);
+ el(&#x27;mode&#x27;).textContent=&#x27;Получен ответ по HTTP&#x27;;
+ }catch(e){el(&#x27;mode&#x27;).textContent=&#x27;Сервер недоступен&#x27;;pre.textContent=String(e)}
+}
+el(&#x27;post&#x27;).onclick=()=&gt;request(&#x27;POST&#x27;,&#x27;/api/requests&#x27;,JSON.stringify({title:el(&#x27;name&#x27;).value}));
+el(&#x27;get&#x27;).onclick=()=&gt;request(&#x27;GET&#x27;,&#x27;/api/requests&#x27;);el(&#x27;xml&#x27;).onclick=()=&gt;request(&#x27;GET&#x27;,&#x27;/health.xml&#x27;);
+for(const k of [&#x27;backend&#x27;,&#x27;cpp&#x27;,&#x27;n8&#x27;,&#x27;net&#x27;])el(k).textContent=sources[k];
+el(&#x27;task9&#x27;).textContent=originals[6];el(&#x27;proof&#x27;).textContent=proof;
+if(typeof privateKit!==&#x27;undefined&#x27;)for(const ext of [&#x27;pdf&#x27;,&#x27;docx&#x27;]){let a=document.createElement(&#x27;a&#x27;);a.textContent=&#x27;Отчёт &#x27;+ext.toUpperCase();a.href=&#x27;Report.&#x27;+ext;el(&#x27;docslinks&#x27;).append(a)}
+select(1);tab(location.hash===&#x27;#api&#x27;?&#x27;api&#x27;:&#x27;js&#x27;);
+</pre><h3>server.js</h3><pre>&#x27;use strict&#x27;;
+const express = require(&#x27;express&#x27;);
+const path = require(&#x27;node:path&#x27;);
+const app = express();
+const rows = new Map();
+let next = 1;
+app.disable(&#x27;x-powered-by&#x27;);
+app.use((req,res,next)=&gt;{
+  res.set(&#x27;Cache-Control&#x27;,&#x27;no-store&#x27;);
+  res.on(&#x27;finish&#x27;,()=&gt;console.log(req.method,req.path,res.statusCode));
+  next();
+});
+app.use(express.json({limit:&#x27;8kb&#x27;}));
+app.get(&#x27;/&#x27;,(req,res)=&gt;res.sendFile(path.join(__dirname,&#x27;labs.html&#x27;)));
+for(const file of [&#x27;labs.html&#x27;,&#x27;lab-solutions.js&#x27;,&#x27;tasks.js&#x27;,&#x27;demo.js&#x27;,&#x27;style.css&#x27;,
+  &#x27;logo.svg&#x27;,&#x27;2.1.html&#x27;,&#x27;server.js&#x27;,&#x27;check.js&#x27;,&#x27;lab8.cjs&#x27;,&#x27;socket10.cpp&#x27;,
+  &#x27;Requests.cs&#x27;,&#x27;evidence.js&#x27;,&#x27;guide.html&#x27;,&#x27;summary.html&#x27;,&#x27;Report.pdf&#x27;,&#x27;Report.docx&#x27;]){
+  app.get(&#x27;/&#x27;+file,(req,res)=&gt;res.sendFile(path.join(__dirname,file)));
+}
+app.get(&#x27;/health.xml&#x27;,(req,res)=&gt;res.type(&#x27;application/xml&#x27;).send(&#x27;&lt;service&gt;&lt;status&gt;ok&lt;/status&gt;&lt;/service&gt;&#x27;));
+app.get(&#x27;/api/health&#x27;,(req,res)=&gt;res.json({status:&#x27;ok&#x27;,module:&#x27;AI SYSTEMS&#x27;,lab:9}));
+app.get(&#x27;/api/requests&#x27;,(req,res)=&gt;res.json([...rows.values()]));
+app.get(&#x27;/api/requests/:id&#x27;,(req,res)=&gt;{
+  const item=rows.get(Number(req.params.id));
+  if(!item)return res.status(404).json({error:&#x27;Заявка не найдена&#x27;});
+  res.json(item);
+});
+app.post(&#x27;/api/requests&#x27;,(req,res)=&gt;{
+  if(!req.is(&#x27;application/json&#x27;))return res.status(415).json({error:&#x27;Нужен application/json&#x27;});
+  const title=req.body?.title;
+  if(typeof title!==&#x27;string&#x27;||!title.trim()||title.trim().length&gt;100)
+    return res.status(400).json({error:&#x27;Название от 1 до 100 символов&#x27;});
+  const item={id:next++,title:title.trim(),status:&#x27;open&#x27;};
+  rows.set(item.id,item);
+  res.location(&#x27;/api/requests/&#x27;+item.id).status(201).json(item);
+});
+app.use((req,res)=&gt;res.status(404).json({error:&#x27;Нет маршрута&#x27;}));
+app.use((err,req,res,next)=&gt;{
+  const code=err.status||500;
+  res.status(code).json({error:code===413?&#x27;Тело слишком велико&#x27;:code===400?&#x27;Ошибка JSON&#x27;:&#x27;Запрос не выполнен&#x27;});
+});
+if(require.main===module){
+  const host=process.env.HOST||&#x27;127.0.0.1&#x27;;
+  app.listen(3000,host,()=&gt;console.log(&#x27;AI SYSTEMS http://&#x27;+host+&#x27;:3000/&#x27;));
+}
+module.exports=app;
+</pre><h3>lab8.cjs</h3><pre>const http = require(&#x27;node:http&#x27;);
+const fs = require(&#x27;node:fs&#x27;);
+const path = require(&#x27;node:path&#x27;);
+const routes = [&#x27;/1.1.html&#x27;,&#x27;/1.2.html&#x27;,&#x27;/images/drink.jpg&#x27;,&#x27;/images/sushi.jpg&#x27;];
+http.createServer((req,res)=&gt;{
+ const url = req.url===&#x27;/&#x27; ? &#x27;/1.2.html&#x27; : req.url;
+ if(!routes.includes(url)){res.writeHead(404);return res.end(&#x27;Not found&#x27;)}
+ fs.readFile(path.join(__dirname,&#x27;web&#x27;,url),(err,data)=&gt;{
+   if(err){res.writeHead(500);return res.end(&#x27;File error&#x27;)}
+   res.setHeader(&#x27;Content-Type&#x27;,url.endsWith(&#x27;jpg&#x27;)?&#x27;image/jpeg&#x27;:&#x27;text/html; charset=utf-8&#x27;);
+   res.end(data);
+ });
+}).listen(8088,&#x27;127.0.0.1&#x27;,()=&gt;console.log(&#x27;http://127.0.0.1:8088&#x27;));
+</pre><h3>socket10.cpp</h3><pre>#include &lt;iostream&gt;
+#include &lt;cctype&gt;
+#include &lt;string&gt;
+#include &lt;sstream&gt;
+#ifdef _WIN32
+#include &lt;winsock2.h&gt;
+#else
+#include &lt;arpa/inet.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;signal.h&gt;
+using SOCKET=int;
+#define INVALID_SOCKET (-1)
+#define closesocket close
+#endif
+using namespace std;
+// One request per TCP connection. Only Content-Length framing is supported.
+string handle(SOCKET c){
+ string request; char buf[2048];
+ auto more=[&amp;](){int n=recv(c,buf,sizeof(buf),0);
+ if(n&lt;=0)return false;
+ request.append(buf,n);return true;};
+ while(request.find(&quot;\r\n\r\n&quot;)==string::npos){
+  if(request.size()&gt;16384||!more())return &quot;&quot;;
+ }
+ auto offset=request.find(&quot;\r\n\r\n&quot;)+4;
+ istringstream in(request.substr(0,offset));
+ string method,path,version,line;
+ if(!(in&gt;&gt;method&gt;&gt;path&gt;&gt;version))return &quot;&quot;;
+ getline(in,line);
+ size_t length=0;
+ while(getline(in,line)&amp;&amp;line!=&quot;\r&quot;){
+  for(char &amp;ch:line)ch=tolower((unsigned char)ch);
+  if(line.find(&quot;content-length:&quot;)==0){
+   istringstream value(line.substr(15));
+   if(!(value&gt;&gt;length)||length&gt;65536)return &quot;&quot;;
+  }
+ }
+ while(request.size()&lt;offset+length)if(!more())return &quot;&quot;;
+ string output=&quot;AI SYSTEMS / HTTP\nMethod: &quot;+method+&quot;\nURL: &quot;+path+&quot;\nVersion: &quot;+version+
+ &quot;\nHeaders:\n&quot;+request.substr(request.find(&quot;\r\n&quot;)+2,offset-request.find(&quot;\r\n&quot;)-2)+
+ &quot;Body: &quot;+request.substr(offset,length);
+ cout&lt;&lt;output&lt;&lt;endl;return output;
+}
+int main(){
+#ifdef _WIN32
+ WSADATA w;if(WSAStartup(MAKEWORD(2,2),&amp;w))return 1;
+#else
+ signal(SIGPIPE,SIG_IGN);
+#endif
+ SOCKET s=socket(AF_INET,SOCK_STREAM,0);
+ sockaddr_in a{};a.sin_family=AF_INET;a.sin_port=htons(8000);
+ a.sin_addr.s_addr=htonl(INADDR_LOOPBACK);
+ int on=1;setsockopt(s,SOL_SOCKET,SO_REUSEADDR,(char*)&amp;on,sizeof(on));
+ if(bind(s,(sockaddr*)&amp;a,sizeof(a))||listen(s,5))return 2;
+ cout&lt;&lt;&quot;http://127.0.0.1:8000/demo?lab=10&quot;&lt;&lt;endl;
+ for(;;){
+  SOCKET c=accept(s,nullptr,nullptr);if(c==INVALID_SOCKET)break;
+#ifdef _WIN32
+  DWORD waitMs=3000;
+#else
+  timeval waitMs{3,0};
+#endif
+  setsockopt(c,SOL_SOCKET,SO_RCVTIMEO,(const char*)&amp;waitMs,sizeof waitMs);
+  auto body=handle(c);
+  bool html=body.find(&quot;Method: GET\nURL: /\n&quot;)!=string::npos;
+  if(html)body=&quot;&lt;!doctype html&gt;&lt;meta charset=utf-8&gt;&lt;h1&gt;AI SYSTEMS&lt;/h1&gt;&lt;p&gt;C++ / TCP / HTTP&lt;/p&gt;&quot;;
+  string msg=string(&quot;HTTP/1.1 &quot;)+(body.empty()?&quot;400 Bad Request&quot;:&quot;200 OK&quot;)+
+  &quot;\r\nContent-Type: &quot;+(html?&quot;text/html&quot;:&quot;text/plain&quot;)+&quot;; charset=utf-8\r\nConnection: close\r\nContent-Length: &quot;+
+  to_string(body.size())+&quot;\r\n\r\n&quot;+body;
+  for(size_t i=0;i&lt;msg.size();){int n=send(c,msg.data()+i,msg.size()-i,0);if(n&lt;=0)break;i+=n;}
+  closesocket(c);
+ }
+ closesocket(s);
+#ifdef _WIN32
+ WSACleanup();
+#endif
+}
+</pre></body></html>
