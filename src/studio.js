@@ -1,3 +1,21 @@
+// Scope the archive-based revision to the database subject.
+{
+ const dbSubject=SUBJECTS.find(item=>item.id==='db');
+ if(dbSubject){
+  dbSubject.status='ЛР 9–12 · вариант 9 на уточнении';
+  dbSubject.lead='Учебная база · 26 заданий и дополнений. Штатное расписание · 9 запросов. Выполнение проверено в SQLite.';
+  dbSubject.source='Методические указания и письмо Т. М. Блиновской, декабрь 2026';
+  dbSubject.next='Проверить запросы в Access, подтвердить номер по списку и формулу начисления.';
+  dbSubject.labs[1]=['ТЗ','ЛР 9–12 и курсовая','Откройте практикум на странице предмета. В нём доступны схемы, таблицы, исходники и отчёты.'];
+  const dbWorks=REGISTER.subjects.find(item=>item.id==='db')?.works||[];
+  for(const w of dbWorks){
+   if(!['db-unknown-labs','db-coursework'].includes(w.id))continue;
+   w.source=dbSubject.source;
+   w.implementation=w.id==='db-coursework'?'Штатное расписание · вариант 9, рабочая версия SQLite.':'ЛР 9–12 по декабрьскому архиву. 26 запросов в SQLite.';
+   w.remaining_evidence=w.id==='db-coursework'?'номер по списку, трактовка формулы и очная защита':'выполнение в Access и очная демонстрация';
+  }
+ }
+}
 const menu=[['home','Главная'],['subjects','Предметы'],['audit','План сдачи']];
 const EXTRA=['home','study','subjects','pe','audit','workspace','catalog','projects','docs','defense','settings','module-ai','module-business','module-banking','module-crm','module-psychometric','module-engineering','module-projects'];
 const pe = {id:'pe',short:'Физическая культура',title:'Физическая культура (ОФП/СМГ)',teacher:'Сопрунов Н. И.',form:'Зачёт',status:'Требования уточняются',labs:[]};
@@ -137,7 +155,7 @@ function subjectPage(s){
  const tasks=entries().filter(e=>e.s.id===s.id);
  return actionLink('← DGTU Intelligence','#/study','text-link')+'<div class="page-heading"><h1>'+esc(s.title)+'</h1><p>'+esc(s.teacher)+' · '+esc(s.form)+'</p><p>'+esc(s.lead||s.status)+'</p></div>'+
  (s.id==='db'||s.id==='server'?'<section class="panel"><h2>Практикум</h2><div class="actions">'+
- (s.id==='db'?actionLink('ЛР 9–12 · схема и 16 запросов','./practicum.html#db','btn'):
+ (s.id==='db'?actionLink('ЛР 9–12 · 26 запросов и схема','./databases.html#L','btn')+actionLink('Курсовая · штатное расписание','./databases.html#C')+actionLink('Тренажёр · 16 примеров','./practicum.html#db'):
  actionLink('ЛР 1–6 · выполнить JavaScript','./practicum.html#server','btn')+actionLink('ЛР 8–10 · запуск серверов','./practicum.html#node'))+
  '</div></section>':'')+
  (tasks.length?'<section class="panel"><h2>Работы и практика</h2>'+workRows(tasks)+'</section>':'')+pendingAssignments(s)+
