@@ -1,0 +1,4 @@
+[
+  {"id":"V5-01","title":"Исходный аудит","priority":"P0","dependencies":[],"status":"IN_PROGRESS","acceptance":"Сборка, Node и браузерные проверки","components":["src","tests","docs"],"evidence":["53d8df1","47 примеров Node и SW"],"limitations":["Исходные артефакты расходятся с пересборкой"]},
+  {"id":"V5-02","title":"Базовое финансовое ядро и сравнение","priority":"P0","dependencies":["V5-01"],"status":"PENDING","acceptance":"Математические тесты и сравнение в оболочке","components":["ВМИП","BANKFLOW","TRADEFLOW"],"evidence":[],"limitations":[]}
+]
