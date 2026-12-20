@@ -1,10 +1,37 @@
-/* Offline cache limited to the static BANKFLOW shell; never cache API responses. */
-const CACHE='bankflow-shell-__VERSION__';
-const SHELL=__ASSETS__;
-self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(SHELL.map(p=>c.add(p)))).then(()=>self.skipWaiting())));
-self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('bankflow-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',event=>{const url=new URL(event.request.url);if(event.request.method!=='GET'||url.origin!==self.location.origin||url.pathname.includes('/api/')||!url.href.startsWith(self.registration.scope))return;
- if(event.request.mode==='navigate'||SHELL.some(p=>new URL(p,self.registration.scope).pathname===url.pathname)){
- event.respondWith(fetch(event.request).then(response=>{if(!response.ok)throw Error('Network response unavailable');const copy=response.clone();event.waitUntil(caches.open(CACHE).then(c=>c.put(event.request,copy)).catch(()=>{}));return response}).catch(async()=>await caches.match(event.request)||await caches.match(event.request,{ignoreSearch:true})||(event.request.mode==='navigate'?await caches.match(new URL('./index.html',self.registration.scope)):undefined)||Response.error()));
- }
+/* Each worker serves its complete static build, independently of the next rollout. */
+const CACHE = 'bankflow-shell-__VERSION__';
+const SHELL = __ASSETS__;
+const paths = new Set(SHELL.map(path => new URL(path, self.registration.scope).pathname));
+
+self.addEventListener('install', event => event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await cache.addAll(SHELL.map(path => new Request(new URL(path, self.registration.scope), {cache: 'reload'})));
+    await self.skipWaiting();
+})()));
+
+self.addEventListener('activate', event => event.waitUntil((async () => {
+    const keys = await caches.keys();
+    const previous = keys.filter(key => key.startsWith('bankflow-shell-') && key !== CACHE);
+    await Promise.all(previous.map(key => caches.delete(key)));
+    await self.clients.claim();
+})()));
+
+self.addEventListener('fetch', event => {
+    const url = new URL(event.request.url);
+    if (event.request.method !== 'GET' || !url.href.startsWith(self.registration.scope) || url.pathname.includes('/api/')) return;
+    if (!paths.has(url.pathname) && event.request.mode !== 'navigate') return;
+    event.respondWith((async () => {
+        const cache = await caches.open(CACHE);
+        if (paths.has(url.pathname)) {
+            const cached = await cache.match(event.request, {ignoreSearch: true});
+            if (cached) return cached;
+        }
+        try {
+            const response = await fetch(event.request);
+            if (response.ok || event.request.mode !== 'navigate') return response;
+        } catch {
+            if (event.request.mode !== 'navigate') return Response.error();
+        }
+        return await cache.match(new URL('./index.html', self.registration.scope)) || Response.error();
+    })());
 });

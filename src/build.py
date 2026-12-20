@@ -13,7 +13,8 @@ for s in subjects:
   if p.is_file() and '__pycache__' not in p.parts:add(p,s['id'])
 for p in sorted((P/'data').glob('*.csv')):add(p,'iis' if p.name=='requests_raw.csv' else 'db')
 for p in sorted((P/'database').glob('*.sql')):add(p,'db')
-for p in sorted((P/'docs').glob('*.md')):add(p,'all')
+for name in ['08-physical-education.md', 'ARCHITECTURE.md', 'AUDIT.md']:
+ add(P/'docs'/name,'all')
 add(P/'backend/server.py','db')
 # individual zip kits are self-contained in same root layout. Include relevant shared files.
 (P/'exports').mkdir(exist_ok=True)
@@ -42,18 +43,36 @@ payload = {'SUBJECTS': subjects, 'DATA': data, 'FILES': files, 'REGISTER': regis
 def compact(value):
     return json.dumps(value, ensure_ascii=False, separators=(',', ':'))
 (assets / 'catalog.js').write_text(''.join('const '+key+'='+compact(value)+';\n' for key,value in payload.items()))
-scripts = ['assets/catalog.js','modules/06-server/exercises.js','modules/06-server/lab-solutions.js','src/workspace.js','src/standards.js','src/studio.js','src/laboratory.js','src/app.js']
+scripts = ['assets/catalog.js','modules/06-server/exercises.js','modules/06-server/lab-solutions.js','src/financial.js','src/deposits.js','src/deposit-studio.js','src/liquidity.js','src/liquidity-studio.js','src/paper.js','src/paper-studio.js','src/quant.js','src/business.js','src/brokerage.js','src/knowledge.js','src/data-quality.js','src/financial-studio.js','src/workspace.js','src/standards.js','src/studio.js','src/laboratory.js','src/app.js']
 styles = ['src/style.css','src/studio.css']
 html = (P/'src/template.html').read_text().replace('__JS__',''.join('<script src="./'+f+'"></script>' for f in scripts)).replace('__CSS__',''.join('<link rel="stylesheet" href="./'+f+'">' for f in styles))
 (P/'index.html').write_text(html)
 shell = sorted(set(scripts + styles + list(files) + ['index.html','manifest.webmanifest','kanygin.html','practicum.html','interview.html','icon.svg','icon-192.png','icon-512.png']))
+# Existing delivery pages have their own relative assets. Keep the published
+# dependency list explicit and exclude local server tools from this group.
+delivery = {
+    'iis': ['results.html', 'AI_SYSTEMS_IIS.pdf', 'AI_SYSTEMS_IIS.docx', 'AI_SYSTEMS_IIS.zip'],
+    'server': ['labs.html', 'inches.html', '8.jpg', '9.jpg', '10.jpg', 'lab-solutions.js',
+               'AI_SYSTEMS_SIT.pdf', 'AI_SYSTEMS_SIT.docx', 'AI_SYSTEMS_SIT.zip',
+               'defense/labs.html', 'defense/guide.html', 'defense/summary.html',
+               'defense/style.css', 'defense/logo.svg', 'defense/lab-solutions.js',
+               'defense/tasks.js', 'defense/evidence.js', 'defense/demo.js'],
+}
+for subject, names in delivery.items():
+    shell.extend(f'delivery/{subject}/{name}' for name in names)
+for subject in register['subjects']:
+    for work in subject['works']:
+        for artifact in work.get('artifacts', []):
+            if artifact not in files:
+                raise ValueError(f"{work['id']}: missing public artifact {artifact}")
 shell += sorted(f.relative_to(P).as_posix() for f in (assets / 'fonts').glob('*.woff2'))
 (assets / 'public-files.json').write_text(compact(shell))
-digest = hashlib.sha256()
+worker_template = (P/'src/sw.template.js').read_text()
+digest = hashlib.sha256(worker_template.encode())
 for path in shell:
     digest.update(path.encode())
     digest.update((P/path).read_bytes())
-worker = (P/'src/sw.template.js').read_text().replace('__VERSION__',digest.hexdigest()[:12]).replace('__ASSETS__',compact(['./']+['./'+f for f in shell]))
+worker = worker_template.replace('__VERSION__',digest.hexdigest()[:12]).replace('__ASSETS__',compact(['./']+['./'+f for f in shell]))
 (P/'sw.js').write_text(worker)
 
 # Optional portable build for a single-file handoff.

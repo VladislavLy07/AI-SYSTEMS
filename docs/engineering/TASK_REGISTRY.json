@@ -1,0 +1,307 @@
+[
+  {
+    "id": "V5-01",
+    "title": "Исходный аудит",
+    "priority": "P0",
+    "dependencies": [],
+    "status": "VERIFIED",
+    "acceptance": "Сборка, Node и браузерные проверки",
+    "components": [
+      "src",
+      "tests",
+      "docs"
+    ],
+    "evidence": [
+      "53d8df1",
+      "сборка, Node JS/SW, статус Pages, инвентаризация"
+    ],
+    "limitations": [
+      "Полная экспертиза оригинальных методичек вынесена отдельно"
+    ]
+  },
+  {
+    "id": "V5-02",
+    "title": "Базовое финансовое ядро и сравнение",
+    "priority": "P0",
+    "dependencies": [
+      "V5-01"
+    ],
+    "status": "VERIFIED",
+    "acceptance": "Математические тесты и сравнение в оболочке",
+    "components": [
+      "ВМИП",
+      "BANKFLOW",
+      "TRADEFLOW"
+    ],
+    "evidence": [
+      "60b79c2",
+      "tests/test_financial.js",
+      "tests/test_financial_browser.py"
+    ],
+    "limitations": [
+      "Один слот, до налогов, условный год, нулевой НКД"
+    ]
+  },
+  {
+    "id": "V5-03",
+    "title": "Датированные вклады и сравнение P0",
+    "priority": "P0",
+    "dependencies": [
+      "V5-02"
+    ],
+    "status": "VERIFIED",
+    "acceptance": "Даты, календарь, комиссии, досрочное закрытие и ликвидность",
+    "components": [
+      "BANKFLOW",
+      "TRADEFLOW"
+    ],
+    "evidence": [
+      "tests/test_deposits.js",
+      "tests/test_products_browser.py",
+      "tests/test_liquidity.js",
+      "tests/test_pages_browser.py"
+    ],
+    "limitations": [
+      "Общий срок, ACT/365, без налогов и пополнений, условная цена продажи облигации"
+    ]
+  },
+  {
+    "id": "V5-04",
+    "title": "Ревизия доказательств по дисциплинам",
+    "priority": "P0",
+    "dependencies": [
+      "V5-01"
+    ],
+    "status": "IN_PROGRESS",
+    "acceptance": "Сверка отчётов с исходными заданиями и версионирование комплектов",
+    "components": [
+      "DGTU"
+    ],
+    "evidence": [
+      "docs/strategy-v2/08_REQUIREMENTS_REGISTER.json",
+      "tests/test_pages_browser.py"
+    ],
+    "limitations": [
+      "32 записи по восьми дисциплинам проверены в интерфейсе. Сверка с отсутствующими методичками и подтверждения преподавателей пока недоступны."
+    ]
+  },
+  {
+    "id": "V5-05",
+    "title": "Портфель, paper trading, контрольные примеры 5–8",
+    "priority": "P1",
+    "dependencies": [
+      "V5-03"
+    ],
+    "status": "VERIFIED",
+    "acceptance": "Баланс, идемпотентность и тесты риска",
+    "components": [
+      "TRADEFLOW"
+    ],
+    "evidence": [
+      "tests/test_paper.js",
+      "tests/test_financial.js",
+      "tests/test_products_browser.py"
+    ],
+    "limitations": [
+      "Виртуальные операции и ручные цены"
+    ]
+  },
+  {
+    "id": "V5-06",
+    "title": "CRM, Workflow, JARVIS и качество данных",
+    "priority": "P1",
+    "dependencies": [
+      "V5-03"
+    ],
+    "status": "IN_PROGRESS",
+    "acceptance": "Рабочий сценарий и проверка целостности",
+    "components": [
+      "CRM",
+      "JARVIS"
+    ],
+    "evidence": [
+      "tests/test_design_browser.py",
+      "tests/test_v11.py",
+      "tests/test_data_quality.js"
+    ],
+    "limitations": [
+      "Общий движок переходов пока не реализован"
+    ]
+  },
+  {
+    "id": "V5-07",
+    "title": "Рыночные источники, Quant Lab, ALM и Decision Engine",
+    "priority": "P2",
+    "dependencies": [
+      "V5-05"
+    ],
+    "status": "IN_PROGRESS",
+    "acceptance": "Источники, проверяемые модели и эксперименты",
+    "components": [
+      "research",
+      "TRADEFLOW"
+    ],
+    "evidence": [
+      "tests/test_quant.js"
+    ],
+    "limitations": [
+      "SMA на учебных данных, внешние источники и ALM не подключены"
+    ]
+  },
+  {
+    "id": "NG-01",
+    "title": "Воспроизводимый финансовый кейс",
+    "priority": "P0",
+    "dependencies": [
+      "V5-02"
+    ],
+    "status": "VERIFIED",
+    "acceptance": "Восстановление копии, версия кейса, ликвидность и офлайн",
+    "components": [
+      "BANKFLOW",
+      "PWA"
+    ],
+    "evidence": [
+      "tests/test_financial_browser.py",
+      "tests/test_sw_browser.py",
+      "tests/test_financial.js"
+    ],
+    "limitations": [
+      "Целые годы, один локальный слот, фиксированные допущения"
+    ]
+  },
+  {
+    "id": "NG-02",
+    "title": "Проверка с участниками",
+    "priority": "P0",
+    "dependencies": [
+      "NG-01"
+    ],
+    "status": "BLOCKED",
+    "acceptance": "Протокол на пяти участниках и решение по развитию",
+    "components": [
+      "research"
+    ],
+    "evidence": [
+      "docs/research/FINANCIAL_CASE_PILOT.md",
+      "docs/research/pilot/participant/",
+      "docs/research/pilot/observations.csv"
+    ],
+    "limitations": [
+      "Комплект проверен технически. Требуются пять добровольных участников и наблюдения ведущего."
+    ]
+  },
+  {
+    "id": "V5-08",
+    "title": "Календарные вклады ACT/365",
+    "priority": "P0",
+    "dependencies": [
+      "V5-02"
+    ],
+    "status": "VERIFIED",
+    "acceptance": "Модель или маршрут проверены",
+    "components": [
+      "BANKFLOW"
+    ],
+    "evidence": [
+      "tests/test_deposits.js"
+    ],
+    "limitations": [
+      "Два договора, без произвольных промежуточных операций"
+    ]
+  },
+  {
+    "id": "V5-09",
+    "title": "Виртуальный портфель с переносимым журналом",
+    "priority": "P1",
+    "dependencies": [
+      "V5-02"
+    ],
+    "status": "VERIFIED",
+    "acceptance": "Модель или маршрут проверены",
+    "components": [
+      "TRADEFLOW"
+    ],
+    "evidence": [
+      "tests/test_paper.js"
+    ],
+    "limitations": [
+      "Ручные цены, единая валюта, простое исполнение"
+    ]
+  },
+  {
+    "id": "V5-10",
+    "title": "Модели автоматизации и брокерского бизнеса",
+    "priority": "P1",
+    "dependencies": [
+      "V5-02"
+    ],
+    "status": "VERIFIED",
+    "acceptance": "Модель или маршрут проверены",
+    "components": [
+      "Business Intelligence"
+    ],
+    "evidence": [
+      "tests/test_business.js"
+    ],
+    "limitations": [
+      "Модель одного периода"
+    ]
+  },
+  {
+    "id": "V5-11",
+    "title": "SMA на доступных наблюдениях",
+    "priority": "P1",
+    "dependencies": [
+      "V5-02"
+    ],
+    "status": "VERIFIED",
+    "acceptance": "Модель или маршрут проверены",
+    "components": [
+      "Quant Lab"
+    ],
+    "evidence": [
+      "tests/test_quant.js"
+    ],
+    "limitations": [
+      "До 500 наблюдений, ручные или синтетические данные"
+    ]
+  },
+  {
+    "id": "V5-12",
+    "title": "Аудит качества данных и переходы из академического контура",
+    "priority": "P1",
+    "dependencies": [
+      "V5-02"
+    ],
+    "status": "VERIFIED",
+    "acceptance": "Модель или маршрут проверены",
+    "components": [
+      "DGTU Intelligence"
+    ],
+    "evidence": [
+      "tests/test_products_browser.py"
+    ],
+    "limitations": [
+      "Проверки фиксированных выборок, без сверки оригинальных заданий"
+    ]
+  },
+  {
+    "id": "V5-UI",
+    "title": "Навигация, библиотека и безопасный режим CRM",
+    "priority": "P0",
+    "dependencies": [],
+    "status": "VERIFIED",
+    "acceptance": "Восемь направлений, сохранённый сценарий, блокировка записи при недоступности SQLite",
+    "components": [
+      "studio",
+      "workspace"
+    ],
+    "evidence": [
+      "tests/test_design_browser.py"
+    ],
+    "limitations": [
+      "Chromium, локальный HTTP"
+    ]
+  }
+]
