@@ -1,5 +1,5 @@
 const menu=[['home','Главная'],['subjects','Предметы'],['audit','План сдачи']];
-const EXTRA=['home','finance','study','subjects','pe','audit','workspace','catalog','projects','docs','defense','settings','module-ai','module-business','module-banking','module-crm','module-psychometric','module-engineering','module-projects'];
+const EXTRA=['home','finance','deposits','study','subjects','pe','audit','workspace','catalog','projects','docs','defense','settings','module-ai','module-business','module-banking','module-crm','module-psychometric','module-engineering','module-projects'];
 const pe = {id:'pe',short:'Физическая культура',title:'Физическая культура (ОФП/СМГ)',teacher:'Сопрунов Н. И.',form:'Зачёт',status:'Требования уточняются',labs:[]};
 const allSubjects = ()=>[...SUBJECTS,pe];
 const entries = ()=>SUBJECTS.flatMap(s=>s.labs.map(([n,title,detail],i)=>({s,i,n,title,detail,route:'#/'+s.id+'/demo/'+i})));
@@ -12,7 +12,7 @@ const subjectInitials=['БД','ƒx','AI','SQL','ИС','JS','QA','ФК'];
 const aiDirectory=[
  {id:'module-ai',name:'AI Intelligence',icon:'brain',description:'Интеллектуальные информационные системы и учебные модели.',items:[['Интеллектуальные информационные системы','#/iis/labs/0','Подготовка датасета и аналитика.'],['JARVIS',null,'Самостоятельный ассистент пока не подключён.'],['Memory Intelligence',null,'Планируемый модуль управления знаниями.']]},
  {id:'module-business',name:'Business Intelligence',icon:'chart',description:'Анализ, расчёты и моделирование бизнес-процессов.',items:[['Вычислительный модуль','#/vmip/demo/0','Учебный калькулятор капитализации.'],['Анализ и проектирование','#/design/labs/0','Предметная область и модели процессов.'],['Business Audit',null,'Отдельный бизнес-аудит пока не подключён.']]},
- {id:'module-banking',name:'Banking Intelligence',icon:'bank',description:'Учебные банковские продукты и операции BANKFLOW.',items:[['Вклад и облигация','#/finance','Сравнение депозитов и облигации, купоны и процентный риск.'],['Банковская база данных','#/db/labs/0','Клиенты, продукты и связанные таблицы.'],['Калькулятор вклада','#/vmip/demo/0','Учебный расчёт капитализации.'],['Реестр обращений','#/workspace','Работа с синтетическими данными.']]},
+ {id:'module-banking',name:'Banking Intelligence',icon:'bank',description:'Учебные банковские продукты и операции BANKFLOW.',items:[['Календарь вкладов','#/deposits','Досрочное закрытие, капитализация и доступность денег по датам.'],['Вклад и облигация','#/finance','Сравнение депозитов и облигации, купоны и процентный риск.'],['Банковская база данных','#/db/labs/0','Клиенты, продукты и связанные таблицы.'],['Калькулятор вклада','#/vmip/demo/0','Учебный расчёт капитализации.'],['Реестр обращений','#/workspace','Работа с синтетическими данными.']]},
  {id:'module-crm',name:'CRM Intelligence',icon:'users',description:'Учебный клиентский контур и управление обращениями.',items:[['Реестр обращений','#/workspace','Создание и изменение учебных обращений.'],['Клиентский реестр','#/db/demo/0','Поиск по синтетическим данным.'],['Воронка продаж',null,'Отдельная воронка пока не подключена.']]},
  {id:'study',name:'DGTU Intelligence',icon:'cap',description:'Дисциплины, преподаватели, лабораторные работы и сдача.'},
  {id:'module-psychometric',name:'Psychometric Intelligence',icon:'psych',description:'Планируемые инструменты изучения психометрии.',items:[['Межличностные отношения',null,'Методика Лири — инструмент не подключён.'],['RIASEC',null,'Профориентация — инструмент не подключён.'],['Мотивация',null,'Мотивационный модуль пока не подключён.']]},
@@ -192,7 +192,7 @@ function restore(copy){
   if(!key.startsWith(STORE))throw Error('Неизвестный ключ');
   const k=key.slice(STORE.length),v=JSON.parse(raw);
   const safeRoute=r=>typeof r==='string'&&r.startsWith('#/');
-  const valid={financialScenario:()=>Boolean(validateFinanceCase(v)),teacherMarks:()=>object(v)&&Object.values(v).every(x=>typeof x==="boolean"),planDurations:()=>Array.isArray(v)&&v.length===DATA.schedule.length&&v.every(x=>Number.isInteger(x)&&x>=1&&x<=365),theme:()=>['light','dark'].includes(v),collapsed:()=>typeof v==='boolean',progress:()=>object(v)&&Object.values(v).every(x=>STAGES.includes(x)),
+  const valid={depositScenario:()=>Boolean(Deposits.compare(v)),financialScenario:()=>Boolean(validateFinanceCase(v)),teacherMarks:()=>object(v)&&Object.values(v).every(x=>typeof x==="boolean"),planDurations:()=>Array.isArray(v)&&v.length===DATA.schedule.length&&v.every(x=>Number.isInteger(x)&&x>=1&&x<=365),theme:()=>['light','dark'].includes(v),collapsed:()=>typeof v==='boolean',progress:()=>object(v)&&Object.values(v).every(x=>STAGES.includes(x)),
    activity:()=>Array.isArray(v)&&v.every(x=>object(x)&&safeRoute(x.route)&&typeof x.label==='string'&&typeof x.kind==='string'),
    requests:()=>Array.isArray(v)&&v.every(x=>object(x)&&Number.isInteger(x.id)&&statuses.includes(x.status)&&['client_id','employee_id','product_id'].every(f=>Number.isInteger(x[f]))),
    experiments:()=>object(v)&&Object.values(v).every(x=>object(x)&&object(x.inputs)&&typeof x.result==='string'&&typeof x.note==='string'),
@@ -205,6 +205,7 @@ function renderStudio(){
  const C=$('#main');C.onchange=null;
  document.body.classList.toggle('defending',subject==='defense');
  if(!subject||subject==='home')C.innerHTML=workspaceDirectory();
+ else if(subject==='deposits')depositStudio(C);
  else if(subject==='finance')financialStudio(C);
  else if(subject==='study')C.innerHTML=actionLink('← Рабочее пространство','#/home','text-link')+overview();
  else if(subject.startsWith('module-'))C.innerHTML=moduleDirectory(aiDirectory.find(m=>m.id===subject));
@@ -237,6 +238,7 @@ function setupFinder(){
  const subjects=allSubjects().map(s=>({title:s.title,meta:s.teacher+' · '+s.form,href:routeFor(s)}));
  const works=entries().map(e=>({title:workTitle(e),meta:e.s.title,href:e.route,detail:e.detail}));
  const files=Object.keys(FILES).map(file=>({title:FILES[file].name,meta:'Скачать · '+file,file}));
+ sections.push({title:'Календарь вкладов',meta:'BANKFLOW · ACT/365 · досрочное закрытие',href:'#/deposits'});
  sections.push({title:'Вклад и облигация',meta:'BANKFLOW · TRADEFLOW · YTM · сравнение вкладов',href:'#/finance'});
  const catalog=[...sections,...subjects,...works,...files];
  function group(label,items){

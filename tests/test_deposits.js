@@ -1,0 +1,17 @@
+const assert = require('node:assert/strict');
+const {calculate,compare} = require('../src/deposits.js');
+const base = {open:'2028-01-01',maturity:'2028-03-31',principal:1000000,rate:12,earlyRate:1,fee:0,mode:'simple',exit:''};
+assert.equal(calculate(base).days,90);
+assert.equal(calculate(base).gross,29589.04);
+assert.equal(calculate({...base,rate:0}).payout,1000000);
+const short = calculate({...base,open:'2028-01-31',maturity:'2028-04-15',mode:'monthly'});
+assert.deepEqual(short.rows.map(row=>row.date),['2028-02-29','2028-03-31','2028-04-15']);
+assert.equal(short.rows.filter(row=>row.cash>0).length,1);
+const early = calculate({...base,mode:'monthly',exit:'2028-01-31',fee:100});
+assert.equal(early.net,721.92);
+assert.equal(early.appliedRate,1);
+assert.throws(()=>calculate({...base,open:'2027-02-29'}));
+assert.throws(()=>calculate({...base,exit:'2028-04-01'}));
+const results = compare({...base,version:1,minimum:10000,needDate:'2028-01-31',offers:[base,{...base,exit:'2028-01-31'}]});
+assert.deepEqual(results.map(r=>r.meetsNeed),[false,true]);
+console.log('BANKFLOW: ACT/365, leap day, month anchors, early close, cash availability OK');
