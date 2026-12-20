@@ -11,7 +11,7 @@ with sync_playwright() as w:
  browser=w.chromium.launch(headless=True,executable_path='/usr/bin/chromium',args=['--no-sandbox'])
  page=browser.new_page(viewport={'width':1280,'height':850},accept_downloads=True)
  page.on('pageerror',lambda e:errors.append(str(e)))
- page.goto(os.getenv('AI_SYSTEMS_TEST_URL') or (P/'index.html').as_uri()); page.wait_for_selector('.directory-entry');assert page.locator('.directory-entry').count()==8
+ page.goto(os.getenv('AI_SYSTEMS_TEST_URL') or (P/'index.html').as_uri()); page.wait_for_selector('.directory-entry');assert page.locator('.directory-entry').count()==3
  assert page.locator('html').get_attribute('data-theme')=='dark';assert not page.locator('#nav').is_visible()
  geometry=page.locator('.directory-entry').first.bounding_box()
  page.locator('#shellTheme').click();assert page.locator('html').get_attribute('data-theme')=='light'
@@ -33,9 +33,12 @@ with sync_playwright() as w:
  expect(page.locator('#matches a').first).to_contain_text('IDEF3')
  page.keyboard.press('Escape')
  page.locator('#brand').click()
- page.locator('.directory-entry').filter(has_text='DGTU Intelligence').click();page.wait_for_selector('.subject-card');assert page.locator('.subject-card').count()==8
- page.locator('.subject-card').first.click();page.wait_for_selector('.work-description small');expect(page.locator('.assignment-register')).not_to_have_attribute('open','');page.locator('#contextGuide summary').click();assert page.locator('#contextText').inner_text();page.keyboard.press('Escape');assert not page.locator('#contextGuide').get_attribute('open')
- page.locator('#brand').click();page.locator('.directory-entry').filter(has_text='DGTU Intelligence').click();page.wait_for_selector('.subject-card')
+ page.locator('.directory-entry').filter(has_text='ДГТУ').click();page.wait_for_selector('.subject-card');assert page.locator('.subject-card').count()==7
+ page.locator('.subject-card').first.click()
+ assert page.locator('.course-works a').count()==1
+ page.locator('.course-works a').first.click()
+ expect(page.get_by_role('button',name='Запросы · SQL')).to_be_visible()
+ page.locator('#brand').click();page.locator('.directory-entry').filter(has_text='ДГТУ').click();page.wait_for_selector('.subject-card')
  screenshot(page,'preview.png',full_page=False)
  for s in ['db','vmip','iis','isit','design','server','std']:
   page.evaluate("id=>setRoute(id,'demo',0)",s); page.wait_for_selector('#content .panel');
@@ -64,8 +67,8 @@ with sync_playwright() as w:
    page.locator('#labSelect').select_option('0');assert 'Палиндром: да' in page.locator('#exResult').inner_text()
   if s=='std':
    for i in range(8):page.locator('#labSelect').select_option(str(i));page.wait_for_selector('#stdLab h3')
-  page.evaluate("id=>setRoute(id,'labs')",s);assert page.locator('.work-row').count()>0
-  page.locator('.resources summary').click();page.get_by_role('link',name='Файлы и исходники').click();assert page.locator('.file-row').count()>0
+  page.evaluate("id=>setRoute(id,'labs')",s);assert page.locator('.course-works a').count()>0
+  page.evaluate("id=>setRoute(id,'code')",s);assert page.locator('.file-row').count()>0
   page.evaluate("id=>setRoute(id,'deliver')",s)
   with page.expect_download() as d:page.get_by_text('Скачать комплект ZIP',exact=False).click()
   assert d.value.suggested_filename.endswith('.zip')

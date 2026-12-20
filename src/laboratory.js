@@ -1,17 +1,15 @@
-let presentationSnapshot=null;
 let defenseRoute='',defenseStep=0;
 const stagesOfDefense=['Цель работы','Постановка задачи','Исходные данные','Демонстрация','Результаты','Вывод','Код и документы'];
 const savedLab=e=>readStore('experiments',{})[stageKey(e.s,e.i)];
 function description(e){
  const work=assignmentFor(e);
  const book=e.s.id==='std'?stdBook()[e.n]:null;
- const input=e.s.id==='std'?({'1.1':'Справочная билетных касс · 17 этапов','1.2':'Справочная билетных касс · 17 этапов','1.3':'Справочная билетных касс · 17 этапов','1.4':'Гостиница','2.1':'15 000 операторов · 8 прогонов','2.2':'Первая группа 13, вторая 15, общих ошибок 5','2.3':'16 ч, 40 ошибок, C = 6, N₀ = 70, m = 4, p = 1400','3':'ISO/IEC TR 15846:1998'}[e.n]):e.s.lead;
  return {
-  result:work?.implementation||e.s.status,
-  assignment:work?.title||'Условия оригинального задания уточняются',
-  source:work?.source||e.s.source,input,goal:book?.[0]?.text||e.title,task:e.detail,requirements:work?.remaining_evidence||e.s.next,variant:e.s.id==='std'?'В примере используется вариант № 3. Личный вариант уточните перед сдачей.':'См. исходное задание',status:assignmentStatus(work),artifacts:assignmentArtifacts(work),summary:work?.requirements_summary
+  source:work?.source||e.s.source, input:e.s.lead, goal:book?.[0]?.text||e.title, task:e.detail,
+  variant:e.s.id==='std'?'В примере используется вариант № 3.':'См. исходное задание'
  };
 }
+
 const numberField=(id,label,value,min=0,step='any')=>'<label>'+esc(label)+'<input type="number" id="'+id+'" required min="'+min+'" step="'+step+'" value="'+value+'"></label>';
 const originalPlan=()=>structuredClone(DATA.schedule);
 let workingPlan;
@@ -52,9 +50,16 @@ function readResult(C,e){
 }
 function demo(s){
  const C=$('#content'),e=entries().find(x=>x.s.id===s.id&&x.i===lab);if(!C||!e)return;
- const d=description(e),key=stageKey(s,lab),saved=(subject==='defense'&&presentationSnapshot?.route===e.route?presentationSnapshot:savedLab(e));workingPlan??=originalPlan();
+ const key=stageKey(s,lab),saved=savedLab(e);workingPlan??=originalPlan();
  const durations=readStore('planDurations',null);if(e.s.id==='std'&&e.i<3&&Array.isArray(durations)&&durations.length===workingPlan.length)durations.forEach((v,i)=>{if(Number.isInteger(v)&&v>0&&v<=365)workingPlan[i].dur=v});
- C.innerHTML='<header class="page-heading lab-heading"><small>'+esc(s.short)+' · '+esc(e.n)+'</small><h1>'+esc(e.title)+'</h1><p>'+esc(s.teacher)+' · '+esc(s.form)+'</p></header><section class="panel assignment-brief" aria-label="Пояснение к работе"><h2>Задание</h2><p>'+esc(d.assignment)+'</p><p>'+esc(d.summary||d.task)+'</p><p><strong>Представлено по реестру</strong> · '+esc(d.result)+'</p>'+d.artifacts+'<p>'+actionLink('Документы и исходники','#/'+s.id+'/code/0','text-link')+'</p><p class="muted"><strong>Статус задания:</strong> '+esc(d.status)+'</p><p><strong>Что проверить перед сдачей:</strong> '+esc(d.requirements)+'</p><details class="resources"><summary>Исходные данные и источник</summary><p>'+esc(d.input)+'</p><p>'+esc(d.variant)+'</p><p>'+esc(d.source)+'</p></details></section><div class="lab-body"><div id="modelPane"></div><section class="panel lab-result"><h2>Результат</h2><output id="resultText"></output><label>Мой вывод<textarea id="labNote" rows="3"></textarea></label><div class="actions"><button class="btn" data-op="2">Сохранить</button><button class="tool" data-op="3">Скачать</button>'+(subject==='defense'?'':'<button class="tool" data-op="5">Показать преподавателю</button>')+'</div><details class="minor-actions"><summary>Дополнительно</summary><button class="tool" data-op="1">Проверить</button> <button class="tool" data-op="4">Сбросить</button></details><p id="labMessage" role="status"></p></section></div>';
+ C.innerHTML='<header class="page-heading lab-heading"><h1>'+esc(workTitle(e))+'</h1></header>'+
+ '<div class="lab-body"><div id="modelPane"></div>'+workDownloads(e)+
+ '<details class="panel lab-result"><summary>Заметка о демонстрации</summary><output id="resultText"></output>'+
+ '<label>Мой вывод<textarea id="labNote" rows="3"></textarea></label><div class="actions">'+
+ '<button class="btn" data-op="2">Сохранить</button><button class="tool" data-op="3">Скачать заметку · JSON</button></div>'+
+ '<details class="minor-actions"><summary>Дополнительно</summary><button class="tool" data-op="1">Проверить</button> '+
+ '<button class="tool" data-op="4">Сбросить</button></details><p id="labMessage" role="status"></p></details></div>';
+
  const pane=$('#modelPane');legacyDemo(s,pane);bindFiles();enhanceModel(pane,e);$('#labNote').value=saved?.note||'';
  const restoreInputs=data=>{for(const el of inputs(pane)){if(!Object.hasOwn(data,el.id))continue;el.value=data[el.id];el.dispatchEvent(new Event(el.tagName==='SELECT'?'change':'input',{bubbles:true}))}};
  if(saved)restoreInputs(saved.inputs);
@@ -65,7 +70,6 @@ function demo(s){
  C.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{
  const msg=$('#labMessage');if(b.dataset.op==='4'){const all=readStore('experiments',{});delete all[key];if(e.s.id==='std'&&e.i<3){workingPlan=originalPlan();writeStore('planDurations',workingPlan.map(r=>r.dur))}writeStore('experiments',all);demo(s);return}
  const invalid=pane.querySelector('input:invalid:not(#sampleName)');if(invalid||pane.querySelector('#modelValue')?.textContent.includes('больше, чем')){msg.textContent='Проверьте входные параметры';invalid?.reportValidity();return}
- if(b.dataset.op==='5'){presentationSnapshot=snapshot();defenseRoute=e.route;defenseStep=0;location.hash='/defense';return}
  if(b.dataset.op==='0'){pane.querySelector('#runExercise')?.click();for(const el of inputs(pane))el.dispatchEvent(new Event('input',{bubbles:true}));refresh();msg.textContent='Модель обновлена'}
  if(b.dataset.op==='1'){
   refresh();let verdict='Проверены входные поля и наличие результата. Содержательный вывод сверьте с заданием.';
@@ -81,7 +85,7 @@ function demo(s){
  if(subject!=='defense')logActivity('Лабораторная',e.title,e.route);
 }
 function showDefense(){
- const all=entries(),e=all.find(x=>x.route===defenseRoute)||lastLab(),d=description(e),saved=presentationSnapshot?.route===e.route?presentationSnapshot:savedLab(e);
+ const all=entries(),e=all.find(x=>x.route===defenseRoute)||lastLab(),d=description(e),saved=savedLab(e);
  const body=[d.goal,d.task,d.variant+' · '+d.input+' · '+d.source,null,saved?.result||'Запустите демонстрацию и сохраните результат.',saved?.note||'Добавьте свой вывод в результатах лабораторной.',null];
  $('#main').innerHTML='<div class="defense-head"><small>Режим защиты · '+esc(e.s.short)+'</small>'+actionLink('В рабочую область',e.route,'tool')+'</div><div class="panel slide"><label>Работа<select id="defLab">'+all.map(x=>'<option value="'+x.route+'" '+(x.route===e.route?'selected':'')+'>'+esc(x.s.short+' · '+x.title)+'</option>').join('')+'</select></label><small>Этап '+(defenseStep+1)+' / 7</small><h1>'+esc(stagesOfDefense[defenseStep])+'</h1><h2>'+esc(e.title)+'</h2><div id="slideBody">'+(body[defenseStep]?'<p>'+esc(body[defenseStep])+'</p>':'')+'</div><div class="actions"><button class="tool" id="prevSlide" '+(defenseStep===0?'disabled':'')+'>← Назад</button><button class="btn" id="nextSlide" '+(defenseStep===6?'disabled':'')+'>Далее →</button><button class="tool" id="full">Полный экран</button></div></div>';
  if(defenseStep===3){lab=e.i;$('#slideBody').innerHTML='<div id="content"></div>';demo(e.s)}

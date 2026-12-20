@@ -1,0 +1,48 @@
+1 1 Деление на ноль Infinity
+1 2 Сложение строк и числа ["123456","123456","123name","Оператор + при строковом операнде выполняет конкатенацию"]
+1 3 Шаблонная строка "Результат = 579"
+1 4 Проверка палиндромов ["abcdedcba",true,"teststring",false]
+1 5 Максимум трёх чисел 17
+1 6 Площадь треугольника [[5,6,7,14.696938456699069],[10,12,25,"Треугольник не существует"]]
+1 7 Оператор switch ["Равно 1","Равно 2","Равно 3","Не равно 1, 2, 3"]
+1 8 Дни недели ["Понедельник","Пятница","Воскресенье","Неверный номер"]
+1 9 Оператор ?? ["по умолчанию",0,false]
+1 Доп. Регулярное выражение URL [["http://site.ru/index.php",true],["https://site.ru/a.html",true],["http://site.com",false],["site.ru/index.php",false]]
+2 1 Делимость на три двумя способами {"remainder":0,"digitSum":45,"divisible":true,"digitCheck":true}
+2 2 Типы данных [["null","object"],["5","number"],["teststring","string"],["array","object"],["(a,b)=>a+b","function"]]
+2 3 Инверсия регистра ["A1b2C3d4E5g6H","a1B2c3D4e5G6h"]
+2 4 Сумма числовых элементов [16,0]
+2 5 Простые числа 1–100 [2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97]
+2 6 Сортировка массивов [[-4,7,15,32,64,90,900],["C++","CSS","HTML","Python","RUBY"]]
+2 7 День недели через 5 и 177 дней ["четверг, 24.12.2026","понедельник, 14.06.2027"]
+2 Доп. URL — повторение ЛР1 [["http://site.ru/index.php",true],["https://site.ru/a.html",true],["http://site.com",false],["site.ru/index.php",false]]
+3 1 Из дюймов в сантиметры [{"inches":"2,5","cm":6.35},{"inches":"2.5","cm":6.35},{"inches":"0","cm":0},{"inches":"abc","cm":"Введите длину"}]
+3 2 Тригонометрическая таблица [{"x":0,"sin":0,"cos":1,"tg":0},{"x":15,"sin":0.258819,"cos":0.965926,"tg":0.267949},{"x":30,"sin":0.5,"cos":0.866025,"tg":0.57735},{"x":45,"sin":0.707107,"cos":0.707107,"tg":1},{"x":60,"sin":0.866025,"cos":0.5,"tg":1.732051},{"x":75,"sin":0.965926,"cos":0.258819,"tg":3.732051},{"x":90,"sin":1,"cos":0,"tg":"не определён"}]
+3 3 Двоичное число [["110011",51],["111",7]]
+3 4а Метод бисекции [0.82373046875,"Нет смены знака","Вторая функция ≥ 0.5: корней на [0,1] нет."]
+3 4б Часы HH:MM:SS "16:34:53"
+3 5 Поиск Bob в массиве объектов {"name":"Bob","age":21}
+3 6 Ключи и значения объекта {"keys":["2","7","100"],"values":["b","c","a"]}
+3 7 Логарифмы и удаление нечисловых свойств {"width":200,"height":300,"log_width":2.3010299956639813,"log_height":2.4771212547196626}
+4 1 Список свойств студента ["name","last_name","year","average_mark"]
+4 2 Ссылки user/admin/director {"afterRename":"Alex","afterUserNull":"Alex","sharedObject":{"name":"Alex","job":"boss","salary":51000},"afterDirectorNull":"TypeError"}
+4 3 Удвоить числовые свойства {"width":400,"height":600,"depth":500,"title":"My cube"}
+4 4 Общие свойства с одинаковыми значениями {"c":3,"d":4,"e":5,"str2":"Peter"}
+4 5 Объект → пары ключ/значение [["name","Ann"],["age",22],["city","Rostov"]]
+4 6 Обмен ключей и значений {"22":"age","Ann":"name","Rostov":"city"}
+4 7 Найти jQuery "jQuery"
+4 8 Глубокая копия объекта {"obj1":{"name":"Ann","inner_obj":{"city":"Rostov"}},"obj3":{"name":"Ann","inner_obj":{"city":"Krasnodar"}}}
+5 1 Конструктор с параметром по умолчанию [{"name":"Ann","age":21,"profession":"unknown"},{"name":"Bob","age":30,"profession":"NaN"},{"name":"Tom","age":25,"profession":"false"}]
+5 2 Калькулятор с пятью методами {"sum":15,"mul":50,"substr":-5,"div":2}
+5 3 Три книги ["JS: 500","SQL: 700","Python: 900"]
+5 4 Лестница с цепочкой вызовов [1,0,0]
+5 5 this обычной и стрелочной функции ["Hey, mom just called.","Hey, outer just called.","Стрелка наследует this из внешней функции, а не из объекта call."]
+5 6 Symbol и for…in {"values":["Ann",25,"manager",50000],"symbolValue":123,"explanation":"for...in не перечисляет Symbol"}
+6 1 Пять ключей, включая Symbol {"keys":["name","age","city"],"json":"{\"name\":\"Ann\",\"age\":22,\"city\":\"Rostov\"}","reflect":["name","age","city","Symbol(a)","Symbol(b)"]}
+6 2 Map с массивами в ключах {"entries":[[[1,2],"first"],[[3,4],"second"]],"getSameReference":"first","getNewArray":"undefined"}
+6 3 Map с объектом → Object.fromEntries {"[object Object]":"client","name":"Ann"}
+6 4 Топ-5 языков [["English",91],["French",45],["Arabic",25],["Spanish",24],["Portuguese",9]]
+6 5 Уникальные строки ["card","loan","deposit"]
+6 6 Очистка массива от анаграмм ["нос","кто","мод"]
+6 7 Пара с заданной суммой [true,false]
+OK
