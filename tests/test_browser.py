@@ -34,7 +34,7 @@ with sync_playwright() as w:
  page.keyboard.press('Escape')
  page.locator('#brand').click()
  page.locator('.directory-entry').filter(has_text='DGTU Intelligence').click();page.wait_for_selector('.subject-card');assert page.locator('.subject-card').count()==8
- page.locator('.subject-card').first.click();page.wait_for_selector('.work-description small');assert page.locator('.assignment-status').count()>0;page.locator('#contextGuide summary').click();assert page.locator('#contextText').inner_text();page.keyboard.press('Escape');assert not page.locator('#contextGuide').get_attribute('open')
+ page.locator('.subject-card').first.click();page.wait_for_selector('.work-description small');expect(page.locator('.assignment-register')).not_to_have_attribute('open','');page.locator('#contextGuide summary').click();assert page.locator('#contextText').inner_text();page.keyboard.press('Escape');assert not page.locator('#contextGuide').get_attribute('open')
  page.locator('#brand').click();page.locator('.directory-entry').filter(has_text='DGTU Intelligence').click();page.wait_for_selector('.subject-card')
  screenshot(page,'preview.png',full_page=False)
  for s in ['db','vmip','iis','isit','design','server','std']:

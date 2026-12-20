@@ -1,5 +1,5 @@
 const menu=[['home','Главная'],['subjects','Предметы'],['audit','План сдачи']];
-const EXTRA=['home','library','finance','liquidity','deposits','paper','automation','knowledge','quant','data-quality','research','brokerage','study','subjects','pe','audit','workspace','catalog','projects','docs','defense','settings','module-ai','module-business','module-banking','module-crm','module-psychometric','module-engineering','module-projects'];
+const EXTRA=['home','pilot','library','finance','liquidity','deposits','paper','automation','knowledge','quant','data-quality','research','brokerage','study','subjects','pe','audit','workspace','catalog','projects','docs','defense','settings','module-ai','module-business','module-banking','module-crm','module-psychometric','module-engineering','module-projects'];
 const pe = {id:'pe',short:'Физическая культура',title:'Физическая культура (ОФП/СМГ)',teacher:'Преподаватель уточняется',form:'Зачёт',status:'Требования уточняются',labs:[]};
 const allSubjects = ()=>[...SUBJECTS,pe];
 const entries = ()=>SUBJECTS.flatMap(s=>s.labs.map(([n,title,detail],i)=>({s,i,n,title,detail,route:'#/'+s.id+'/demo/'+i})));
@@ -48,7 +48,7 @@ function workspaceDirectory(){
    return '<a class="directory-entry" href="#/'+module.id+'">'+directoryIcon(module.icon)+
     '<div class="directory-entry-copy"><span>'+esc(module.name)+'</span><p>'+esc(module.description)+'</p>'+
     '<small>'+(module.items?(live?'Инструментов: '+live:'Раздел в разработке'):'8 дисциплин')+'</small></div><span class="route-arrow" aria-hidden="true"></span></a>';
-  }).join('')+'</div></section><footer class="directory-footer"><span><i aria-hidden="true"></i> <span id="connectionStatus"></span></span><span>JARVIS OS · 5.0</span></footer></section>';
+  }).join('')+'</div></section><footer class="directory-footer"><span><i aria-hidden="true"></i> <span id="connectionStatus"></span></span><a class="text-link" href="#/pilot">Пилот для iPhone</a></footer></section>';
 }
 function moduleDirectory(module){
  const available=module.items.filter(([,route])=>route);
@@ -107,19 +107,12 @@ function updateGuide(route=location.hash){
  for(const [id,value] of [['contextTitle',parts[0]],['contextText',parts[1]],['contextNext',parts[2]]]){const e=document.getElementById(id);if(e)e.textContent=value||'';}
 }
 function setupGuide(){
- const guide=document.getElementById('contextGuide'),main=document.getElementById('main');
- if(!guide||!main)return;
- let temporary=false;
+ const guide=document.getElementById('contextGuide');
+ if(!guide)return;
  const reserveSpace=()=>document.documentElement.style.setProperty('--guide-height',Math.ceil(guide.getBoundingClientRect().height)+'px');
  new ResizeObserver(reserveSpace).observe(guide);
- function target(e){return e.target.closest('a[href^="#/"]')}
- function show(e){const a=target(e);if(!a)return;updateGuide(a.getAttribute('href'));if(((e.type==='pointerover'&&e.pointerType==='mouse'&&matchMedia('(hover:hover)').matches)||(e.type==='focusin'&&a.matches(':focus-visible')))&&!guide.open&&a.getBoundingClientRect().bottom<window.innerHeight*.6){guide.open=true;temporary=true;}}
- main.addEventListener('pointerover',show);main.addEventListener('focusin',show);
- main.addEventListener('pointerout',e=>{const a=target(e);if(a&&!a.contains(e.relatedTarget)){if(temporary){guide.open=false;temporary=false;}updateGuide();}});
- main.addEventListener('focusout',e=>{const a=target(e);if(a&&!a.contains(e.relatedTarget)){if(temporary){guide.open=false;temporary=false;}updateGuide();}});
- guide.querySelector('summary').addEventListener('click',()=>{temporary=false;});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&guide.open){guide.open=false;temporary=false;}});
- window.addEventListener('hashchange',()=>{guide.open=false;temporary=false;updateGuide();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&guide.open)guide.open=false;});
+ window.addEventListener('hashchange',()=>{guide.open=false;updateGuide();});
 }
 
 function nav(){
@@ -180,31 +173,43 @@ function nextWork(){
  return entries().find(e=>e.route===recent?.route&&mark(e)<2)||items.find(e=>mark(e)===1)||items.find(e=>mark(e)===0)||items.find(e=>mark(e)===2);
 }
 function cards(){
- return '<div class="subject-grid">'+allSubjects().map((s,i)=>{
- const works=entries().filter(e=>e.s.id===s.id),known=works.filter(official).length;
- return '<a class="subject-card" href="'+routeFor(s)+'"><div class="subject-card-head"><span class="subject-icon tone-'+i+'">'+subjectInitials[i]+'</span><span class="subject-index">0'+(i+1)+'</span><span class="subject-form">'+esc(s.form)+'</span></div><div class="subject-copy"><h3>'+esc(s.title)+'</h3><div class="subject-teacher">'+esc(s.teacher).split('; ').map(x=>'<span>'+x+'</span>').join('')+'</div></div><div class="subject-card-footer"><small>'+(known?known+' · подтверждённые задания':'Требования уточняются')+'</small><strong>Открыть предмет →</strong></div></a>';
- }).join('')+'</div>';
+ return '<div class="subject-grid">'+allSubjects().map((s,i)=>
+  '<a class="subject-card compact-subject" href="'+routeFor(s)+'">'+
+  '<span class="subject-icon tone-'+i+'" aria-hidden="true">'+subjectInitials[i]+'</span>'+
+  '<div class="subject-copy"><h3>'+esc(s.title)+'</h3><span class="subject-teacher">'+
+  esc(s.teacher)+' · '+esc(s.form)+'</span></div></a>'
+ ).join('')+'</div>';
 }
 function overview(){
- const works=entries().filter(official),next=nextWork(),done=works.filter(e=>mark(e)>=2),submitted=works.filter(e=>mark(e)===3);
- const pending=works.filter(e=>mark(e)<3&&e.route!==next?.route).sort((a,b)=>mark(b)-mark(a)).slice(0,2);
- return '<div class="page-heading"><small>ДГТУ · ВОЗПИ-31 · 3 курс</small><h1>Моя учёба</h1><p>Восемь дисциплин, материалы и план сдачи.</p><div class="actions">'+
- actionLink('Открыть режим защиты','#/defense','tool')+'</div></div>'+
- '<div class="home-focus"><section class="continue-panel"><small>Следующая работа</small><h2>'+esc(next?workTitle(next):'Нет следующей работы в плане')+'</h2><p>'+esc(next?next.s.title:'Новые задания появятся после уточнения требований.')+'</p>'+actionLink(next?'Продолжить работу →':'Открыть план сдачи',next?.route||'#/audit','btn')+'</section>'+
- '<section class="plan-preview"><div class="group-title"><h2>План сдачи</h2>'+actionLink('Весь план →','#/audit','text-link')+'</div><p>Выполнено <b>'+done.length+' из '+works.length+'</b> · сдано '+submitted.length+'</p>'+pending.map(e=>'<a class="list-item" href="'+e.route+'"><span><small>'+esc(e.s.short)+'</small><b>'+esc(workTitle(e))+'</b></span>'+tag(e)+'</a>').join('')+'</section></div>'+groupTitle('Предметы')+cards();
+ const works=entries().filter(official),next=nextWork(),done=works.filter(e=>mark(e)>=2).length;
+ return '<div class="page-heading"><h1>Моя учёба</h1><div class="actions">'+
+ actionLink('Открыть режим защиты','#/defense','tool')+actionLink('План сдачи','#/audit','tool')+
+ (next?actionLink('Продолжить работу',next.route,'text-link'):'')+'</div></div>'+
+ '<div class="plan-preview study-progress"><p>Готово к показу <strong>'+done+' из '+works.length+'</strong> работ</p></div>'+
+ cards()+'<p class="study-linked">'+actionLink('Знания в работе','#/knowledge','text-link')+'</p>';
+}
+function pilotPage(){
+ return '<section class="page-heading"><h1>AI SYSTEMS на iPhone</h1>'+
+  '<p>Откройте нужный раздел или добавьте сайт на экран «Домой» через меню «Поделиться» в Safari.</p></section>'+
+  '<nav class="directory-list" aria-label="Быстрый старт">'+
+  actionLink('Моя учёба','#/study','directory-item')+
+  actionLink('Режим защиты','#/defense','directory-item')+
+  actionLink('Календарь денег','#/liquidity','directory-item')+
+  actionLink('Мои материалы','#/library','directory-item')+
+  '</nav><div class="actions pilot-actions"><button type="button" class="tool" data-file="docs/HQV.txt">Скачать HQV</button>'+
+  actionLink('Все разделы','#/home','text-link')+'</div>';
 }
 function workRows(items,editable=false){
  return items.map(e=>{
   const key=esc(workKey(e)),title=esc(workTitle(e));
   const tools=editable?'<select aria-label="Статус: '+title+'" data-progress="'+key+'">'+planLabels.map((v,i)=>'<option value="'+i+'" '+(mark(e)===i?'selected':'')+'>'+v+'</option>').join('')+'</select><label class="teacher"><input type="checkbox" data-teacher="'+key+'" '+(signed(e)?'checked':'')+'> Отметка преподавателя</label>':tag(e);
-  return '<div class="work-row"><a class="work-description" href="'+e.route+'">'+title+(editable?'':'<small>'+esc(e.detail)+'</small><small class="assignment-status">'+esc(description(e).status)+'</small>')+'</a>'+tools+'</div>';
+  return '<div class="work-row"><a class="work-description" href="'+e.route+'">'+title+(editable?'':'<small>'+esc(e.detail)+'</small>')+'</a>'+tools+'</div>';
  }).join('');
 }
 function assignmentRegister(s,tasks){
  const items=assignmentRecords(s.id);
  if(!items.length)return '';
- return '<section class="panel assignment-register"><h2>Задания и источники</h2>'+
- '<p>По учебному реестру. Личные отметки о сдаче ведутся в плане сдачи.</p>'+
+ return '<details class="panel assignment-register"><summary>Задания и источники</summary>'+
  items.map(work=>{
   const associated=tasks.filter(e=>assignmentFor(e)===work);
   return '<details><summary><strong>'+esc(work.title)+'</strong><small>'+esc(assignmentStatus(work))+'</small></summary>'+
@@ -215,7 +220,7 @@ function assignmentRegister(s,tasks){
    assignmentArtifacts(work)+
    (associated.length?'<div class="actions">'+associated.map(e=>actionLink('Открыть · '+workTitle(e),e.route,'text-link')).join('')+'</div>':'')+
    '</details>';
- }).join('')+'</section>';
+ }).join('')+'</details>';
 }
 function subjectPage(s){
  const tasks=entries().filter(e=>e.s.id===s.id);
@@ -288,6 +293,7 @@ function renderStudio(){
  const C=$('#main');C.onchange=null;
  document.body.classList.toggle('defending',subject==='defense');
  if(!subject||subject==='home')C.innerHTML=workspaceDirectory();
+ else if(subject==='pilot')C.innerHTML=pilotPage();
  else if(subject==='library'){C.innerHTML=libraryPage();C.querySelectorAll('[data-library-case]').forEach(button=>button.onclick=()=>openLibraryCase(button.dataset.libraryCase));}
  else if(subject==='liquidity')liquidityStudio(C);
  else if(subject==='brokerage')brokerageStudio(C);
@@ -299,7 +305,7 @@ function renderStudio(){
  else if(subject==='paper')paperStudio(C);
  else if(subject==='deposits')depositStudio(C);
  else if(subject==='finance')financialStudio(C);
- else if(subject==='study')C.innerHTML=actionLink('← Рабочее пространство','#/home','text-link')+' · '+actionLink('Знания в работе','#/knowledge','text-link')+overview();
+ else if(subject==='study')C.innerHTML=actionLink('← Рабочее пространство','#/home','text-link')+overview();
  else if(subject.startsWith('module-'))C.innerHTML=moduleDirectory(aiDirectory.find(m=>m.id===subject));
  else if(['subjects','catalog','docs'].includes(subject))C.innerHTML='<div class="page-heading"><h1>Предметы</h1></div>'+cards();
  else if(['settings','audit'].includes(subject)){C.innerHTML=submissionPlan();bindPlan()}
@@ -331,6 +337,7 @@ function setupFinder(){
  const dialog=$('#finder'), input=$('#findText'), results=$('#matches');
  const normalize=text=>text.toLocaleLowerCase('ru').replaceAll('ё','е').trim();
  const sections=aiDirectory.map(m=>({title:m.name,meta:m.description,href:'#/'+m.id}));
+ sections.push({title:'Пилот для iPhone',meta:'Быстрый старт и HQV',href:'#/pilot'});
  sections.push({title:'Мои материалы',meta:'Сохранённые сценарии и недавние работы',href:'#/library'});
  sections.push({title:'План сдачи',meta:'Прогресс и настройки',href:'#/audit'},
                {title:'Реестр обращений',meta:'BANKFLOW · CRM Intelligence',href:'#/workspace'});

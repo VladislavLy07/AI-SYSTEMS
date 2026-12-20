@@ -52,12 +52,21 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
         page.goto(base + '#/study')
         expect(page.locator('.subject-card')).to_have_count(8)
         page.set_viewport_size({'width': 390, 'height': 850})
+        page.goto(base + '#/pilot')
+        expect(page.locator('h1')).to_have_text('AI SYSTEMS на iPhone')
+        with page.expect_download() as downloaded:
+            page.get_by_role('button', name='Скачать HQV').click()
+        assert downloaded.value.path().read_bytes() == (root / 'docs/HQV.txt').read_bytes()
+        page.get_by_role('link', name='Моя учёба', exact=True).click()
+        expect(page.locator('.subject-card')).to_have_count(8)
         expected_counts = {'db': 2, 'vmip': 1, 'iis': 2, 'isit': 4,
                            'design': 5, 'server': 9, 'std': 8, 'pe': 1}
         for subject, count in expected_counts.items():
             page.goto(base + (f'#/{subject}/labs/0' if subject != 'pe' else '#/pe'))
             expect(page.locator('.assignment-register > details')).to_have_count(count, timeout=8000)
-            page.locator('.assignment-register summary').first.click()
+            expect(page.locator('.assignment-register')).not_to_have_attribute('open', '')
+            page.locator('.assignment-register > summary').click()
+            page.locator('.assignment-register > details > summary').first.click()
             assert page.evaluate("document.querySelector('.layout').scrollWidth <= innerWidth")
         page.goto(base + '#/iis/demo/0')
         with page.expect_download() as downloaded:
