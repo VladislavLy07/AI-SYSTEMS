@@ -125,7 +125,7 @@ function workDownloads(e){
  return files.length?'<section class="panel work-downloads"><h2>Скачать материалы работы</h2><div class="actions">'+documentButtons(files)+'</div></section>':'';
 }
 function cards(){
- return '<div class="subject-grid">'+SUBJECTS.map((s,i)=>
+ return '<div class="subject-grid">'+allSubjects().map((s,i)=>
   '<a class="subject-card compact-subject" href="'+routeFor(s)+'">'+
   '<span class="subject-icon tone-'+i+'" aria-hidden="true">'+subjectInitials[i]+'</span>'+
   '<div class="subject-copy"><h3>'+esc(s.title)+'</h3><span class="subject-teacher">'+
@@ -151,17 +151,15 @@ function workRows(items,editable=false){
  }).join('');
 }
 function subjectPage(s){
- const works=listedWorks(s);
- const archive=s.id==='server'?'delivery/server/AI_SYSTEMS_SIT.zip':
-  s.id==='iis'?'delivery/iis/AI_SYSTEMS_IIS.zip':s.folder?'exports/'+s.folder+'.zip':null;
- const shared=s.id==='server'?[['Общий отчёт · Word','delivery/server/AI_SYSTEMS_SIT.docx']]:[];
- if(archive)shared.push(['Комплект предмета · ZIP',archive]);
- if(s.id==='pe')shared.push(['Справка ОФП / СМГ','docs/08-physical-education.md']);
+ const works=entries().filter(e=>e.s.id===s.id);
+ const archive=s.id==='pe'?null:'exports/'+s.folder+'.zip';
+ const docs=Object.keys(FILES).filter(k=>FILES[k].subject===s.id && /\.(docx?|pdf)$/i.test(k));
+ const direct=(label,path)=>'<a class="btn secondary" href="./'+esc(path)+'" download>'+esc(label)+'</a>';
+ const technical=s.id==='pe'?'<p>Программная лабораторная не предусмотрена.</p>': '<ul class="course-works">'+works.map(e=>'<li>'+actionLink(workTitle(e),e.route,'work-description')+'<small>'+esc(e.detail)+'</small></li>').join('')+'</ul><div class="actions">'+actionLink('Исходный код и файлы','#/'+s.id+'/code/0')+'</div>';
  return actionLink('← ДГТУ','#/study','text-link')+
-  '<div class="page-heading"><h1>'+esc(s.title)+'</h1><p>'+esc(s.teacher)+'</p></div>'+
-  (works.length?'<ul class="course-works">'+works.map(e=>'<li>'+
-   actionLink(workTitle(e),e.route,'work-description')+'</li>').join('')+'</ul>':'')+
-  '<div class="actions">'+documentButtons(shared)+'</div>';
+ '<div class="page-heading"><h1>'+esc(s.title)+'</h1><p>'+esc(s.teacher)+' · '+esc(s.form)+'</p></div>'+
+ '<section class="panel"><h2>Документация · Word / PDF</h2><div class="actions">'+(docs.length?docs.map(k=>direct(FILES[k].name,k)).join(''): '<p>Отдельные Word/PDF не найдены в каталоге.</p>')+(archive?direct('Скачать комплект ZIP',archive):direct('Скачать памятку','docs/08-physical-education.md'))+'</div></section>'+
+ '<section class="panel"><h2>Техническая версия</h2>'+technical+'</section>';
 }
 function submissionPlan(){
  const items=entries(),required=items.filter(official),extra=items.filter(e=>!official(e));
