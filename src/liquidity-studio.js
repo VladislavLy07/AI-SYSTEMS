@@ -25,12 +25,14 @@ function liquidityStudio(container) {
    (type==='text'?'maxlength="60" ':'')+(optional?'':'required')+'></label>').join('');
  }
  container.innerHTML=actionLink('← Banking Intelligence','#/module-banking','text-link')+
-  '<header class="page-heading"><h1>Календарь денег</h1><p>Сравните вклад и облигацию по доступным деньгам на одну дату.</p></header>'+
+  '<header class="page-heading"><h1>Календарь денег</h1><p>Сравните вклад и облигацию по тому, хватит ли денег к датам платежей.</p></header>'+
   '<section id="liquidity-result" class="liquidity-result" aria-live="polite"></section>'+
   '<div class="panel liquidity-library"><label for="liquidity-library">Сохранённые сценарии</label><div class="actions"><select id="liquidity-library"></select>'+
   '<button class="tool" type="button" id="liquidity-delete" hidden>Удалить выбранный</button></div></div>'+
-  '<form class="panel" id="liquidity-form"><h2>Условия сравнения</h2><label class="liquidity-name">Название сценария<input name="title" maxlength="80" required></label>'+
+  '<form class="panel" id="liquidity-form" novalidate><h2>Условия сравнения</h2><label class="liquidity-name">Название сценария<input name="title" maxlength="80" required></label>'+
   '<div class="liquidity-fields">'+inputs(sections[0])+'</div>'+
+  '<details class="liquidity-options" id="liquidity-payment-options"><summary>Дополнительные платежи</summary>'+
+  '<div id="liquidity-payments"></div><div class="actions"><button type="button" class="tool" id="liquidity-add-payment">Добавить платёж</button></div></details>'+
   '<details class="liquidity-options"><summary>Условия вклада</summary><div class="liquidity-fields">'+
   '<label>Начисление<select name="mode"><option value="monthly">Ежемесячная капитализация</option><option value="simple">Без капитализации</option></select></label>'+
   inputs(sections[1])+'</div></details>'+
@@ -40,7 +42,7 @@ function liquidityStudio(container) {
   '<button type="button" class="tool" id="liquidity-paper">В виртуальный портфель</button></div><p id="liquidity-status" role="status"></p></form>'+
   '<details class="panel"><summary>Как устроена модель</summary><p>Вклад использует ACT/365. По облигации годовые выплаты идут от даты покупки сразу после купонной даты. '+
   'Если горизонт короче срока бумаги, модель продаёт её по вручную заданной полной цене в конце горизонта. '+
-  'Купоны и свободный остаток лежат без процентов. Выплаты и разовая потребность в один день учитываются в этом порядке. Налоги, торговые комиссии и дефолт не моделируются.</p>'+
+  'Купоны и свободный остаток лежат без процентов. Поступления учитываются перед платежами в тот же день. Таблица показывает расчётный остаток после всех платежей к каждой дате. Минус означает нехватку средств, без автоматического займа. Налоги, торговые комиссии и дефолт не моделируются.</p>'+
   actionLink('YTM и процентный риск','#/finance','text-link')+'</details>';
 
  const form=$('#liquidity-form'), library=$('#liquidity-library'), status=$('#liquidity-status'), result=$('#liquidity-result');
@@ -50,11 +52,50 @@ function liquidityStudio(container) {
  const rub=cents=>cents===null?'Н/Д':money(cents/100);
  const day=value=>value.split('-').reverse().join('.');
  const fromFields=fields=>Object.fromEntries(fields.map(([key,,type])=>[key,type==='number'?form.elements[key].valueAsNumber:form.elements[key].value]));
+ const paymentOptions=$('#liquidity-payment-options'), payments=$('#liquidity-payments');
+ const addPayment=$('#liquidity-add-payment');
+ function markChanged(){
+  status.textContent='Условия изменены. Пересчитайте, чтобы обновить результат.';
+ }
+ function updateAddPayment(){
+  addPayment.disabled=payments.childElementCount>=Liquidity.extraPaymentLimit;
+ }
+ function appendPayment({date='',amount=''}={},focus=false){
+  const row=document.createElement('div');
+  row.className='liquidity-fields';
+  row.innerHTML='<label>Дата платежа<input type="date" required></label>'+
+   '<label>Сумма, ₽<input type="number" step="0.01" min="0" max="1000000000" required></label>'+
+   '<button type="button" class="tool">Убрать платёж</button>';
+  const [dateInput,amountInput]=row.querySelectorAll('input');
+  dateInput.value=date;
+  amountInput.value=amount;
+  row.querySelector('button').onclick=()=>{
+   row.remove();
+   updateAddPayment();
+   markChanged();
+   addPayment.focus();
+  };
+  payments.append(row);
+  updateAddPayment();
+  if(focus)dateInput.focus();
+ }
+ addPayment.onclick=()=>{
+  appendPayment({},true);
+  markChanged();
+ };
+ function readPayments(){
+  return Array.from(payments.children,row=>{
+   const [date,amount]=row.querySelectorAll('input');
+   return {date:date.value,amount:amount.valueAsNumber};
+  });
+ }
  function render(record,summary) {
+  const multiple=Boolean(record.additionalPayments?.length);
   const products=[['Вклад',summary.deposit],['Облигация',summary.bond]];
   const cards=products.map(([name,item])=>'<article class="panel liquidity-card"><h2>'+name+'</h2><span class="liquidity-tag '+(item.shortfall?'liquidity-gap':'')+'">'+
-   (item.shortfall?'Не хватает '+esc(rub(item.shortfall)):'Суммы хватает')+'</span><dl>'+
-   '<div><dt>Доступно к дате</dt><dd>'+esc(rub(item.available))+'</dd></div>'+
+   (item.shortfall?(multiple?'Макс. дефицит ':'Не хватает ')+esc(rub(item.shortfall)):'Суммы хватает')+'</span><dl>'+
+   (multiple?'<div><dt>Первый дефицит</dt><dd>'+(item.firstShortfall?day(item.firstShortfall.date)+' · '+esc(rub(-item.firstShortfall.balance)):'Нет')+'</dd></div>':
+    '<div><dt>Доступно к дате</dt><dd>'+esc(rub(item.available))+'</dd></div>')+
    '<div><dt>Итог без снятия</dt><dd>'+esc(rub(item.total))+'</dd></div>'+
    '<div><dt>Останется после снятия</dt><dd>'+esc(rub(item.afterNeed))+'</dd></div></dl></article>').join('');
   const flows=products.flatMap(([label,item])=>[
@@ -64,8 +105,14 @@ function liquidityStudio(container) {
   const eligible=products.filter(([,item])=>!item.shortfall).map(([name])=>name.toLowerCase());
   const verdict=eligible.length===2?'Оба варианта покрывают потребность.':eligible.length===1?
    'Потребность покрывает только '+eligible[0]+'.':'К этой дате денег не хватает в обоих вариантах.';
-  result.innerHTML='<header><h2>'+esc(record.title)+'</h2><p>К '+day(record.needDate)+' нужно '+esc(rub(Math.round(record.minimum*100)))+'</p><p class="liquidity-verdict">'+esc(verdict)+'</p></header>'+
-   '<div class="liquidity-cards">'+cards+'</div><details class="panel liquidity-calendar"><summary>Календарь поступлений</summary>'+
+  const verdictText=multiple?(eligible.length===2?'Оба варианта покрывают все платежи.':
+   eligible.length===1?'Все платежи покрывает только '+eligible[0]+'.':'В обоих вариантах есть дефицит.'):verdict;
+  const paymentTable=multiple?'<section class="panel"><h3>Остаток после платежей по датам</h3>'+
+   table(['Дата','Платёж','Вклад','Облигация'],summary.deposit.checkpoints.map((point,index)=>
+    [day(point.date),rub(point.amount),rub(point.balance),rub(summary.bond.checkpoints[index].balance)]))+'</section>':'';
+  const heading=multiple?summary.deposit.checkpoints.length+' дат платежей':'К '+day(record.needDate)+' нужно '+rub(Math.round(record.minimum*100));
+  result.innerHTML='<header><h2>'+esc(record.title)+'</h2><p>'+esc(heading)+'</p><p class="liquidity-verdict">'+esc(verdictText)+'</p></header>'+
+   '<div class="liquidity-cards">'+cards+'</div>'+paymentTable+'<details class="panel liquidity-calendar"><summary>Календарь поступлений</summary>'+
    table(['Дата','Событие','Сумма, ₽'],flows.map(flow=>[day(flow.date),flow.label,rub(flow.amount)]))+'</details>';
   paper.disabled=!summary.quantity;
  }
@@ -77,6 +124,8 @@ function liquidityStudio(container) {
   if(!form.reportValidity()) return;
   const record={version:1,title:form.elements.title.value.trim(),...fromFields(sections[0]),
    deposit:{...fromFields(sections[1]),mode:form.elements.mode.value},bond:fromFields(sections[2])};
+  const extra=readPayments();
+  if(extra.length)record.additionalPayments=extra;
   try {
    const summary=Liquidity.compare(record);
    status.textContent='';
@@ -92,6 +141,10 @@ function liquidityStudio(container) {
   for(const [key,value] of Object.entries({...record,...record.deposit,...record.bond})) {
    if(form.elements[key]) form.elements[key].value=value;
   }
+  payments.replaceChildren();
+  (record.additionalPayments||[]).forEach(payment=>appendPayment(payment));
+  updateAddPayment();
+  paymentOptions.open=payments.childElementCount>0;
   calculate();
  }
  function list(id='') {
@@ -107,9 +160,7 @@ function liquidityStudio(container) {
  }
  library.onchange=changeCase;
  form.onsubmit=event=>{event.preventDefault();if(calculate())result.scrollIntoView({block:'start'});};
- form.addEventListener('input',()=>{
-  status.textContent='Условия изменены. Пересчитайте, чтобы обновить результат.';
- });
+ form.addEventListener('input',markChanged);
  $('#liquidity-save').onclick=()=>{
   const current=calculate();
   if(!current) return;

@@ -41,6 +41,22 @@ with sync_playwright() as pw:
         page.locator('#findText').fill('Мой базовый')
         page.locator('#matches button').first.click()
         expect(page.locator('[name=minimum]')).to_have_value('100000')
+        page.locator('#liquidity-payment-options summary').click()
+        page.locator('#liquidity-add-payment').click()
+        page.locator('#liquidity-payments input[type=date]').fill('2027-07-15')
+        page.locator('#liquidity-payments input[type=number]').fill('50000')
+        page.locator('[name=title]').fill('Два платежа')
+        page.locator('#liquidity-save').click()
+        expect(result).to_contain_text('В обоих вариантах есть дефицит')
+        expect(result).to_contain_text('15.07.2027')
+        expect(result.get_by_role('row').filter(has_text='15.07.2028').first).to_contain_text('150')
+        assert page.evaluate("document.querySelector('.layout').scrollWidth <= innerWidth")
+        page.goto(base+'#/library')
+        page.get_by_role('button',name='Два платежа Платежей: 2').click()
+        expect(page.locator('#liquidity-payments input[type=number]')).to_have_value('50000')
+        page.get_by_role('button',name='Убрать платёж').click()
+        page.locator('#liquidity-form button[type=submit]').click()
+        expect(result).to_contain_text('Потребность покрывает только облигация')
         page.locator('#liquidity-paper').click()
         expect(page.locator('#paper-status')).to_contain_text('Подготовлена покупка')
         expect(page.locator('#paper-form [name=quantity]')).to_have_value('99')
@@ -56,14 +72,17 @@ with sync_playwright() as pw:
         with page.expect_download() as downloaded:
             page.locator('#exportAll').click()
         backup = json.loads(downloaded.value.path().read_bytes())['data']
-        assert len(json.loads(backup['bankflow:v1.1:liquidityCases'])) == 2
+        assert len(json.loads(backup['bankflow:v1.1:liquidityCases'])) == 3
         assert json.loads(backup['bankflow:v1.1:paperLedger'])['operations'][0]['bond']['years'] == 2
         page.locator('#importAll').set_input_files(downloaded.value.path())
         expect(page.locator('#toast')).to_contain_text('импортированы')
         page.evaluate('navigator.serviceWorker.ready.then(()=>true)')
         page.context.set_offline(True)
         page.goto(base+'#/liquidity')
-        expect(page.locator('#liquidity-library option')).to_have_count(3)
+        expect(page.locator('#liquidity-library option')).to_have_count(4)
+        page.locator('#liquidity-library').select_option(label='Два платежа')
+        expect(result).to_contain_text('Остаток после платежей по датам')
+        expect(page.locator('#liquidity-payments input[type=number]')).to_have_value('50000')
         assert not errors,errors
         print(width, 'both themes, variants, search, portfolio, backup and offline OK')
         page.close()

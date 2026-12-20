@@ -75,7 +75,9 @@ function libraryPage(){
  const scenarios=liquidityCases();
  return '<div class="page-heading"><h1>Мои материалы</h1><p>Продолжите сохранённый сценарий или недавно открытую работу.</p></div>'+
   '<div class="library-grid"><section class="panel"><h2>Финансовые сценарии</h2>'+
-  (scenarios.length?scenarios.map(entry=>'<button type="button" class="library-item" data-library-case="'+esc(entry.id)+'"><strong>'+esc(entry.record.title)+'</strong><small>'+esc(entry.record.needDate.split('-').reverse().join('.'))+' · '+esc(money(entry.record.minimum))+'</small></button>').join(''):
+  (scenarios.length?scenarios.map(entry=>'<button type="button" class="library-item" data-library-case="'+esc(entry.id)+'"><strong>'+esc(entry.record.title)+'</strong><small>'+(entry.record.additionalPayments?.length
+    ? 'Платежей: '+(1+entry.record.additionalPayments.length)
+    : esc(entry.record.needDate.split('-').reverse().join('.'))+' · '+esc(money(entry.record.minimum)))+'</small></button>').join(''):
   '<p>Сохраните первый сценарий из календаря денег.</p>')+actionLink('Открыть календарь денег','#/liquidity','text-link')+'</section>'+
   '<section class="panel"><h2>Недавние лабораторные</h2>'+
   (records.length?records.map(entry=>'<a class="library-item" href="'+esc(entry.route)+'"><strong>'+esc(workTitle(entry))+'</strong><small>'+esc(entry.s.short)+'</small></a>').join(''):
