@@ -6,6 +6,5 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-start "BANKFLOW" http://127.0.0.1:8000
-python backend\server.py
+python backend\server.py --open %*
 pause

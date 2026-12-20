@@ -96,5 +96,33 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError,TypeError,UnicodeError,sqlite3.IntegrityError):self.json({'error':'Invalid request data'},400)
         except LookupError:self.json({'error':'Request not found'},404)
         except sqlite3.Error:self.json({'error':'Local database error'},500)
-if __name__=='__main__':
-    ap=argparse.ArgumentParser();ap.add_argument('--host',default='127.0.0.1');ap.add_argument('--port',type=int,default=8000);ap.add_argument('--db',type=Path,default=DB,help='Optional separate SQLite file for testing');a=ap.parse_args();DB=a.db.resolve();init_db();print(f'BANKFLOW: http://{a.host}:{a.port}');ThreadingHTTPServer((a.host,a.port),Handler).serve_forever()
+def main():
+    global DB
+    parser = argparse.ArgumentParser(description="Start AI SYSTEMS with local SQLite.")
+    parser.add_argument('--host', default='127.0.0.1')
+    parser.add_argument('--port', type=int, default=8000)
+    parser.add_argument('--db', type=Path, default=DB, help='Use a separate SQLite file')
+    parser.add_argument('--open', action='store_true', help='Open the site in the default browser')
+    args = parser.parse_args()
+    DB = args.db.resolve()
+    try:
+        # Bind before touching SQLite or opening the browser.
+        with ThreadingHTTPServer((args.host, args.port), Handler) as server:
+            init_db()
+            browser_host = '127.0.0.1' if args.host in ('0.0.0.0', '') else args.host
+            url = f'http://{browser_host}:{server.server_port}/'
+            print(f'AI SYSTEMS: {url}', flush=True)
+            if args.open:
+                from threading import Thread
+                import webbrowser
+                Thread(target=webbrowser.open, args=(url,), daemon=True).start()
+            server.serve_forever()
+    except KeyboardInterrupt:
+        return 0
+    except (OSError, sqlite3.Error) as error:
+        parser.exit(1, f'AI SYSTEMS: {error} (host {args.host}, port {args.port}, database {DB})\n')
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
