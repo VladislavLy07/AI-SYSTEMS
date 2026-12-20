@@ -50,11 +50,12 @@ html = (P/'src/template.html').read_text().replace('__JS__',''.join('<script src
 shell = sorted(set(scripts + styles + list(files) + ['index.html','manifest.webmanifest','kanygin.html','practicum.html','interview.html','icon.svg','icon-192.png','icon-512.png']))
 shell += sorted(f.relative_to(P).as_posix() for f in (assets / 'fonts').glob('*.woff2'))
 (assets / 'public-files.json').write_text(compact(shell))
-digest = hashlib.sha256()
+worker_template = (P/'src/sw.template.js').read_text()
+digest = hashlib.sha256(worker_template.encode())
 for path in shell:
     digest.update(path.encode())
     digest.update((P/path).read_bytes())
-worker = (P/'src/sw.template.js').read_text().replace('__VERSION__',digest.hexdigest()[:12]).replace('__ASSETS__',compact(['./']+['./'+f for f in shell]))
+worker = worker_template.replace('__VERSION__',digest.hexdigest()[:12]).replace('__ASSETS__',compact(['./']+['./'+f for f in shell]))
 (P/'sw.js').write_text(worker)
 
 # Optional portable build for a single-file handoff.
