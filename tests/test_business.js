@@ -1,0 +1,11 @@
+const assert = require('node:assert/strict');
+const {evaluate}=require('../src/business.js');
+const input={staff:10,minutes:20,days:20,hourCost:1000,capture:40,support:10000,setup:120000};
+const result=evaluate(input);
+assert.equal(result.hours.toFixed(2),'66.67');
+assert.equal(result.net.toFixed(2),'16666.67');
+assert.equal(result.payback.toFixed(2),'7.20');
+assert.equal(result.year.toFixed(2),'80000.00');
+assert.equal(evaluate({...input,capture:0}).payback,null);
+assert.throws(()=>evaluate({...input,capture:101}));
+console.log('Business: capacity, monetization, recurring costs, payback and validation OK');
