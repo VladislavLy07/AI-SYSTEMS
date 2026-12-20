@@ -4,6 +4,7 @@ AI SYSTEMS объединяет финансовые расчёты, вирту�
 
 - [Открыть AI SYSTEMS](https://vladislavly07.github.io/AI-SYSTEMS/)
 - [Учебный раздел](https://vladislavly07.github.io/AI-SYSTEMS/#/study)
+- [Пилот для iPhone](https://vladislavly07.github.io/AI-SYSTEMS/#/pilot) и [карта сайта HQV](docs/HQV.txt)
 - [Календарь денег](https://vladislavly07.github.io/AI-SYSTEMS/#/liquidity)
 - [Учебная демонстрация B2B](https://vladislavly07.github.io/AI-SYSTEMS/interview.html)
 

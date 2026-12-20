@@ -308,3 +308,12 @@ pre,.code{max-width:100%;overflow-x:auto;overflow-wrap:normal}
  .assignment-register dl{grid-template-columns:minmax(0,1fr)}
  .assignment-register dt:not(:first-child){margin-top:8px}
 }
+.subject-grid .compact-subject{display:grid;grid-template-columns:34px minmax(0,1fr);align-content:center;align-items:start;gap:12px;padding:13px 15px;box-shadow:none}
+.compact-subject .subject-icon{width:34px;height:34px;font-size:13px}
+.subject-grid .compact-subject h3{margin:0 0 4px;font-size:15px;line-height:1.35}
+.compact-subject .subject-teacher{display:block;color:var(--muted);font-size:12px;line-height:1.45}
+.study-progress{padding:0 0 12px;border:0;background:transparent;box-shadow:none}
+.study-progress p{margin:0;color:var(--muted)}
+.study-linked,.pilot-actions{margin-top:16px}
+.assignment-register > summary{font-weight:600}
+.assignment-register > details:first-of-type{margin-top:10px}
