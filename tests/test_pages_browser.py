@@ -51,9 +51,28 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
         expect(page.locator('#workMode')).to_contain_text('Демо')
         page.goto(base + '#/study')
         expect(page.locator('.subject-card')).to_have_count(8)
+        page.set_viewport_size({'width': 390, 'height': 850})
+        expected_counts = {'db': 2, 'vmip': 1, 'iis': 2, 'isit': 4,
+                           'design': 5, 'server': 9, 'std': 8, 'pe': 1}
+        for subject, count in expected_counts.items():
+            page.goto(base + (f'#/{subject}/labs/0' if subject != 'pe' else '#/pe'))
+            expect(page.locator('.assignment-register > details')).to_have_count(count, timeout=8000)
+            page.locator('.assignment-register summary').first.click()
+            assert page.evaluate("document.querySelector('.layout').scrollWidth <= innerWidth")
+        page.goto(base + '#/iis/demo/0')
+        with page.expect_download() as downloaded:
+            page.locator('.assignment-brief [data-file$=".ipynb"]').click()
+        notebook = root / 'modules/03-iis/BANKFLOW_LR1.ipynb'
+        assert downloaded.value.path().read_bytes() == notebook.read_bytes()
+        page.goto(base + '#/server/labs/0')
+        with page.expect_download() as downloaded:
+            page.locator('a[download][href$="AI_SYSTEMS_SIT.zip"]').click()
+        assert downloaded.value.path().read_bytes() == (root / 'delivery/server/AI_SYSTEMS_SIT.zip').read_bytes()
+        page.goto(base + 'delivery/server/defense/labs.html')
+        expect(page.locator('h1')).to_have_text('Серверные интернет-технологии')
         assert not errors, errors
         browser.close()
         server.shutdown()
     if os.getenv('AI_SYSTEMS_PAGES_ZIP'):
         shutil.make_archive(os.environ['AI_SYSTEMS_PAGES_ZIP'], 'zip', site)
-    print(len(public), 'manifest files, scoped worker, offline comparison, CRM demo and subjects OK')
+    print(len(public), 'manifest files, scoped worker, offline comparison, CRM, eight subject registers, course downloads and defense OK')

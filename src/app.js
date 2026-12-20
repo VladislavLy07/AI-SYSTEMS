@@ -11,10 +11,7 @@ const IDEF_SECTIONS={"04":["<section class=\"idef-diagram\"><h2>Контекст
   s.source+='; методички IDEF0 и IDEF3 от 05.12.2026';
   s.next='Согласовать формат SVG вместо BPwin, проверить оформление и сдать отчёты.';
  }
- const reg=REGISTER.subjects.find(x=>x.id==='design');
- for(const [n,title,source,implementation] of [['4','IDEF0 — функциональная модель','Лаб_4_МСПИСТ_IDEF0.doc','5 диаграмм SVG и веб-отчёт'],['5','IDEF3 — сценарий и Swim Lane','Лаб_5_МСПИСТ_IDEF3.doc','4 диаграммы SVG, описание UOW и веб-отчёт']]){
-  if(!reg.works.some(w=>w.id==='design-lr'+n))reg.works.push({id:'design-lr'+n,title,source,source_confidence:'A',assignment_state:'original_laboratory_file',implementation,remaining_evidence:'Согласовать формат SVG вместо BPwin; проверить отчёт и защитить работу.',submitted:false,accepted:false});
- }
+
 }
 'use strict';
 // Subject registry, data, and downloadable artifacts are injected at build time.

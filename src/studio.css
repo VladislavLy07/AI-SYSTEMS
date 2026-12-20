@@ -298,3 +298,13 @@ pre,.code{max-width:100%;overflow-x:auto;overflow-wrap:normal}
  .deposit-bar meter{grid-column:1/-1;grid-row:2}
  .deposit-bar small{grid-column:1/-1}
 }
+.assignment-register details{border-top:1px solid var(--surface-edge);padding:12px 0}
+.assignment-register summary small{display:block;color:var(--muted);margin:4px 0 0 1.1em}
+.assignment-register dl{display:grid;grid-template-columns:minmax(9em,1fr) 4fr;gap:6px 16px}
+.assignment-register dt{font-weight:600}
+.assignment-register dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.assignment-register button[data-file],.assignment-brief button[data-file]{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:620px){
+ .assignment-register dl{grid-template-columns:minmax(0,1fr)}
+ .assignment-register dt:not(:first-child){margin-top:8px}
+}

@@ -48,6 +48,23 @@ styles = ['src/style.css','src/studio.css']
 html = (P/'src/template.html').read_text().replace('__JS__',''.join('<script src="./'+f+'"></script>' for f in scripts)).replace('__CSS__',''.join('<link rel="stylesheet" href="./'+f+'">' for f in styles))
 (P/'index.html').write_text(html)
 shell = sorted(set(scripts + styles + list(files) + ['index.html','manifest.webmanifest','kanygin.html','practicum.html','interview.html','icon.svg','icon-192.png','icon-512.png']))
+# Existing delivery pages have their own relative assets. Keep the published
+# dependency list explicit and exclude local server tools from this group.
+delivery = {
+    'iis': ['results.html', 'AI_SYSTEMS_IIS.pdf', 'AI_SYSTEMS_IIS.docx', 'AI_SYSTEMS_IIS.zip'],
+    'server': ['labs.html', 'inches.html', '8.jpg', '9.jpg', '10.jpg', 'lab-solutions.js',
+               'AI_SYSTEMS_SIT.pdf', 'AI_SYSTEMS_SIT.docx', 'AI_SYSTEMS_SIT.zip',
+               'defense/labs.html', 'defense/guide.html', 'defense/summary.html',
+               'defense/style.css', 'defense/logo.svg', 'defense/lab-solutions.js',
+               'defense/tasks.js', 'defense/evidence.js', 'defense/demo.js'],
+}
+for subject, names in delivery.items():
+    shell.extend(f'delivery/{subject}/{name}' for name in names)
+for subject in register['subjects']:
+    for work in subject['works']:
+        for artifact in work.get('artifacts', []):
+            if artifact not in files:
+                raise ValueError(f"{work['id']}: missing public artifact {artifact}")
 shell += sorted(f.relative_to(P).as_posix() for f in (assets / 'fonts').glob('*.woff2'))
 (assets / 'public-files.json').write_text(compact(shell))
 worker_template = (P/'src/sw.template.js').read_text()

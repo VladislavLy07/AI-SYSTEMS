@@ -18,7 +18,11 @@
           "implementation": "SQLite/SQL демо, не оригинальная ЛР",
           "remaining_evidence": "оригинальная методичка, СУБД, количество, вариант, формы, скриншоты",
           "submitted": false,
-          "accepted": false
+          "accepted": false,
+          "artifacts": [
+            "modules/01-databases/queries.sql",
+            "database/schema.sql"
+          ]
         },
         {
           "id": "db-coursework",
@@ -48,7 +52,11 @@
           "implementation": "Калькулятор BANKFLOW — добровольный модуль",
           "remaining_evidence": "оригинальные задания, язык, формат экзамена",
           "submitted": false,
-          "accepted": false
+          "accepted": false,
+          "artifacts": [
+            "modules/02-vmip/calculation.py",
+            "modules/02-vmip/README.md"
+          ]
         }
       ]
     },
@@ -67,7 +75,15 @@
           "implementation": "6 выполненных ячеек, DOCX, CSV, три графика",
           "remaining_evidence": "согласование уникального датасета, Colab-скриншоты, сверка всех требований",
           "submitted": false,
-          "accepted": false
+          "accepted": false,
+          "artifacts": [
+            "modules/03-iis/BANKFLOW_LR1.ipynb",
+            "modules/03-iis/BANKFLOW_LR1_report.docx",
+            "modules/03-iis/requests_clean.csv",
+            "modules/03-iis/analysis-results.txt",
+            "data/requests_raw.csv"
+          ],
+          "requirements_summary": "Согласовать уникальный датасет. В Colab описать признаки и типы, изучить статистику и пропуски, построить графики, обработать дубликаты и аномалии. В отчёте показать код, скриншоты и ответы на три контрольных вопроса."
         },
         {
           "id": "iis-other-unknown",
@@ -97,7 +113,13 @@
           "implementation": "3 сеанса SQL, исходники",
           "remaining_evidence": "выполнение в MySQL 8, скриншоты GRANT/REVOKE/RENAME/DROP",
           "submitted": false,
-          "accepted": false
+          "accepted": false,
+          "artifacts": [
+            "modules/04-isit/lab01_step1_root.sql",
+            "modules/04-isit/lab01_step2_admin.sql",
+            "modules/04-isit/lab01_step3_cleanup_root.sql"
+          ],
+          "requirements_summary": "В MySQL создать пользователей, проверить GRANT и REVOKE, переименование и удаление. Зафиксировать команды, сеансы и результаты."
         },
         {
           "id": "isit-lr2",
@@ -108,7 +130,11 @@
           "implementation": "SQL скрипты",
           "remaining_evidence": "выполнение ALTER/UPDATE в MySQL 8 и скриншоты",
           "submitted": false,
-          "accepted": false
+          "accepted": false,
+          "artifacts": [
+            "modules/04-isit/lab02_employees.sql"
+          ],
+          "requirements_summary": "Создать таблицу сотрудников, изменить её структуру, добавить возраст, должность, стаж и зарплату. Обновить должности и зарплаты."
         },
         {
           "id": "isit-lr3",
@@ -119,7 +145,11 @@
           "implementation": "19 SQL формулировок/решений в скриптах",
           "remaining_evidence": "выполнение 19 запросов и реальный вывод MySQL",
           "submitted": false,
-          "accepted": false
+          "accepted": false,
+          "artifacts": [
+            "modules/04-isit/lab03_queries.sql"
+          ],
+          "requirements_summary": "Выполнить 19 SQL-заданий в четырёх группах и разобрать пример DELETE."
         },
         {
           "id": "isit-control-1",
@@ -130,7 +160,11 @@
           "implementation": "демо банк, вариант не установлен",
           "remaining_evidence": "цифра зачётки, три таблицы по 15 строк, 10 источников, печатный отчёт",
           "submitted": false,
-          "accepted": false
+          "accepted": false,
+          "artifacts": [
+            "modules/04-isit/mysql_bankflow.sql"
+          ],
+          "requirements_summary": "По назначенному варианту подготовить минимум три связанные таблицы по 15 строк, запросы и отчёт с титулом, автоматическим содержанием, скриншотами и списком источников."
         }
       ]
     },
@@ -149,7 +183,11 @@
           "implementation": "черновик анализа и сравнения",
           "remaining_evidence": "≥3 реальных ИС, ≥5 критериев, настоящие скриншоты, оформление DOCX",
           "submitted": false,
-          "accepted": false
+          "accepted": false,
+          "artifacts": [
+            "modules/05-design/project.md"
+          ],
+          "requirements_summary": "Описать предметную область и сравнить минимум три действующие ИС по пяти или более критериям. Приложить реальные скриншоты."
         },
         {
           "id": "design-lr2",
@@ -160,7 +198,13 @@
           "implementation": "схемы, три таблицы по уровням, 8 видов обеспечения",
           "remaining_evidence": "перестроить отдельные таблицы по каждой функциональной подсистеме, по три уровня",
           "submitted": false,
-          "accepted": false
+          "accepted": false,
+          "artifacts": [
+            "modules/05-design/project.md",
+            "modules/05-design/org-before.svg",
+            "modules/05-design/support-map.svg"
+          ],
+          "requirements_summary": "В том же документе показать структуру организации до внедрения, автоматизируемые функции, таблицы по подсистемам с тремя уровнями управления и карту восьми видов обеспечения."
         },
         {
           "id": "design-lr3",
@@ -171,7 +215,35 @@
           "implementation": "полный проектный черновик",
           "remaining_evidence": "единый документ, рамки/штампы и скриншоты, проверка разделов",
           "submitted": false,
-          "accepted": false
+          "accepted": false,
+          "artifacts": [
+            "modules/05-design/project.md"
+          ],
+          "requirements_summary": "Дополнить единый документ главой 2, разделами 2.1–2.9, с требованиями, испытаниями, документацией и источниками."
+        },
+        {
+          "id": "design-lr4",
+          "title": "IDEF0 — функциональная модель",
+          "source": "Лаб_4_МСПИСТ_IDEF0.doc",
+          "source_confidence": "A",
+          "assignment_state": "original_laboratory_file",
+          "implementation": "Пять диаграмм SVG и веб-отчёт",
+          "remaining_evidence": "Уточнить допустимость SVG вместо BPwin, сверить отчёт с методичкой и подготовиться к защите.",
+          "submitted": false,
+          "accepted": false,
+          "requirements_summary": "Показать контекст A-0, декомпозиции A0, A2, A3 и дерево узлов. Описать процесс и его показатели."
+        },
+        {
+          "id": "design-lr5",
+          "title": "IDEF3 — сценарий и Swim Lane",
+          "source": "Лаб_5_МСПИСТ_IDEF3.doc",
+          "source_confidence": "A",
+          "assignment_state": "original_laboratory_file",
+          "implementation": "Четыре диаграммы SVG, описание UOW и веб-отчёт",
+          "remaining_evidence": "Уточнить допустимость SVG вместо BPwin, сверить отчёт с методичкой и подготовиться к защите.",
+          "submitted": false,
+          "accepted": false,
+          "requirements_summary": "Показать параллельные работы и альтернативы, использовать AND, OR и XOR, описать единицы работ и распределить роли в Swim Lane."
         }
       ]
     },
@@ -190,7 +262,11 @@
           "implementation": "9 JS решений",
           "remaining_evidence": "буквальная сверка и демонстрация в браузере",
           "submitted": false,
-          "accepted": false
+          "accepted": false,
+          "artifacts": [
+            "modules/06-server/lab-solutions.js",
+            "modules/06-server/exercises.js"
+          ]
         },
         {
           "id": "server-lr2",
@@ -201,7 +277,11 @@
           "implementation": "7 JS решений",
           "remaining_evidence": "edge cases и скриншоты результатов",
           "submitted": false,
-          "accepted": false
+          "accepted": false,
+          "artifacts": [
+            "modules/06-server/lab-solutions.js",
+            "modules/06-server/exercises.js"
+          ]
         },
         {
           "id": "server-lr3",
@@ -212,7 +292,11 @@
           "implementation": "8 JS решений",
           "remaining_evidence": "реальный браузер, исходный HTML, бисекция без корня",
           "submitted": false,
-          "accepted": false
+          "accepted": false,
+          "artifacts": [
+            "modules/06-server/lab-solutions.js",
+            "modules/06-server/exercises.js"
+          ]
         },
         {
           "id": "server-lr4",
@@ -223,7 +307,11 @@
           "implementation": "8 JS решений",
           "remaining_evidence": "сверка копирования и идентичности по примерам",
           "submitted": false,
-          "accepted": false
+          "accepted": false,
+          "artifacts": [
+            "modules/06-server/lab-solutions.js",
+            "modules/06-server/exercises.js"
+          ]
         },
         {
           "id": "server-lr5",
@@ -234,7 +322,11 @@
           "implementation": "6 JS решений",
           "remaining_evidence": "browser prompt/alert, вывод, пояснение this",
           "submitted": false,
-          "accepted": false
+          "accepted": false,
+          "artifacts": [
+            "modules/06-server/lab-solutions.js",
+            "modules/06-server/exercises.js"
+          ]
         },
         {
           "id": "server-lr6",
@@ -245,7 +337,11 @@
           "implementation": "7 JS решений",
           "remaining_evidence": "анализ спорных крайних случаев, скриншоты",
           "submitted": false,
-          "accepted": false
+          "accepted": false,
+          "artifacts": [
+            "modules/06-server/lab-solutions.js",
+            "modules/06-server/exercises.js"
+          ]
         },
         {
           "id": "server-lr7-unknown",
@@ -267,7 +363,12 @@
           "implementation": "исходник сервера",
           "remaining_evidence": "npm install, npm start, реальный скриншот",
           "submitted": false,
-          "accepted": false
+          "accepted": false,
+          "artifacts": [
+            "modules/06-server/server.js",
+            "modules/06-server/package.json"
+          ],
+          "requirements_summary": "Подготовить пример Express-сервера со страницей, заголовком, изображением и подписью."
         },
         {
           "id": "server-extra",
@@ -278,7 +379,10 @@
           "implementation": "упоминания Node.js и C++ Winsock",
           "remaining_evidence": "установить, назначены ли они как ЛР",
           "submitted": false,
-          "accepted": false
+          "accepted": false,
+          "artifacts": [
+            "modules/06-server/README.md"
+          ]
         }
       ]
     },
@@ -297,7 +401,13 @@
           "implementation": "17 этапов/Гант",
           "remaining_evidence": "подтвердить назначенную тему и численные допущения",
           "submitted": false,
-          "accepted": false
+          "accepted": false,
+          "artifacts": [
+            "modules/07-standards/variant-3.docx",
+            "modules/07-standards/solutions.json",
+            "modules/07-standards/schedule.py",
+            "modules/07-standards/schedule17.csv"
+          ]
         },
         {
           "id": "std-lr12",
@@ -308,7 +418,13 @@
           "implementation": "пример оперограммы",
           "remaining_evidence": "подтвердить тему, оформление",
           "submitted": false,
-          "accepted": false
+          "accepted": false,
+          "artifacts": [
+            "modules/07-standards/variant-3.docx",
+            "modules/07-standards/solutions.json",
+            "modules/07-standards/schedule.py",
+            "modules/07-standards/schedule17.csv"
+          ]
         },
         {
           "id": "std-lr13",
@@ -319,7 +435,13 @@
           "implementation": "граф и критические пути",
           "remaining_evidence": "подтвердить тему, входы и расчёт",
           "submitted": false,
-          "accepted": false
+          "accepted": false,
+          "artifacts": [
+            "modules/07-standards/variant-3.docx",
+            "modules/07-standards/solutions.json",
+            "modules/07-standards/schedule.py",
+            "modules/07-standards/schedule17.csv"
+          ]
         },
         {
           "id": "std-lr14",
@@ -330,7 +452,11 @@
           "implementation": "проектное ТЗ BANKFLOW",
           "remaining_evidence": "адаптировать под назначенный вариант",
           "submitted": false,
-          "accepted": false
+          "accepted": false,
+          "artifacts": [
+            "modules/07-standards/variant-3.docx",
+            "modules/07-standards/solutions.json"
+          ]
         },
         {
           "id": "std-lr21",
@@ -341,7 +467,11 @@
           "implementation": "не выполнено по варианту",
           "remaining_evidence": "определить вариант, выполнить расчёт, график, вывод",
           "submitted": false,
-          "accepted": false
+          "accepted": false,
+          "artifacts": [
+            "modules/07-standards/variant-3.docx",
+            "modules/07-standards/solutions.json"
+          ]
         },
         {
           "id": "std-lr22",
@@ -352,7 +482,11 @@
           "implementation": "не выполнено по варианту",
           "remaining_evidence": "определить вариант, выполнить расчёт, график, вывод",
           "submitted": false,
-          "accepted": false
+          "accepted": false,
+          "artifacts": [
+            "modules/07-standards/variant-3.docx",
+            "modules/07-standards/solutions.json"
+          ]
         },
         {
           "id": "std-lr23",
@@ -363,7 +497,11 @@
           "implementation": "не выполнено по варианту",
           "remaining_evidence": "определить вариант, выполнить расчёт, график, вывод",
           "submitted": false,
-          "accepted": false
+          "accepted": false,
+          "artifacts": [
+            "modules/07-standards/variant-3.docx",
+            "modules/07-standards/solutions.json"
+          ]
         },
         {
           "id": "std-lr3",
@@ -374,7 +512,11 @@
           "implementation": "сводка стандартов",
           "remaining_evidence": "уточнить обязательный перечень, применимость к назначенной теме",
           "submitted": false,
-          "accepted": false
+          "accepted": false,
+          "artifacts": [
+            "modules/07-standards/variant-3.docx",
+            "modules/07-standards/solutions.json"
+          ]
         }
       ]
     },
@@ -393,7 +535,10 @@
           "implementation": "только реестр",
           "remaining_evidence": "преподаватель, посещение, нормативы, условия, сроки",
           "submitted": false,
-          "accepted": false
+          "accepted": false,
+          "artifacts": [
+            "docs/08-physical-education.md"
+          ]
         }
       ]
     }

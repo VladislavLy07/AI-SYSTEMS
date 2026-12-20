@@ -72,13 +72,18 @@
     "dependencies": [
       "V5-01"
     ],
-    "status": "PENDING",
+    "status": "IN_PROGRESS",
     "acceptance": "Сверка отчётов с исходными заданиями и версионирование комплектов",
     "components": [
       "DGTU"
     ],
-    "evidence": [],
-    "limitations": []
+    "evidence": [
+      "docs/strategy-v2/08_REQUIREMENTS_REGISTER.json",
+      "tests/test_pages_browser.py"
+    ],
+    "limitations": [
+      "32 записи по восьми дисциплинам проверены в интерфейсе. Сверка с отсутствующими методичками и подтверждения преподавателей пока недоступны."
+    ]
   },
   {
     "id": "V5-05",

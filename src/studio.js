@@ -1,6 +1,6 @@
 const menu=[['home','Главная'],['subjects','Предметы'],['audit','План сдачи']];
 const EXTRA=['home','library','finance','liquidity','deposits','paper','automation','knowledge','quant','data-quality','research','brokerage','study','subjects','pe','audit','workspace','catalog','projects','docs','defense','settings','module-ai','module-business','module-banking','module-crm','module-psychometric','module-engineering','module-projects'];
-const pe = {id:'pe',short:'Физическая культура',title:'Физическая культура (ОФП/СМГ)',teacher:'Сопрунов Н. И.',form:'Зачёт',status:'Требования уточняются',labs:[]};
+const pe = {id:'pe',short:'Физическая культура',title:'Физическая культура (ОФП/СМГ)',teacher:'Преподаватель уточняется',form:'Зачёт',status:'Требования уточняются',labs:[]};
 const allSubjects = ()=>[...SUBJECTS,pe];
 const entries = ()=>SUBJECTS.flatMap(s=>s.labs.map(([n,title,detail],i)=>({s,i,n,title,detail,route:'#/'+s.id+'/demo/'+i})));
 const actionLink=(label,route,cls='btn secondary')=>'<a class="'+cls+'" href="'+esc(route)+'">'+esc(label)+'</a>';
@@ -90,7 +90,7 @@ function guideContext(route){
   if(t==='demo'&&e){const d=description(e);return [s.short+' · '+workTitle(e),d.task+' · По реестру: '+d.result,'Перед сдачей: '+d.requirements];}
   if(t==='code')return [s.title,'Документы и исходники','Выберите файл для просмотра или скачивания.'];
   if(t==='deliver')return [s.title,'Учебный комплект ZIP',s.next];
-  return [s.title,s.lead||s.status,s.teacher+' · '+s.form+(s.next?' · '+s.next:'')];
+  return [s.title,s.lead||(s.id==='std'?'8 учебных разделов · пример варианта № 3':s.status),s.teacher+' · '+s.form+(s.next?' · '+s.next:'')];
  }
  if(m)return [m.name,m.description,m.items?(m.items.some(item=>item[1])?'Откройте доступный внутренний модуль.':'Инструменты пока не подключены.'):'Выберите дисциплину или план сдачи.'];
  if(['subjects','catalog','docs'].includes(id))return ['Дисциплины','Перечень учебных предметов и преподавателей.','Выберите предмет, чтобы открыть его работы.'];
@@ -146,10 +146,30 @@ function signed(e){
  const id=workKey(e),marks=readStore('teacherMarks',{});
  return marks[id]??(progress()[id]==='Принято');
 }
+function assignmentRecords(subjectId){
+ return REGISTER.subjects.find(subject=>subject.id===subjectId)?.works||[];
+}
+function assignmentFor(e){
+ const special={
+  'isit:КР1':'isit-control-1','server:8':'server-extra','server:10':'server-extra',
+  'iis:—':'iis-other-unknown','db:ТЗ':'db-unknown-labs','vmip:ТЗ':'vmip-unknown'
+ };
+ const id=special[e.s.id+':'+e.n]||e.s.id+'-lr'+e.n.replace('.','');
+ return assignmentRecords(e.s.id).find(work=>work.id===id);
+}
 function official(e){
- const id=e.s.id+'-lr'+e.n.replace('.','');
- return REGISTER.subjects.find(s=>s.id===e.s.id)?.works.some(w=>w.id===id&&w.assignment_state==='original_laboratory_file')||
- (e.s.id==='isit'&&e.n==='КР1');
+ return ['original_laboratory_file','assignment_variant_unknown'].includes(assignmentFor(e)?.assignment_state);
+}
+function assignmentStatus(work){
+ if(work?.assignment_state==='original_laboratory_file')return 'Оригинал указан в реестре';
+ if(work?.assignment_state==='assignment_variant_unknown')return 'Задание известно · вариант уточняется';
+ return 'Требования уточняются';
+}
+function assignmentArtifacts(work){
+ if(!work?.artifacts?.length)return '';
+ return '<div class="actions">'+work.artifacts.map(path=>
+  '<button type="button" class="tool" data-file="'+esc(path)+'">'+esc(FILES[path].name)+'</button>'
+ ).join('')+'</div>';
 }
 function workTitle(e){return (/^\d/.test(e.n)?'ЛР '+e.n+' · ':'')+e.title}
 function tag(e){if(!mark(e))return '';return '<span class="work-status status-'+mark(e)+'">'+planLabels[mark(e)]+'</span>'}
@@ -167,7 +187,7 @@ function overview(){
  const works=entries().filter(official),next=nextWork(),done=works.filter(e=>mark(e)>=2),submitted=works.filter(e=>mark(e)===3);
  const pending=works.filter(e=>mark(e)<3&&e.route!==next?.route).sort((a,b)=>mark(b)-mark(a)).slice(0,2);
  return '<div class="page-heading"><small>ДГТУ · ВОЗПИ-31 · 3 курс</small><h1>Моя учёба</h1><p>Все 8 дисциплин: преподаватели, лабораторные работы и план сдачи.</p></div>'+
- '<div class="home-focus"><section class="continue-panel"><small>Следующая работа</small><h2>'+esc(next?workTitle(next):'Все известные работы сданы')+'</h2><p>'+esc(next?next.s.title:'Новые задания появятся после уточнения требований.')+'</p>'+actionLink(next?'Продолжить работу →':'Открыть план сдачи',next?.route||'#/audit','btn')+'</section>'+
+ '<div class="home-focus"><section class="continue-panel"><small>Следующая работа</small><h2>'+esc(next?workTitle(next):'Нет следующей работы в плане')+'</h2><p>'+esc(next?next.s.title:'Новые задания появятся после уточнения требований.')+'</p>'+actionLink(next?'Продолжить работу →':'Открыть план сдачи',next?.route||'#/audit','btn')+'</section>'+
  '<section class="plan-preview"><div class="group-title"><h2>План сдачи</h2>'+actionLink('Весь план →','#/audit','text-link')+'</div><p>Выполнено <b>'+done.length+' из '+works.length+'</b> · сдано '+submitted.length+'</p>'+pending.map(e=>'<a class="list-item" href="'+e.route+'"><span><small>'+esc(e.s.short)+'</small><b>'+esc(workTitle(e))+'</b></span>'+tag(e)+'</a>').join('')+'</section></div>'+groupTitle('Предметы')+cards();
 }
 function workRows(items,editable=false){
@@ -177,20 +197,32 @@ function workRows(items,editable=false){
   return '<div class="work-row"><a class="work-description" href="'+e.route+'">'+title+(editable?'':'<small>'+esc(e.detail)+'</small><small class="assignment-status">'+esc(description(e).status)+'</small>')+'</a>'+tools+'</div>';
  }).join('');
 }
-function pendingAssignments(s){
- const pending=REGISTER.subjects.find(item=>item.id===s.id)?.works.filter(work=>
-  ['db-coursework','server-lr7-unknown','pe-unknown'].includes(work.id))||[];
- return pending.map(work=>'<section class="panel"><h2>'+esc(work.title)+'</h2><p>'+esc(work.implementation)+'</p><p>Перед сдачей · '+esc(work.remaining_evidence)+'</p><small>'+esc(work.source)+'</small></section>').join('');
+function assignmentRegister(s,tasks){
+ const items=assignmentRecords(s.id);
+ if(!items.length)return '';
+ return '<section class="panel assignment-register"><h2>Задания и источники</h2>'+
+ '<p>По учебному реестру. Личные отметки о сдаче ведутся в плане сдачи.</p>'+
+ items.map(work=>{
+  const associated=tasks.filter(e=>assignmentFor(e)===work);
+  return '<details><summary><strong>'+esc(work.title)+'</strong><small>'+esc(assignmentStatus(work))+'</small></summary>'+
+   '<dl><dt>Источник по реестру</dt><dd>'+esc(work.source)+'</dd>'+
+   (work.requirements_summary?'<dt>Условия по учебному аудиту</dt><dd>'+esc(work.requirements_summary)+'</dd>':'')+
+   '<dt>Что подготовлено</dt><dd>'+esc(work.implementation)+'</dd>'+
+   '<dt>Что проверить перед сдачей</dt><dd>'+esc(work.remaining_evidence)+'</dd></dl>'+
+   assignmentArtifacts(work)+
+   (associated.length?'<div class="actions">'+associated.map(e=>actionLink('Открыть · '+workTitle(e),e.route,'text-link')).join('')+'</div>':'')+
+   '</details>';
+ }).join('')+'</section>';
 }
 function subjectPage(s){
  const tasks=entries().filter(e=>e.s.id===s.id);
- return actionLink('← DGTU Intelligence','#/study','text-link')+'<div class="page-heading"><h1>'+esc(s.title)+'</h1><p>'+esc(s.teacher)+' · '+esc(s.form)+'</p><p>'+esc(s.lead||s.status)+'</p></div>'+
- (s.id==='server'||s.id==='iis'?disciplineFiles(s.id):'')+
+ return actionLink('← DGTU Intelligence','#/study','text-link')+'<div class="page-heading"><h1>'+esc(s.title)+'</h1><p>'+esc(s.teacher)+' · '+esc(s.form)+'</p><p>'+esc(s.lead||(s.id==='std'?'8 учебных разделов · пример варианта № 3':s.status))+'</p></div>'+
+ (['server','iis'].includes(s.id)&&typeof EMBEDDED==='undefined'?disciplineFiles(s.id):'')+
  (s.id==='vmip'?'<section class="panel"><h2>Демонстрационная лаборатория ВМИП</h2><p>Два интерактивных эксперимента: частотный анализ текста и финансовая математика. Встроенные примеры, методика, помесячный расчёт и экспорт. Самостоятельная учебная инициатива.</p><div class="actions">' +actionLink('Открыть лабораторию','./modules/02-vmip/information-compass.html','btn')+'</div></section>':'')+
  (s.id==='db'?'<section class="panel"><h2>Практикум</h2><div class="actions">'+
  actionLink('ЛР 9–12 · схема и 16 запросов','./practicum.html#db','btn')+
  '</div></section>':'')+
- (tasks.length?'<section class="panel"><h2>Работы и практика</h2>'+workRows(tasks)+'</section>':'')+pendingAssignments(s)+
+ (tasks.length?'<section class="panel"><h2>Работы и практика</h2>'+workRows(tasks)+'</section>':'')+assignmentRegister(s,tasks)+
  (s.id==='server'||s.id==='iis'?'<details class="panel extra-practice"><summary>Дополнительная практика и ссылка на предмет</summary>'+subjectTools(s)+'</details>':subjectTools(s))+
  '<details class="panel resources"><summary>Учебные материалы</summary><div class="actions">'+(s.id==='pe'?'<button class="tool" data-file="docs/08-physical-education.md">Справка по ОФП / СМГ</button>':actionLink('Файлы и исходники','#/'+s.id+'/code/0')+actionLink('Комплект для сдачи','#/'+s.id+'/deliver/0'))+
  (s.id==='std'?actionLink('Вариант № 3 и отчёт Word','./kanygin.html'):'')+(['db','isit','design'].includes(s.id)?actionLink('Реестр обращений','#/workspace'):'')+'</div></details>';
