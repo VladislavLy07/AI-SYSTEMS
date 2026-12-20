@@ -162,5 +162,100 @@
     "limitations": [
       "Комплект проверен технически. Требуются пять добровольных участников и наблюдения ведущего."
     ]
+  },
+  {
+    "id": "V5-08",
+    "title": "Календарные вклады ACT/365",
+    "priority": "P0",
+    "dependencies": [
+      "V5-02"
+    ],
+    "status": "VERIFIED",
+    "acceptance": "Модель или маршрут проверены",
+    "components": [
+      "BANKFLOW"
+    ],
+    "evidence": [
+      "tests/test_deposits.js"
+    ],
+    "limitations": [
+      "Два договора, без произвольных промежуточных операций"
+    ]
+  },
+  {
+    "id": "V5-09",
+    "title": "Виртуальный портфель с переносимым журналом",
+    "priority": "P1",
+    "dependencies": [
+      "V5-02"
+    ],
+    "status": "VERIFIED",
+    "acceptance": "Модель или маршрут проверены",
+    "components": [
+      "TRADEFLOW"
+    ],
+    "evidence": [
+      "tests/test_paper.js"
+    ],
+    "limitations": [
+      "Ручные цены, единая валюта, простое исполнение"
+    ]
+  },
+  {
+    "id": "V5-10",
+    "title": "Модели автоматизации и брокерского бизнеса",
+    "priority": "P1",
+    "dependencies": [
+      "V5-02"
+    ],
+    "status": "VERIFIED",
+    "acceptance": "Модель или маршрут проверены",
+    "components": [
+      "Business Intelligence"
+    ],
+    "evidence": [
+      "tests/test_business.js"
+    ],
+    "limitations": [
+      "Модель одного периода"
+    ]
+  },
+  {
+    "id": "V5-11",
+    "title": "SMA на доступных наблюдениях",
+    "priority": "P1",
+    "dependencies": [
+      "V5-02"
+    ],
+    "status": "VERIFIED",
+    "acceptance": "Модель или маршрут проверены",
+    "components": [
+      "Quant Lab"
+    ],
+    "evidence": [
+      "tests/test_quant.js"
+    ],
+    "limitations": [
+      "До 500 наблюдений, ручные или синтетические данные"
+    ]
+  },
+  {
+    "id": "V5-12",
+    "title": "Аудит качества данных и переходы из академического контура",
+    "priority": "P1",
+    "dependencies": [
+      "V5-02"
+    ],
+    "status": "VERIFIED",
+    "acceptance": "Модель или маршрут проверены",
+    "components": [
+      "DGTU Intelligence"
+    ],
+    "evidence": [
+      "tests/test_products_browser.py"
+    ],
+    "limitations": [
+      "Проверки фиксированных выборок, без сверки оригинальных заданий"
+    ]
   }
 ]
