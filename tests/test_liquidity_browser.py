@@ -15,7 +15,7 @@ with sync_playwright() as pw:
         page.set_default_timeout(10000)
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
-        page.goto(base)
+        page.goto(base+'#/module-banking')
         page.get_by_role('link', name='Календарь денег').click()
         result = page.locator('#liquidity-result')
         expect(result).to_contain_text('Не хватает')

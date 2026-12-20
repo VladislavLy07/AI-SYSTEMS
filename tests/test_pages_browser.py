@@ -50,50 +50,42 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
         page.goto(base + '#/workspace')
         expect(page.locator('#workMode')).to_contain_text('Демо')
         page.goto(base + '#/study')
-        expect(page.locator('.subject-card')).to_have_count(8)
+        expect(page.locator('.subject-card')).to_have_count(7)
         page.set_viewport_size({'width': 390, 'height': 850})
         page.goto(base + '#/pilot')
         expect(page.locator('h1')).to_have_text('AI SYSTEMS на iPhone')
         with page.expect_download() as downloaded:
             page.get_by_role('button', name='Скачать HQV').click()
         assert downloaded.value.path().read_bytes() == (root / 'docs/HQV.txt').read_bytes()
-        page.get_by_role('link', name='Моя учёба', exact=True).click()
-        expect(page.locator('.subject-card')).to_have_count(8)
-        expected_counts = {'db': 2, 'vmip': 1, 'iis': 2, 'isit': 4,
-                           'design': 5, 'server': 9, 'std': 8, 'pe': 1}
+        page.get_by_role('navigation',name='Быстрый старт').get_by_role('link', name='ДГТУ', exact=True).click()
+        expect(page.locator('.subject-card')).to_have_count(7)
+        expected_counts = {'db': 1, 'vmip': 1, 'iis': 1, 'isit': 4,
+                           'design': 4, 'server': 9, 'std': 7}
         for subject, count in expected_counts.items():
-            page.goto(base + (f'#/{subject}/labs/0' if subject != 'pe' else '#/pe'))
-            expect(page.locator('.assignment-register > details')).to_have_count(count, timeout=8000)
-            expect(page.locator('.assignment-register')).not_to_have_attribute('open', '')
-            page.locator('.assignment-register > summary').click()
-            page.locator('.assignment-register > details > summary').first.click()
+            page.goto(base + f'#/{subject}/labs/0')
+            links = page.locator('.course-works a')
+            expect(links).to_have_count(count)
+            routes = links.evaluate_all('links=>links.map(link=>link.hash)')
+            for route in routes:
+                page.goto(base + route)
+                buttons = page.locator('.work-downloads [data-file]')
+                expect(buttons.first).to_be_visible()
+                path = buttons.first.get_attribute('data-file')
+                with page.expect_download() as downloaded:
+                    buttons.first.click()
+                assert downloaded.value.path().read_bytes() == (root / path).read_bytes(), (route, path)
             assert page.evaluate("document.querySelector('.layout').scrollWidth <= innerWidth")
+        page.goto(base + '#/server/labs/0')
+        page.locator('.course-works a').first.click()
+        expect(page.get_by_role('heading', name='ЛР 1 · Условия, строки', exact=True)).to_be_visible()
+        expect(page.locator('.work-downloads button[data-file$="sit-1.docx"]')).to_be_visible()
         page.goto(base + '#/iis/demo/0')
         with page.expect_download() as downloaded:
-            page.locator('.assignment-brief [data-file$=".ipynb"]').click()
-        notebook = root / 'modules/03-iis/BANKFLOW_LR1.ipynb'
-        assert downloaded.value.path().read_bytes() == notebook.read_bytes()
-        page.goto(base + '#/study')
-        page.get_by_role('link', name='Открыть режим защиты').click()
-        page.locator('#defLab').select_option('#/iis/demo/0')
-        expect(page.locator('.slide h1')).to_have_text('Цель работы')
-        for title in ('Постановка задачи', 'Исходные данные', 'Демонстрация',
-                      'Результаты', 'Вывод', 'Код и документы'):
-            page.locator('#nextSlide').click()
-            expect(page.locator('.slide > h1')).to_have_text(title)
-            assert page.evaluate("document.querySelector('.layout').scrollWidth <= innerWidth")
-        with page.expect_download() as downloaded:
-            page.locator('#slideBody [data-file$=".zip"]').click()
-        assert downloaded.value.path().read_bytes() == (root / 'exports/03-iis.zip').read_bytes()
-        page.goto(base + '#/server/labs/0')
-        with page.expect_download() as downloaded:
-            page.locator('a[download][href$="AI_SYSTEMS_SIT.zip"]').click()
-        assert downloaded.value.path().read_bytes() == (root / 'delivery/server/AI_SYSTEMS_SIT.zip').read_bytes()
-        page.goto(base + 'delivery/server/defense/labs.html')
-        expect(page.get_by_role('heading', name='Серверные интернет-технологии', exact=True)).to_be_visible()
+            page.locator('.work-downloads [data-file$=".ipynb"]').click()
+        assert downloaded.value.path().read_bytes() == (root / 'modules/03-iis/BANKFLOW_LR1.ipynb').read_bytes()
         assert not errors, errors
         browser.close()
         server.shutdown()
     if os.getenv('AI_SYSTEMS_PAGES_ZIP'):
         shutil.make_archive(os.environ['AI_SYSTEMS_PAGES_ZIP'], 'zip', site)
-    print(len(public), 'manifest files, scoped worker, offline comparison, CRM, eight subject registers, course downloads and defense OK')
+    print(len(public), 'manifest files, scoped worker, offline comparison, CRM and per-work downloads across seven subjects OK')

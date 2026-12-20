@@ -16,6 +16,16 @@ for p in sorted((P/'database').glob('*.sql')):add(p,'db')
 for name in ['08-physical-education.md', 'HQV.txt', 'ARCHITECTURE.md', 'AUDIT.md']:
  add(P/'docs'/name,'all')
 add(P/'backend/server.py','db')
+academic_files = json.loads((P/'src/academic-files.json').read_text(encoding='utf-8'))
+for subject_id, works in academic_files.items():
+ for artifacts in works.values():
+  for label, path in artifacts:
+   if path not in files: add(P/path, subject_id)
+for subject_id, prefix in [('iis','IIS'), ('server','SIT')]:
+ for ext in ['docx', 'pdf', 'zip']:
+  path = f'delivery/{subject_id}/AI_SYSTEMS_{prefix}.{ext}'
+  if path not in files: add(P/path, subject_id)
+
 # individual zip kits are self-contained in same root layout. Include relevant shared files.
 (P/'exports').mkdir(exist_ok=True)
 for s in subjects:
@@ -39,7 +49,7 @@ for record in files.values():
     if record['encoding'] == 'base64':
         del record['content']
 register = json.loads((P / 'docs/strategy-v2/08_REQUIREMENTS_REGISTER.json').read_text())
-payload = {'SUBJECTS': subjects, 'DATA': data, 'FILES': files, 'REGISTER': register}
+payload = {'SUBJECTS': subjects, 'DATA': data, 'FILES': files, 'REGISTER': register, 'ACADEMIC_FILES': academic_files}
 def compact(value):
     return json.dumps(value, ensure_ascii=False, separators=(',', ':'))
 (assets / 'catalog.js').write_text(''.join('const '+key+'='+compact(value)+';\n' for key,value in payload.items()))
@@ -59,7 +69,7 @@ delivery = {
                'defense/tasks.js', 'defense/evidence.js', 'defense/demo.js'],
 }
 for subject, names in delivery.items():
-    shell.extend(f'delivery/{subject}/{name}' for name in names)
+    shell.extend(f'delivery/{subject}/{name}' for name in names if f'delivery/{subject}/{name}' not in shell)
 for subject in register['subjects']:
     for work in subject['works']:
         for artifact in work.get('artifacts', []):

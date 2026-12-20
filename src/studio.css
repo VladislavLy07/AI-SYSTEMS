@@ -317,3 +317,16 @@ pre,.code{max-width:100%;overflow-x:auto;overflow-wrap:normal}
 .study-linked,.pilot-actions{margin-top:16px}
 .assignment-register > summary{font-weight:600}
 .assignment-register > details:first-of-type{margin-top:10px}
+.directory-view .core-directory{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.directory-view .core-directory .directory-entry{min-height:110px}
+.course-works{list-style:none;padding:0;margin:20px 0}
+.course-works li{border-bottom:1px solid var(--surface-edge)}
+.course-works a{display:flex;align-items:center;min-height:48px;padding:8px 0;font-weight:600}
+.lab-body .work-downloads{margin-top:16px}
+.work-downloads .actions{gap:8px}
+@media(max-width:620px){
+ .directory-view .core-directory{grid-template-columns:minmax(0,1fr)}
+ .directory-view .core-directory .directory-entry{min-height:72px;grid-template-columns:32px 1fr 10px}
+ .core-directory .directory-entry-copy{grid-column:2;grid-row:1}
+ .core-directory .directory-entry .route-arrow{grid-column:3}
+}

@@ -22,12 +22,14 @@ with sync_playwright() as pw:
             page.evaluate('document.fonts.ready')
             if screens:
                 page.screenshot(path=str(Path(screens) / f'home-{theme}-{width}.png'))
-            page.locator('#workspace-search').click()
+            page.locator('#globalSearch').click()
             expect(page.locator('#findText')).to_be_focused()
             page.keyboard.press('Escape')
             cards = page.locator('.directory-entry')
-            expect(cards).to_have_count(8)
-            for i in range(8):
+            expect(cards).to_have_count(3)
+            assert cards.evaluate_all('cards=>cards.map(card=>card.hash)') == ['#/study','#/module-brokerage','#/module-banking']
+            expect(page.locator('.workspace-examples, #contextGuide')).to_have_count(0)
+            for i in range(3):
                 card = cards.nth(i)
                 route = card.get_attribute('href')
                 card.click()
@@ -43,6 +45,8 @@ with sync_playwright() as pw:
             page.wait_for_function('hash=>location.hash===hash && !document.querySelector(".module-directory,.workspace-directory")', arg=route)
             assert page.locator('#main').inner_text().strip(), route
             assert page.evaluate("document.querySelector('.layout').scrollWidth <= innerWidth"), (width,route)
+        page.goto(base + '#/iis/demo/0')
+        expect(page.locator('.work-downloads')).to_be_visible()
         page.goto(base + '#/liquidity')
         page.locator('[name=title]').fill('План на март')
         page.locator('#liquidity-save').click()

@@ -1,5 +1,5 @@
-const menu=[['home','Главная'],['subjects','Предметы'],['audit','План сдачи']];
-const EXTRA=['home','pilot','library','finance','liquidity','deposits','paper','automation','knowledge','quant','data-quality','research','brokerage','study','subjects','pe','audit','workspace','catalog','projects','docs','defense','settings','module-ai','module-business','module-banking','module-crm','module-psychometric','module-engineering','module-projects'];
+const menu=[['study','ДГТУ'],['module-brokerage','Брокерка'],['module-banking','Банкинг']];
+const EXTRA=['home','pilot','library','finance','liquidity','deposits','paper','automation','knowledge','quant','data-quality','research','brokerage','study','subjects','pe','audit','workspace','catalog','projects','docs','defense','settings','module-brokerage','module-ai','module-business','module-banking','module-crm','module-psychometric','module-engineering','module-projects'];
 const pe = {id:'pe',short:'Физическая культура',title:'Физическая культура (ОФП/СМГ)',teacher:'Преподаватель уточняется',form:'Зачёт',status:'Требования уточняются',labs:[]};
 const allSubjects = ()=>[...SUBJECTS,pe];
 const entries = ()=>SUBJECTS.flatMap(s=>s.labs.map(([n,title,detail],i)=>({s,i,n,title,detail,route:'#/'+s.id+'/demo/'+i})));
@@ -12,9 +12,10 @@ const subjectInitials=['БД','ƒx','AI','SQL','ИС','JS','QA','ФК'];
 const aiDirectory=[
  {id:'module-ai',name:'AI Intelligence',icon:'brain',description:'Интеллектуальные информационные системы и учебные модели.',items:[['Качество данных обращений','#/data-quality','Пропуски, дубли и сравнение учебных выборок.'],['Интеллектуальные информационные системы','#/iis/labs/0','Подготовка датасета и аналитика.'],['Мои материалы','#/library','Сохранённые финансовые сценарии и недавно открытые лабораторные.']]},
  {id:'module-business',name:'Business Intelligence',icon:'chart',description:'Анализ, расчёты и моделирование бизнес-процессов.',items:[['Экономика брокерского бизнеса','#/brokerage','Приток, отток, оборот и модельная премия.'],['Экономика автоматизации','#/automation','Высвобождение времени, затраты и окупаемость.'],['Вычислительный модуль','#/vmip/demo/0','Учебный калькулятор капитализации.'],['Анализ и проектирование','#/design/labs/0','Предметная область и модели процессов.'],['Business Audit',null,'Отдельный бизнес-аудит пока не подключён.']]},
- {id:'module-banking',name:'Banking Intelligence',icon:'bank',description:'Учебные банковские продукты и операции BANKFLOW.',items:[['Календарь денег','#/liquidity','Доступная сумма к выбранной дате и сохранение сценариев.'],['TRADEFLOW · виртуальный портфель','#/paper','Покупки, продажи, ручная оценка и журнал.'],['Календарь вкладов','#/deposits','Сравнение 2–5 вариантов и доступность денег по датам.'],['Quant Lab','#/quant','Стратегия SMA, сделки и просадка на учебных данных.'],['Вклад и облигация','#/finance','Сравнение депозитов и облигации, купоны и процентный риск.'],['Банковская база данных','#/db/labs/0','Клиенты, продукты и связанные таблицы.'],['Калькулятор вклада','#/vmip/demo/0','Учебный расчёт капитализации.'],['Реестр обращений','#/workspace','Работа с синтетическими данными.']]},
+ {id:'module-banking',name:'Банкинг',icon:'bank',description:'Банковские расчёты и операции.',items:[['Вклады','#/deposits','Условия, даты и доход.'],['Вклад и облигация','#/finance','Сравнение дохода и риска.'],['Календарь денег','#/liquidity','Поступления и обязательные платежи по датам.']]},
+ {id:'module-brokerage',name:'Брокерка',icon:'chart',description:'Учебные инструменты брокера.',items:[['Экономика брокерского бизнеса','#/brokerage','Приток, отток, тарифы и премия.'],['Виртуальный портфель','#/paper','Операции и история учебного счёта.'],['Quant Lab','#/quant','Проверка торговой стратегии на учебных данных.']]},
  {id:'module-crm',name:'CRM Intelligence',icon:'users',description:'Учебный клиентский контур и управление обращениями.',items:[['Реестр обращений','#/workspace','Создание и изменение учебных обращений.'],['Клиентский реестр','#/db/demo/0','Поиск по синтетическим данным.']]},
- {id:'study',name:'DGTU Intelligence',icon:'cap',description:'Дисциплины, преподаватели, лабораторные работы и сдача.'},
+ {id:'study',name:'ДГТУ',icon:'cap',description:'Предметы, лабораторные и файлы.'},
  {id:'module-psychometric',name:'Psychometric Intelligence',icon:'psych',description:'Планируемые инструменты изучения психометрии.',items:[['Межличностные отношения',null,'Методика Лири — инструмент не подключён.'],['RIASEC',null,'Профориентация — инструмент не подключён.'],['Мотивация',null,'Мотивационный модуль пока не подключён.']]},
  {id:'module-engineering',name:'System Engineering',icon:'network',description:'Проектирование, базы данных и серверные технологии.',items:[['Знания в работе','#/knowledge','Как учебные алгоритмы используются в инструментах.'],['Проектирование ИС','#/design/labs/0','Техническое задание, IDEF0 и IDEF3.'],['Серверные технологии','#/server/labs/0','JavaScript и серверная практика.'],['Информационные системы','#/isit/labs/0','MySQL и права доступа.']]},
  {id:'module-projects',name:'Projects',icon:'folder',description:'Проекты и учебные демонстрации AI SYSTEMS.',items:[['Research Intelligence','#/research','Воспроизводимые эксперименты и границы доказательств.'],['AI SYSTEMS','#/study','Академический контур проекта.'],['BANKFLOW','#/workspace','Учебный банковский прототип.'],['Business Lab','#/automation','Экономика автоматизации и связь с рабочим реестром.']]}
@@ -30,25 +31,13 @@ const directoryPaths={
  folder:'M3 5h7l2 3h8a2 2 0 0 1 2 2l-2 9H4a2 2 0 0 1-2-2V7a2 2 0 0 1 1-2Zm0 7h18'
 };
 function directoryIcon(id){return '<svg class="directory-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+directoryPaths[id]+'"/></svg>'}
+const mainSections=menu.map(([id])=>aiDirectory.find(section=>section.id===id));
 function workspaceDirectory(){
- const examples=[
-  ['Календарь денег','Проверьте, хватит ли денег к нужной дате.','#/liquidity','bank'],
-  ['Виртуальный портфель','Покупки, котировки и календарь выплат.','#/paper','chart'],
-  ['Экономика автоматизации','Оцените затраты, эффект и окупаемость.','#/automation','network']
- ];
- return '<section class="workspace-directory"><header class="workspace-hero"><div><h1>Рабочее<br class="workspace-break"> пространство</h1>'+
-  '<p>Финансовые расчёты, операционные сценарии и академические работы в одном месте.</p>'+
-  '<div class="workspace-hero-actions"><button type="button" class="btn" id="workspace-search">Найти инструмент <kbd>Ctrl K</kbd></button>'+
-  actionLink('Мои материалы','#/library','tool')+'</div></div>'+
-  '<nav class="workspace-examples" aria-label="Готовые примеры"><h2>Готовые примеры</h2>'+
-  examples.map(([title,detail,route,icon])=>'<a href="'+route+'">'+directoryIcon(icon)+'<span><strong>'+esc(title)+'</strong><small>'+esc(detail)+'</small></span><span class="route-arrow" aria-hidden="true"></span></a>').join('')+
-  '</nav></header><section aria-labelledby="workspace-sections"><h2 class="workspace-section-heading" id="workspace-sections">Разделы</h2><div class="directory-grid">'+
-  aiDirectory.map(module=>{
-   const live=module.items?.filter(([,route])=>route).length;
-   return '<a class="directory-entry" href="#/'+module.id+'">'+directoryIcon(module.icon)+
-    '<div class="directory-entry-copy"><span>'+esc(module.name)+'</span><p>'+esc(module.description)+'</p>'+
-    '<small>'+(module.items?(live?'Инструментов: '+live:'Раздел в разработке'):'8 дисциплин')+'</small></div><span class="route-arrow" aria-hidden="true"></span></a>';
-  }).join('')+'</div></section><footer class="directory-footer"><span><i aria-hidden="true"></i> <span id="connectionStatus"></span></span><a class="text-link" href="#/pilot">Пилот для iPhone</a></footer></section>';
+ return '<section class="workspace-directory"><div class="page-heading"><h1>AI SYSTEMS</h1></div><div class="directory-grid core-directory">'+
+  mainSections.map(section=>'<a class="directory-entry" href="#/'+section.id+'">'+directoryIcon(section.icon)+
+   '<div class="directory-entry-copy"><span>'+esc(section.name)+'</span><p>'+esc(section.description)+'</p></div>'+
+   '<span class="route-arrow" aria-hidden="true"></span></a>').join('')+
+  '</div><footer class="directory-footer"><span id="connectionStatus" hidden></span><button type="button" class="tool" data-file="docs/HQV.txt">Скачать HQV</button></footer></section>';
 }
 function moduleDirectory(module){
  const available=module.items.filter(([,route])=>route);
@@ -83,45 +72,11 @@ function libraryPage(){
   (records.length?records.map(entry=>'<a class="library-item" href="'+esc(entry.route)+'"><strong>'+esc(workTitle(entry))+'</strong><small>'+esc(entry.s.short)+'</small></a>').join(''):
   '<p>Открытые лабораторные появятся здесь.</p>')+actionLink('Открыть дисциплины','#/subjects','text-link')+'</section></div>';
 }
-function guideContext(route){
- const [id,t,n]=String(route||'#/home').replace(/^#\/?/,'').split('/');
- const m=aiDirectory.find(x=>x.id===id);
- const s=allSubjects().find(x=>x.id===id);
- if(s){
-  const e=entries().find(x=>x.s.id===id&&x.i===Number(n));
-  if(t==='demo'&&e){const d=description(e);return [s.short+' · '+workTitle(e),d.task+' · По реестру: '+d.result,'Перед сдачей: '+d.requirements];}
-  if(t==='code')return [s.title,'Документы и исходники','Выберите файл для просмотра или скачивания.'];
-  if(t==='deliver')return [s.title,'Учебный комплект ZIP',s.next];
-  return [s.title,s.lead||(s.id==='std'?'8 учебных разделов · пример варианта № 3':s.status),s.teacher+' · '+s.form+(s.next?' · '+s.next:'')];
- }
- if(m)return [m.name,m.description,m.items?(m.items.some(item=>item[1])?'Откройте доступный внутренний модуль.':'Инструменты пока не подключены.'):'Выберите дисциплину или план сдачи.'];
- if(['subjects','catalog','docs'].includes(id))return ['Дисциплины','Перечень учебных предметов и преподавателей.','Выберите предмет, чтобы открыть его работы.'];
- if(['audit','settings'].includes(id))return ['План сдачи','Личные отметки выполнения и сдачи.','Статус преподавателя отмечается вручную, не является официальной оценкой.'];
- if(id==='liquidity')return ['Календарь денег','Сравнение выплат по вкладу и облигации на общую дату.','Введите потребность, сохраните вариант или откройте виртуальную покупку.'];
- if(id==='finance')return ['Вклад и облигация','Сравнение на одном бюджете и горизонте.','Задайте условия, затем сохраните или экспортируйте сценарий.'];
- if(id==='workspace'||id==='projects')return ['Реестр обращений','Учебный контур BANKFLOW с синтетическими данными.','Создайте обращение или измените его статус.'];
- return ['Рабочее пространство','Единая навигация AI SYSTEMS.','Выберите раздел; неподключённые инструменты явно помечены.'];
-}
-function updateGuide(route=location.hash){
- const parts=guideContext(route);
- for(const [id,value] of [['contextTitle',parts[0]],['contextText',parts[1]],['contextNext',parts[2]]]){const e=document.getElementById(id);if(e)e.textContent=value||'';}
-}
-function setupGuide(){
- const guide=document.getElementById('contextGuide');
- if(!guide)return;
- const reserveSpace=()=>document.documentElement.style.setProperty('--guide-height',Math.ceil(guide.getBoundingClientRect().height)+'px');
- new ResizeObserver(reserveSpace).observe(guide);
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&guide.open)guide.open=false;});
- window.addEventListener('hashchange',()=>{guide.open=false;updateGuide();});
-}
-
 function nav(){
- const active=['audit','settings'].includes(subject)?'audit':
-  ['study','subjects','catalog','docs','knowledge','pe','defense'].includes(subject)||SUBJECTS.some(s=>s.id===subject)?'subjects':
-  !subject||subject==='home'?'home':'';
+ const academic=subject==='study'||SUBJECTS.some(s=>s.id===subject);
+ const active=academic?'study':subject;
  $('#nav').innerHTML=menu.map(([id,name])=>'<a class="rail-link" '+(id===active?'aria-current="page"':'')+' href="#/'+id+'">'+name+'</a>').join('');
  document.body.classList.toggle('directory-view',!subject||subject==='home');queueMicrotask(()=>{
-  updateGuide();
   updateConnection();
   const heading=$('#main h1')?.textContent;
   document.title=heading?heading+' · AI SYSTEMS':'AI SYSTEMS';
@@ -155,25 +110,22 @@ function assignmentFor(e){
 function official(e){
  return ['original_laboratory_file','assignment_variant_unknown'].includes(assignmentFor(e)?.assignment_state);
 }
-function assignmentStatus(work){
- if(work?.assignment_state==='original_laboratory_file')return 'Оригинал указан в реестре';
- if(work?.assignment_state==='assignment_variant_unknown')return 'Задание известно · вариант уточняется';
- return 'Требования уточняются';
-}
-function assignmentArtifacts(work){
- if(!work?.artifacts?.length)return '';
- return '<div class="actions">'+work.artifacts.map(path=>
-  '<button type="button" class="tool" data-file="'+esc(path)+'">'+esc(FILES[path].name)+'</button>'
- ).join('')+'</div>';
-}
 function workTitle(e){return (/^\d/.test(e.n)?'ЛР '+e.n+' · ':'')+e.title}
-function tag(e){if(!mark(e))return '';return '<span class="work-status status-'+mark(e)+'">'+planLabels[mark(e)]+'</span>'}
-function nextWork(){
- const items=entries().filter(official),recent=activityHistory().find(r=>r.kind==='Лабораторная');
- return entries().find(e=>e.route===recent?.route&&mark(e)<2)||items.find(e=>mark(e)===1)||items.find(e=>mark(e)===0)||items.find(e=>mark(e)===2);
+function listedWorks(s){
+ return entries().filter(e=>e.s.id===s.id&&workFiles(e).length&&!['design:3','std:1.4'].includes(e.s.id+':'+e.n));
+}
+function workFiles(e){
+ return ACADEMIC_FILES[e.s.id]?.[e.n]||[];
+}
+function documentButtons(files){
+ return files.map(([label,path])=>'<button type="button" class="tool" data-file="'+esc(path)+'">'+esc(label)+'</button>').join('');
+}
+function workDownloads(e){
+ const files=workFiles(e);
+ return files.length?'<section class="panel work-downloads"><h2>Скачать материалы работы</h2><div class="actions">'+documentButtons(files)+'</div></section>':'';
 }
 function cards(){
- return '<div class="subject-grid">'+allSubjects().map((s,i)=>
+ return '<div class="subject-grid">'+SUBJECTS.map((s,i)=>
   '<a class="subject-card compact-subject" href="'+routeFor(s)+'">'+
   '<span class="subject-icon tone-'+i+'" aria-hidden="true">'+subjectInitials[i]+'</span>'+
   '<div class="subject-copy"><h3>'+esc(s.title)+'</h3><span class="subject-teacher">'+
@@ -181,59 +133,35 @@ function cards(){
  ).join('')+'</div>';
 }
 function overview(){
- const works=entries().filter(official),next=nextWork(),done=works.filter(e=>mark(e)>=2).length;
- return '<div class="page-heading"><h1>Моя учёба</h1><div class="actions">'+
- actionLink('Открыть режим защиты','#/defense','tool')+actionLink('План сдачи','#/audit','tool')+
- (next?actionLink('Продолжить работу',next.route,'text-link'):'')+'</div></div>'+
- '<div class="plan-preview study-progress"><p>Готово к показу <strong>'+done+' из '+works.length+'</strong> работ</p></div>'+
- cards()+'<p class="study-linked">'+actionLink('Знания в работе','#/knowledge','text-link')+'</p>';
+ return '<div class="page-heading"><h1>ДГТУ</h1></div>'+cards();
 }
 function pilotPage(){
  return '<section class="page-heading"><h1>AI SYSTEMS на iPhone</h1>'+
   '<p>Откройте нужный раздел или добавьте сайт на экран «Домой» через меню «Поделиться» в Safari.</p></section>'+
   '<nav class="directory-list" aria-label="Быстрый старт">'+
-  actionLink('Моя учёба','#/study','directory-item')+
-  actionLink('Режим защиты','#/defense','directory-item')+
-  actionLink('Календарь денег','#/liquidity','directory-item')+
-  actionLink('Мои материалы','#/library','directory-item')+
+  mainSections.map(section=>actionLink(section.name,'#/'+section.id,'directory-item')).join('')+
   '</nav><div class="actions pilot-actions"><button type="button" class="tool" data-file="docs/HQV.txt">Скачать HQV</button>'+
   actionLink('Все разделы','#/home','text-link')+'</div>';
 }
 function workRows(items,editable=false){
  return items.map(e=>{
   const key=esc(workKey(e)),title=esc(workTitle(e));
-  const tools=editable?'<select aria-label="Статус: '+title+'" data-progress="'+key+'">'+planLabels.map((v,i)=>'<option value="'+i+'" '+(mark(e)===i?'selected':'')+'>'+v+'</option>').join('')+'</select><label class="teacher"><input type="checkbox" data-teacher="'+key+'" '+(signed(e)?'checked':'')+'> Отметка преподавателя</label>':tag(e);
+  const tools=editable?'<select aria-label="Статус: '+title+'" data-progress="'+key+'">'+planLabels.map((v,i)=>'<option value="'+i+'" '+(mark(e)===i?'selected':'')+'>'+v+'</option>').join('')+'</select><label class="teacher"><input type="checkbox" data-teacher="'+key+'" '+(signed(e)?'checked':'')+'> Отметка преподавателя</label>':'';
   return '<div class="work-row"><a class="work-description" href="'+e.route+'">'+title+(editable?'':'<small>'+esc(e.detail)+'</small>')+'</a>'+tools+'</div>';
  }).join('');
 }
-function assignmentRegister(s,tasks){
- const items=assignmentRecords(s.id);
- if(!items.length)return '';
- return '<details class="panel assignment-register"><summary>Задания и источники</summary>'+
- items.map(work=>{
-  const associated=tasks.filter(e=>assignmentFor(e)===work);
-  return '<details><summary><strong>'+esc(work.title)+'</strong><small>'+esc(assignmentStatus(work))+'</small></summary>'+
-   '<dl><dt>Источник по реестру</dt><dd>'+esc(work.source)+'</dd>'+
-   (work.requirements_summary?'<dt>Условия по учебному аудиту</dt><dd>'+esc(work.requirements_summary)+'</dd>':'')+
-   '<dt>Что подготовлено</dt><dd>'+esc(work.implementation)+'</dd>'+
-   '<dt>Что проверить перед сдачей</dt><dd>'+esc(work.remaining_evidence)+'</dd></dl>'+
-   assignmentArtifacts(work)+
-   (associated.length?'<div class="actions">'+associated.map(e=>actionLink('Открыть · '+workTitle(e),e.route,'text-link')).join('')+'</div>':'')+
-   '</details>';
- }).join('')+'</details>';
-}
 function subjectPage(s){
- const tasks=entries().filter(e=>e.s.id===s.id);
- return actionLink('← DGTU Intelligence','#/study','text-link')+'<div class="page-heading"><h1>'+esc(s.title)+'</h1><p>'+esc(s.teacher)+' · '+esc(s.form)+'</p><p>'+esc(s.lead||(s.id==='std'?'8 учебных разделов · пример варианта № 3':s.status))+'</p></div>'+
- (['server','iis'].includes(s.id)&&typeof EMBEDDED==='undefined'?disciplineFiles(s.id):'')+
- (s.id==='vmip'?'<section class="panel"><h2>Демонстрационная лаборатория ВМИП</h2><p>Два интерактивных эксперимента: частотный анализ текста и финансовая математика. Встроенные примеры, методика, помесячный расчёт и экспорт. Самостоятельная учебная инициатива.</p><div class="actions">' +actionLink('Открыть лабораторию','./modules/02-vmip/information-compass.html','btn')+'</div></section>':'')+
- (s.id==='db'?'<section class="panel"><h2>Практикум</h2><div class="actions">'+
- actionLink('ЛР 9–12 · схема и 16 запросов','./practicum.html#db','btn')+
- '</div></section>':'')+
- (tasks.length?'<section class="panel"><h2>Работы и практика</h2>'+workRows(tasks)+'</section>':'')+assignmentRegister(s,tasks)+
- (s.id==='server'||s.id==='iis'?'<details class="panel extra-practice"><summary>Дополнительная практика и ссылка на предмет</summary>'+subjectTools(s)+'</details>':subjectTools(s))+
- '<details class="panel resources"><summary>Учебные материалы</summary><div class="actions">'+(s.id==='pe'?'<button class="tool" data-file="docs/08-physical-education.md">Справка по ОФП / СМГ</button>':actionLink('Файлы и исходники','#/'+s.id+'/code/0')+actionLink('Комплект для сдачи','#/'+s.id+'/deliver/0'))+
- (s.id==='std'?actionLink('Вариант № 3 и отчёт Word','./kanygin.html'):'')+(['db','isit','design'].includes(s.id)?actionLink('Реестр обращений','#/workspace'):'')+'</div></details>';
+ const works=listedWorks(s);
+ const archive=s.id==='server'?'delivery/server/AI_SYSTEMS_SIT.zip':
+  s.id==='iis'?'delivery/iis/AI_SYSTEMS_IIS.zip':s.folder?'exports/'+s.folder+'.zip':null;
+ const shared=s.id==='server'?[['Общий отчёт · Word','delivery/server/AI_SYSTEMS_SIT.docx']]:[];
+ if(archive)shared.push(['Комплект предмета · ZIP',archive]);
+ if(s.id==='pe')shared.push(['Справка ОФП / СМГ','docs/08-physical-education.md']);
+ return actionLink('← ДГТУ','#/study','text-link')+
+  '<div class="page-heading"><h1>'+esc(s.title)+'</h1><p>'+esc(s.teacher)+'</p></div>'+
+  (works.length?'<ul class="course-works">'+works.map(e=>'<li>'+
+   actionLink(workTitle(e),e.route,'work-description')+'</li>').join('')+'</ul>':'')+
+  '<div class="actions">'+documentButtons(shared)+'</div>';
 }
 function submissionPlan(){
  const items=entries(),required=items.filter(official),extra=items.filter(e=>!official(e));
@@ -319,7 +247,7 @@ function renderStudio(){
  bindFiles();return true;
 }
 function initStudio(){
- applyTheme();const theme=document.getElementById('shellTheme');if(theme)theme.onclick=()=>applyTheme(true);setupGuide();
+ applyTheme();const theme=document.getElementById('shellTheme');if(theme)theme.onclick=()=>applyTheme(true);
  setupFinder();
  window.addEventListener('online',updateConnection);
  window.addEventListener('offline',updateConnection);
@@ -336,18 +264,14 @@ function openLibraryCase(id){
 function setupFinder(){
  const dialog=$('#finder'), input=$('#findText'), results=$('#matches');
  const normalize=text=>text.toLocaleLowerCase('ru').replaceAll('ё','е').trim();
- const sections=aiDirectory.map(m=>({title:m.name,meta:m.description,href:'#/'+m.id}));
+ const sections=mainSections.map(m=>({title:m.name,meta:m.description,href:'#/'+m.id}));
  sections.push({title:'Пилот для iPhone',meta:'Быстрый старт и HQV',href:'#/pilot'});
  sections.push({title:'Мои материалы',meta:'Сохранённые сценарии и недавние работы',href:'#/library'});
- sections.push({title:'План сдачи',meta:'Прогресс и настройки',href:'#/audit'},
-               {title:'Реестр обращений',meta:'BANKFLOW · CRM Intelligence',href:'#/workspace'});
- const subjects=allSubjects().map(s=>({title:s.title,meta:s.teacher+' · '+s.form,href:routeFor(s)}));
- const works=entries().map(e=>({title:workTitle(e),meta:e.s.title,href:e.route,detail:e.detail}));
- const files=Object.keys(FILES).map(file=>({title:FILES[file].name,meta:'Скачать · '+file,file}));
- sections.push({title:'Экономика автоматизации',meta:'BUSINESS INTELLIGENCE · окупаемость',href:'#/automation'},
-               {title:'Знания в работе',meta:'DGTU · дисциплины и инструменты',href:'#/knowledge'});
+ const subjects=SUBJECTS.map(s=>({title:s.title,meta:s.teacher+' · '+s.form,href:routeFor(s)}));
+ const works=SUBJECTS.flatMap(listedWorks).map(e=>({title:workTitle(e),meta:e.s.title,href:e.route,detail:e.detail}));
+ const files=Object.keys(FILES).filter(file=>file.startsWith('modules/')||file.startsWith('delivery/')||file.startsWith('exports/')).map(file=>({title:FILES[file].name,meta:'Скачать · '+file,file}));
+
  sections.push({title:'Экономика брокерского бизнеса',meta:'TRADEFLOW · приток, отток и комиссии',href:'#/brokerage'});
- sections.push({title:'Research Intelligence',meta:'Эксперименты · расчёты · проверка гипотез',href:'#/research'});
  sections.push({title:'Качество данных обращений',meta:'ИИС · полнота, дубликаты и типы',href:'#/data-quality'});
  sections.push({title:'Quant Lab · SMA',meta:'TRADEFLOW · бэктест и просадка',href:'#/quant'});
  sections.push({title:'TRADEFLOW · виртуальный портфель',meta:'PAPER TRADING · покупки, продажи и котировки',href:'#/paper'});
@@ -383,7 +307,6 @@ function setupFinder(){
   results.scrollTop=0;
  }
  $('#globalSearch').onclick=()=>{
-  $('#contextGuide').open=false;
   input.value='';
   search();
   dialog.showModal();
@@ -517,14 +440,4 @@ function bindSubjectTools() {
    panel.querySelector('[data-query]').onchange=()=>updateTopic(panel);
    updateTopic(panel);
  }
-}
-
-
-function disciplineFiles(id){
- const dir='./delivery/'+id+'/';
- const sit=id==='server';
- const zipName='Ливенко_ВВ_ВОЗПИ-31_'+(sit?'Серверные_интернет_технологии':'Интеллектуальные_ИС')+'.zip';
- return '<div class="actions">'+(sit?actionLink('Защита · Горбанев А. Н.','./delivery/server/defense/labs.html','btn'):'')+actionLink(sit?'Практикум · Гончаров':'ЛР 1 · код и результаты',dir+(sit?'labs.html':'results.html'),'btn')+
- ['PDF','DOCX','ZIP'].map(ext=>'<a class="btn secondary" download="'+(ext==='ZIP'?zipName:'')+'" href="'+dir+'AI_SYSTEMS_'+(sit?'SIT':'IIS')+'.'+ext.toLowerCase()+'">'+(sit?'Гончаров · ':'')+(ext==='ZIP'?'Весь комплект':'Отчёт')+' · '+ext+'</a>').join('')+
- (sit?actionLink('Практикум JS','./practicum.html#server')+actionLink('Запуск серверов','./practicum.html#node'):'')+'</div>';
 }

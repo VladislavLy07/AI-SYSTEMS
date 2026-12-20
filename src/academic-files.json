@@ -1,0 +1,318 @@
+{
+  "db": {
+    "Демо": [
+      [
+        "Запросы · SQL",
+        "modules/01-databases/queries.sql"
+      ],
+      [
+        "Схема · SQL",
+        "database/schema.sql"
+      ]
+    ]
+  },
+  "vmip": {
+    "Демо": [
+      [
+        "Расчёт · Python",
+        "modules/02-vmip/calculation.py"
+      ],
+      [
+        "Описание расчёта",
+        "modules/02-vmip/README.md"
+      ]
+    ]
+  },
+  "iis": {
+    "1": [
+      [
+        "Отчёт · Word",
+        "delivery/iis/AI_SYSTEMS_IIS.docx"
+      ],
+      [
+        "Ноутбук · IPYNB",
+        "modules/03-iis/BANKFLOW_LR1.ipynb"
+      ],
+      [
+        "Очищенные данные · CSV",
+        "modules/03-iis/requests_clean.csv"
+      ],
+      [
+        "Комплект · ZIP",
+        "delivery/iis/AI_SYSTEMS_IIS.zip"
+      ]
+    ]
+  },
+  "isit": {
+    "1": [
+      [
+        "Исходник · SQL",
+        "modules/04-isit/lab01_access.sql"
+      ],
+      [
+        "Сеанс 1 · SQL",
+        "modules/04-isit/lab01_step1_root.sql"
+      ],
+      [
+        "Сеанс 2 · SQL",
+        "modules/04-isit/lab01_step2_admin.sql"
+      ],
+      [
+        "Сеанс 3 · SQL",
+        "modules/04-isit/lab01_step3_cleanup_root.sql"
+      ]
+    ],
+    "2": [
+      [
+        "Исходник · SQL",
+        "modules/04-isit/lab02_employees.sql"
+      ]
+    ],
+    "3": [
+      [
+        "Исходник · SQL",
+        "modules/04-isit/lab03_queries.sql"
+      ]
+    ],
+    "КР1": [
+      [
+        "Исходник · SQL",
+        "modules/04-isit/mysql_bankflow.sql"
+      ]
+    ]
+  },
+  "design": {
+    "1": [
+      [
+        "Общий документ ЛР 1–3 · Word",
+        "delivery/PIS-LR1-3.docx"
+      ],
+      [
+        "Исходный документ · Markdown",
+        "modules/05-design/project.md"
+      ]
+    ],
+    "2": [
+      [
+        "Общий документ ЛР 1–3 · Word",
+        "delivery/PIS-LR1-3.docx"
+      ],
+      [
+        "Исходный документ · Markdown",
+        "modules/05-design/project.md"
+      ]
+    ],
+    "3": [
+      [
+        "Общий документ ЛР 1–3 · Word",
+        "delivery/PIS-LR1-3.docx"
+      ],
+      [
+        "Исходный документ · Markdown",
+        "modules/05-design/project.md"
+      ]
+    ],
+    "4": [
+      [
+        "Отчёт с диаграммами · HTML",
+        "modules/05-design/barashko.html"
+      ]
+    ],
+    "5": [
+      [
+        "Отчёт с диаграммами · HTML",
+        "modules/05-design/barashko.html"
+      ]
+    ]
+  },
+  "server": {
+    "1": [
+      [
+        "Отчёт · Word",
+        "delivery/server/works/sit-1.docx"
+      ],
+      [
+        "Исходники решений · JS",
+        "modules/06-server/lab-solutions.js"
+      ],
+      [
+        "Протокол запуска · TXT",
+        "delivery/server/works/results.txt"
+      ]
+    ],
+    "2": [
+      [
+        "Отчёт · Word",
+        "delivery/server/works/sit-2.docx"
+      ],
+      [
+        "Исходники решений · JS",
+        "modules/06-server/lab-solutions.js"
+      ],
+      [
+        "Протокол запуска · TXT",
+        "delivery/server/works/results.txt"
+      ]
+    ],
+    "3": [
+      [
+        "Отчёт · Word",
+        "delivery/server/works/sit-3.docx"
+      ],
+      [
+        "Исходники решений · JS",
+        "modules/06-server/lab-solutions.js"
+      ],
+      [
+        "Протокол запуска · TXT",
+        "delivery/server/works/results.txt"
+      ]
+    ],
+    "4": [
+      [
+        "Отчёт · Word",
+        "delivery/server/works/sit-4.docx"
+      ],
+      [
+        "Исходники решений · JS",
+        "modules/06-server/lab-solutions.js"
+      ],
+      [
+        "Протокол запуска · TXT",
+        "delivery/server/works/results.txt"
+      ]
+    ],
+    "5": [
+      [
+        "Отчёт · Word",
+        "delivery/server/works/sit-5.docx"
+      ],
+      [
+        "Исходники решений · JS",
+        "modules/06-server/lab-solutions.js"
+      ],
+      [
+        "Протокол запуска · TXT",
+        "delivery/server/works/results.txt"
+      ]
+    ],
+    "6": [
+      [
+        "Отчёт · Word",
+        "delivery/server/works/sit-6.docx"
+      ],
+      [
+        "Исходники решений · JS",
+        "modules/06-server/lab-solutions.js"
+      ],
+      [
+        "Протокол запуска · TXT",
+        "delivery/server/works/results.txt"
+      ]
+    ],
+    "8": [
+      [
+        "Отчёт · Word",
+        "delivery/server/works/sit-8.docx"
+      ],
+      [
+        "Файловый сервер · CJS",
+        "delivery/server/works/lab8.cjs"
+      ],
+      [
+        "Протокол запуска · TXT",
+        "delivery/server/works/http.txt"
+      ]
+    ],
+    "9": [
+      [
+        "Отчёт · Word",
+        "delivery/server/works/sit-9.docx"
+      ],
+      [
+        "Сервер Express · JS",
+        "modules/06-server/server.js"
+      ],
+      [
+        "Протокол запуска · TXT",
+        "delivery/server/works/http.txt"
+      ]
+    ],
+    "10": [
+      [
+        "Отчёт · Word",
+        "delivery/server/works/sit-10.docx"
+      ],
+      [
+        "Сервер · C++",
+        "delivery/server/works/lab10.cpp"
+      ],
+      [
+        "Протокол запуска · TXT",
+        "delivery/server/works/http.txt"
+      ]
+    ]
+  },
+  "std": {
+    "1.1": [
+      [
+        "Общий отчёт · Word",
+        "modules/07-standards/variant-3.docx"
+      ],
+      [
+        "Календарные данные · CSV",
+        "modules/07-standards/schedule17.csv"
+      ]
+    ],
+    "1.2": [
+      [
+        "Общий отчёт · Word",
+        "modules/07-standards/variant-3.docx"
+      ],
+      [
+        "Календарные данные · CSV",
+        "modules/07-standards/schedule17.csv"
+      ]
+    ],
+    "1.3": [
+      [
+        "Общий отчёт · Word",
+        "modules/07-standards/variant-3.docx"
+      ],
+      [
+        "Календарные данные · CSV",
+        "modules/07-standards/schedule17.csv"
+      ]
+    ],
+    "1.4": [
+      [
+        "Общий отчёт · Word",
+        "modules/07-standards/variant-3.docx"
+      ]
+    ],
+    "2.1": [
+      [
+        "Общий отчёт · Word",
+        "modules/07-standards/variant-3.docx"
+      ]
+    ],
+    "2.2": [
+      [
+        "Общий отчёт · Word",
+        "modules/07-standards/variant-3.docx"
+      ]
+    ],
+    "2.3": [
+      [
+        "Общий отчёт · Word",
+        "modules/07-standards/variant-3.docx"
+      ]
+    ],
+    "3": [
+      [
+        "Общий отчёт · Word",
+        "modules/07-standards/variant-3.docx"
+      ]
+    ]
+  }
+}

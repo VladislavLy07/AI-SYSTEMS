@@ -14,7 +14,7 @@ with sync_playwright() as playwright:
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.goto(base + '#/module-banking')
-        page.get_by_role('link', name='Календарь вкладов').click()
+        page.get_by_role('link', name='Вклады').click()
         page.locator('[name=exit1]').fill('2028-07-31')
         page.locator('#deposit-save').click()
         expect(page.locator('#deposit-status')).to_contain_text('сохранён')
@@ -65,7 +65,7 @@ with sync_playwright() as playwright:
         page.locator('#brokerage-save').click()
         expect(page.locator('#brokerage-status')).to_contain_text('сохранён')
         page.goto(base + '#/study')
-        page.get_by_role('link', name='Знания в работе').click()
+        page.goto(base + '#/knowledge')
         expect(page.locator('#main h2')).to_have_count(8)
         page.goto(base + '#/module-projects')
         page.get_by_role('link', name='Research Intelligence').click()
