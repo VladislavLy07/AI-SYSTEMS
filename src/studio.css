@@ -148,3 +148,8 @@ pre,.code{max-width:100%;overflow-x:auto;overflow-wrap:normal}
 #matches b{font-size:14px;font-weight:500}
 #matches small{display:block;color:var(--shell-muted);font-size:12px;margin-top:3px;line-height:1.45}
 #matches :is(a,button):is(:hover,:focus-visible){background:var(--wash);outline-offset:-2px}
+
+#finance-inputs{border:0;padding:0;margin:0 0 1rem;min-width:0}
+#finance-inputs>label{display:grid;gap:.35rem;margin:.75rem 0}
+#finance-inputs legend{padding:0;font-weight:600}
+#finance-inputs :disabled{opacity:1;color:var(--ink)}

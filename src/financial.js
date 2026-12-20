@@ -55,6 +55,19 @@ const Financial = (() => {
    principal + simple(principal, simpleRate, years * 365), bondTotal]};
  }
 
- return {VERSION, monthly, simple, fixedBond, compare};
+ function decision(input, requirement) {
+  const comparison = compare(input);
+  const year = number(requirement.year, 1, input.years, true);
+  const amount = number(requirement.amount, 0, 1e9);
+  const available = year === input.years ? comparison.totals :
+   [0, 0, comparison.cash + comparison.quantity * comparison.bond.flows.slice(0, year).reduce((a, b) => a + b, 0)];
+  const eligible = available.map(value => Math.round(value * 100) >= Math.round(amount * 100));
+  const best = Math.max(...comparison.totals.filter((_, i) => eligible[i]));
+  const leaders = eligible.map((passes, i) => passes && Math.round(comparison.totals[i] * 100) === Math.round(best * 100));
+  const monthlyBreakEven = 1200 * Math.expm1(Math.log(comparison.totals[2] / input.principal) / (12 * input.years));
+  return {...comparison, available, eligible, leaders, monthlyBreakEven};
+ }
+
+ return {VERSION, monthly, simple, fixedBond, compare, decision};
 })();
 if (typeof module !== 'undefined') module.exports = Financial;

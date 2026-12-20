@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const {monthly, simple, fixedBond, compare} = require('../src/financial.js');
+const {monthly, simple, fixedBond, compare, decision} = require('../src/financial.js');
 
 assert.equal(monthly(100000, 12, 12).toFixed(2), '112682.50');
 assert.equal(simple(1000000, 12, 90).toFixed(2), '29589.04');
@@ -28,3 +28,15 @@ assert.equal(result.totals[2],11001);
 assert.equal(compare({...scenario,principal:10.20,price:1.02}).quantity,10);
 assert.deepEqual(compare(scenario),result);
 console.log('Finance: fixtures 1–4, validation, negative yield, price shocks and cash reconciliation OK');
+
+const pilot = {...scenario,principal:100000,years:2};
+const firstYear = decision(pilot,{year:1,amount:10000});
+assert.deepEqual(firstYear.available,[0,0,10000]);
+assert.deepEqual(firstYear.eligible,[false,false,true]);
+assert.deepEqual(firstYear.leaders,[false,false,true]);
+near(monthly(100000,firstYear.monthlyBreakEven,24),120000);
+assert.deepEqual(decision(pilot,{year:1,amount:10000.01}).leaders,[false,false,false]);
+assert.deepEqual(decision(pilot,{year:2,amount:10000}).leaders,[true,false,false]);
+assert.deepEqual(decision({...pilot,principal:900},{year:1,amount:900}).available,[0,0,900]);
+assert.throws(() => decision(pilot,{year:3,amount:1}),RangeError);
+console.log('Finance pilot: liquidity filter, missed requirement, maturity, cash and break-even OK');
