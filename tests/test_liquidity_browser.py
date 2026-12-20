@@ -16,7 +16,7 @@ with sync_playwright() as pw:
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.goto(base)
-        page.get_by_role('link', name='Разместить капитал').click()
+        page.get_by_role('link', name='Календарь денег').click()
         result = page.locator('#liquidity-result')
         expect(result).to_contain_text('Не хватает')
         expect(result).to_contain_text('Суммы хватает')

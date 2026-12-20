@@ -257,5 +257,23 @@
     "limitations": [
       "Проверки фиксированных выборок, без сверки оригинальных заданий"
     ]
+  },
+  {
+    "id": "V5-UI",
+    "title": "Навигация, библиотека и безопасный режим CRM",
+    "priority": "P0",
+    "dependencies": [],
+    "status": "VERIFIED",
+    "acceptance": "Восемь направлений, сохранённый сценарий, блокировка записи при недоступности SQLite",
+    "components": [
+      "studio",
+      "workspace"
+    ],
+    "evidence": [
+      "tests/test_design_browser.py"
+    ],
+    "limitations": [
+      "Chromium, локальный HTTP"
+    ]
   }
 ]
