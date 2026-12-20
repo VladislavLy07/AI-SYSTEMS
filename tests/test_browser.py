@@ -1,6 +1,11 @@
 from playwright.sync_api import sync_playwright, expect
 from pathlib import Path
 import subprocess,sys,time,urllib.request,json,sqlite3,os,tempfile
+screens = os.getenv('AI_SYSTEMS_SCREENSHOTS')
+def screenshot(page, name, *, full_page=False):
+ if screens:
+  page.screenshot(path=str(Path(screens) / name), full_page=full_page)
+
 P=Path(__file__).resolve().parents[1]; errors=[];log=[]
 with sync_playwright() as w:
  browser=w.chromium.launch(headless=True,executable_path='/usr/bin/chromium',args=['--no-sandbox'])
@@ -12,8 +17,8 @@ with sync_playwright() as w:
  page.locator('#shellTheme').click();assert page.locator('html').get_attribute('data-theme')=='light'
  assert page.locator('.directory-entry').first.bounding_box()==geometry
  assert page.locator('.brand-hex').count()==1
- page.screenshot(path=str(P/'tests'/'workspace-light.png'),full_page=True)
- page.locator('#shellTheme').click();page.screenshot(path=str(P/'tests'/'workspace-dark.png'),full_page=True)
+ screenshot(page,'workspace-light.png',full_page=True)
+ page.locator('#shellTheme').click();screenshot(page,'workspace-dark.png',full_page=True)
  page.locator('#shellTheme').click()
  page.locator('#globalSearch').click()
  field=page.locator('#findText')
@@ -31,7 +36,7 @@ with sync_playwright() as w:
  page.locator('.directory-entry').filter(has_text='DGTU Intelligence').click();page.wait_for_selector('.subject-card');assert page.locator('.subject-card').count()==8
  page.locator('.subject-card').first.click();page.wait_for_selector('.work-description small');assert page.locator('.assignment-status').count()>0;page.locator('#contextGuide summary').click();assert page.locator('#contextText').inner_text();page.keyboard.press('Escape');assert not page.locator('#contextGuide').get_attribute('open')
  page.locator('#brand').click();page.locator('.directory-entry').filter(has_text='DGTU Intelligence').click();page.wait_for_selector('.subject-card')
- page.screenshot(path=str(P/'tests'/'preview.png'),full_page=False)
+ screenshot(page,'preview.png',full_page=False)
  for s in ['db','vmip','iis','isit','design','server','std']:
   page.evaluate("id=>setRoute(id,'demo',0)",s); page.wait_for_selector('#content .panel');
   assert not any(text.strip() for text in page.locator('#modelPane pre.code:visible').all_inner_texts()),s
@@ -67,7 +72,7 @@ with sync_playwright() as w:
   log.append(s+': nav / demo / labs / files / zip OK')
  page.evaluate("setRoute('audit')");box=page.locator('[data-teacher]').first;box.check();page.reload();assert box.is_checked();box.uncheck();assert not box.is_checked()
  page.set_viewport_size({'width':800,'height':1200});page.locator('#brand').click();assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
- page.set_viewport_size({'width':390,'height':844});page.locator('#brand').click();assert page.evaluate('document.documentElement.scrollWidth <= innerWidth');page.screenshot(path=str(P/'tests'/'mobile.png'),full_page=True)
+ page.set_viewport_size({'width':390,'height':844});page.locator('#brand').click();assert page.evaluate('document.documentElement.scrollWidth <= innerWidth');screenshot(page,'mobile.png',full_page=True)
  page.evaluate("setRoute('db')");assert page.evaluate('document.documentElement.scrollWidth <= innerWidth');
  browser.close()
 assert not errors,errors

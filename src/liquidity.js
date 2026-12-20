@@ -22,11 +22,49 @@ const Liquidity = (() => {
   }));
  }
 
+ const extraPaymentLimit = 7;
+
+ function scheduledPayments(record, start, horizon) {
+  const extra = record.additionalPayments === undefined ? [] : record.additionalPayments;
+  if (!Array.isArray(extra) || extra.length > extraPaymentLimit) {
+   throw new RangeError('Можно указать до восьми платежей.');
+  }
+  const byDate = new Map();
+  for (const payment of [{date:record.needDate, amount:record.minimum}, ...extra]) {
+   if (!payment || typeof payment !== 'object') throw new TypeError('Проверьте условия платежа.');
+   const date = Deposits.date(payment.date);
+   if (date < start || date > horizon) throw new RangeError('Даты платежей должны быть внутри горизонта сравнения.');
+   const amount = moneyCents(payment.amount);
+   byDate.set(payment.date, (byDate.get(payment.date) || 0) + amount);
+  }
+  return [...byDate].sort(([first],[second])=>first.localeCompare(second));
+ }
+
+ function summarize(initial, flows, schedule) {
+  const total = flows.reduce((balance, flow)=>balance + flow.amount, initial);
+  if (!Number.isSafeInteger(total) || flows.some(flow=>!Number.isSafeInteger(flow.amount))) {
+   throw new RangeError('Размер денежных потоков превышает предел модели.');
+  }
+  let due = 0;
+  let shortfall = 0;
+  const checkpoints = schedule.map(([date, amount])=>{
+   const available = flows.reduce((balance, flow)=>balance + (flow.date <= date ? flow.amount : 0), initial);
+   due += amount;
+   const balance = available - due;
+   shortfall = Math.max(shortfall, -balance);
+   return {date, amount, available, balance};
+  });
+  return {initial, flows, total, available:checkpoints[0].available, shortfall,
+   firstShortfall:checkpoints.find(payment=>payment.balance < 0) || null,
+   afterNeed:shortfall ? null : total - due, checkpoints};
+ }
+
  function compare(record) {
   if (record?.version !== 1 || typeof record.title !== 'string' || !record.title.trim() || record.title.length > 80) throw new Error('Проверьте название и формат сценария.');
-  const start = Deposits.date(record.open), horizon = Deposits.date(record.horizon), need = Deposits.date(record.needDate);
-  if (horizon <= start || need < start || need > horizon) throw new RangeError('Дата потребности должна быть внутри горизонта сравнения.');
-  const budget = moneyCents(record.principal, .01), required = moneyCents(record.minimum);
+  const start = Deposits.date(record.open), horizon = Deposits.date(record.horizon);
+  if (horizon <= start) throw new RangeError('Конец сравнения должен быть позже даты вложения.');
+  const schedule = scheduledPayments(record, start, horizon);
+  const budget = moneyCents(record.principal, .01);
   const price = moneyCents(record.bond.price, .01);
   const quantity = Math.floor(budget/price), cash = budget-quantity*price;
   const deposit = Deposits.calculate({...record.deposit,open:record.open,maturity:record.horizon,principal:record.principal});
@@ -37,17 +75,9 @@ const Liquidity = (() => {
   const bondFlows = payments.filter(payment => payment.date <= record.horizon)
    .map(payment => ({...payment,amount:payment.amount * quantity})).filter(payment=>payment.amount>0);
   if (sales && quantity) bondFlows.push({date:record.horizon,amount:quantity*salePrice,label:'Продажа по заданной цене'});
-  const summarize = (initial,flows) => {
-   if(flows.some(flow=>!Number.isSafeInteger(flow.amount))) throw new RangeError('Размер денежных потоков превышает предел модели.');
-   const available=initial+flows.filter(flow=>flow.date<=record.needDate).reduce((sum,flow)=>sum+flow.amount,0);
-   const total=initial+flows.reduce((sum,flow)=>sum+flow.amount,0);
-   if(!Number.isSafeInteger(total)) throw new RangeError('Размер денежных потоков превышает предел модели.');
-   const shortfall=Math.max(0,required-available);
-   return {initial,flows,available,total,shortfall,afterNeed:shortfall?null:total-required};
-  };
   return {
-   deposit:summarize(0,[{date:deposit.rows.at(-1).date,amount:moneyCents(deposit.payout),label:'Выплата вклада'}]),
-   bond:summarize(cash,bondFlows), contract, quantity, sales
+   deposit:summarize(0,[{date:deposit.rows.at(-1).date,amount:moneyCents(deposit.payout),label:'Выплата вклада'}],schedule),
+   bond:summarize(cash,bondFlows,schedule), contract, quantity, sales
   };
  }
 
@@ -61,6 +91,6 @@ const Liquidity = (() => {
   }
   return library;
  }
- return {compare,bondPayments,validateLibrary};
+ return {compare,bondPayments,validateLibrary,extraPaymentLimit};
 })();
 if (typeof module !== 'undefined') module.exports = Liquidity;

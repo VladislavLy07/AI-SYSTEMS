@@ -64,6 +64,18 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
             page.locator('.assignment-brief [data-file$=".ipynb"]').click()
         notebook = root / 'modules/03-iis/BANKFLOW_LR1.ipynb'
         assert downloaded.value.path().read_bytes() == notebook.read_bytes()
+        page.goto(base + '#/study')
+        page.get_by_role('link', name='Открыть режим защиты').click()
+        page.locator('#defLab').select_option('#/iis/demo/0')
+        expect(page.locator('.slide h1')).to_have_text('Цель работы')
+        for title in ('Постановка задачи', 'Исходные данные', 'Демонстрация',
+                      'Результаты', 'Вывод', 'Код и документы'):
+            page.locator('#nextSlide').click()
+            expect(page.locator('.slide > h1')).to_have_text(title)
+            assert page.evaluate("document.querySelector('.layout').scrollWidth <= innerWidth")
+        with page.expect_download() as downloaded:
+            page.locator('#slideBody [data-file$=".zip"]').click()
+        assert downloaded.value.path().read_bytes() == (root / 'exports/03-iis.zip').read_bytes()
         page.goto(base + '#/server/labs/0')
         with page.expect_download() as downloaded:
             page.locator('a[download][href$="AI_SYSTEMS_SIT.zip"]').click()

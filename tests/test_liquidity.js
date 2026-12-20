@@ -26,3 +26,26 @@ assert.deepEqual(Paper.replay(bought).holdings[0].bond,result.contract);
 assert.equal(Paper.append(bought,JSON.parse(JSON.stringify(buy))),bought);
 assert.throws(()=>Paper.append(bought,{...buy,id:'buy-2',bond:{...buy.bond,years:3}}),/другие условия/);
 console.log('Liquidity: coupon dates, model sale, cents, case validation and portfolio metadata OK');
+
+const extra = [
+ {date:'2030-02-28',amount:500},
+ {date:'2029-02-28',amount:2000},
+ {date:'2028-12-01',amount:3000}
+];
+const scheduled=Liquidity.compare({...record,additionalPayments:extra});
+assert.deepEqual(scheduled.bond.checkpoints,[
+ {date:'2028-12-01',amount:300000,available:100,balance:-299900},
+ {date:'2029-02-28',amount:1200000,available:1000100,balance:-499900},
+ {date:'2030-02-28',amount:50000,available:12000100,balance:10450100}
+]);
+assert.equal(scheduled.bond.firstShortfall.date,'2028-12-01');
+assert.equal(scheduled.bond.shortfall,499900);
+assert.equal(scheduled.bond.afterNeed,null);
+const covered=Liquidity.compare({...record,minimum:10000,
+ additionalPayments:[{date:'2029-02-28',amount:1},{date:'2030-02-28',amount:100}]});
+assert.equal(covered.bond.checkpoints[0].balance,0);
+assert.equal(covered.bond.shortfall,0);
+assert.equal(covered.bond.afterNeed,10990000);
+for (const additionalPayments of [null,[null],Array(8).fill(extra[0]),[{date:'2027-01-01',amount:2}],[{date:'2029-02-28',amount:.005}]]) {
+ assert.throws(()=>Liquidity.compare({...record,additionalPayments}));
+}

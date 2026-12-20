@@ -75,7 +75,9 @@ function libraryPage(){
  const scenarios=liquidityCases();
  return '<div class="page-heading"><h1>Мои материалы</h1><p>Продолжите сохранённый сценарий или недавно открытую работу.</p></div>'+
   '<div class="library-grid"><section class="panel"><h2>Финансовые сценарии</h2>'+
-  (scenarios.length?scenarios.map(entry=>'<button type="button" class="library-item" data-library-case="'+esc(entry.id)+'"><strong>'+esc(entry.record.title)+'</strong><small>'+esc(entry.record.needDate.split('-').reverse().join('.'))+' · '+esc(money(entry.record.minimum))+'</small></button>').join(''):
+  (scenarios.length?scenarios.map(entry=>'<button type="button" class="library-item" data-library-case="'+esc(entry.id)+'"><strong>'+esc(entry.record.title)+'</strong><small>'+(entry.record.additionalPayments?.length
+    ? 'Платежей: '+(1+entry.record.additionalPayments.length)
+    : esc(entry.record.needDate.split('-').reverse().join('.'))+' · '+esc(money(entry.record.minimum)))+'</small></button>').join(''):
   '<p>Сохраните первый сценарий из календаря денег.</p>')+actionLink('Открыть календарь денег','#/liquidity','text-link')+'</section>'+
   '<section class="panel"><h2>Недавние лабораторные</h2>'+
   (records.length?records.map(entry=>'<a class="library-item" href="'+esc(entry.route)+'"><strong>'+esc(workTitle(entry))+'</strong><small>'+esc(entry.s.short)+'</small></a>').join(''):
@@ -186,7 +188,8 @@ function cards(){
 function overview(){
  const works=entries().filter(official),next=nextWork(),done=works.filter(e=>mark(e)>=2),submitted=works.filter(e=>mark(e)===3);
  const pending=works.filter(e=>mark(e)<3&&e.route!==next?.route).sort((a,b)=>mark(b)-mark(a)).slice(0,2);
- return '<div class="page-heading"><small>ДГТУ · ВОЗПИ-31 · 3 курс</small><h1>Моя учёба</h1><p>Все 8 дисциплин: преподаватели, лабораторные работы и план сдачи.</p></div>'+
+ return '<div class="page-heading"><small>ДГТУ · ВОЗПИ-31 · 3 курс</small><h1>Моя учёба</h1><p>Восемь дисциплин, материалы и план сдачи.</p><div class="actions">'+
+ actionLink('Открыть режим защиты','#/defense','tool')+'</div></div>'+
  '<div class="home-focus"><section class="continue-panel"><small>Следующая работа</small><h2>'+esc(next?workTitle(next):'Нет следующей работы в плане')+'</h2><p>'+esc(next?next.s.title:'Новые задания появятся после уточнения требований.')+'</p>'+actionLink(next?'Продолжить работу →':'Открыть план сдачи',next?.route||'#/audit','btn')+'</section>'+
  '<section class="plan-preview"><div class="group-title"><h2>План сдачи</h2>'+actionLink('Весь план →','#/audit','text-link')+'</div><p>Выполнено <b>'+done.length+' из '+works.length+'</b> · сдано '+submitted.length+'</p>'+pending.map(e=>'<a class="list-item" href="'+e.route+'"><span><small>'+esc(e.s.short)+'</small><b>'+esc(workTitle(e))+'</b></span>'+tag(e)+'</a>').join('')+'</section></div>'+groupTitle('Предметы')+cards();
 }
