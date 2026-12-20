@@ -155,11 +155,14 @@ function subjectPage(s){
  const archive=s.id==='pe'?null:'exports/'+s.folder+'.zip';
  const docs=Object.keys(FILES).filter(k=>FILES[k].subject===s.id && /\.(docx?|pdf)$/i.test(k));
  const direct=(label,path)=>'<a class="btn secondary" href="./'+esc(path)+'" download>'+esc(label)+'</a>';
- const technical=s.id==='pe'?'<p>Программная лабораторная не предусмотрена.</p>': '<ul class="course-works">'+works.map(e=>'<li>'+actionLink(workTitle(e),e.route,'work-description')+'<small>'+esc(e.detail)+'</small></li>').join('')+'</ul><div class="actions">'+actionLink('Исходный код и файлы','#/'+s.id+'/code/0')+'</div>';
+ const open=(label,path)=>'<a class="btn" href="./'+esc(path)+'">'+esc(label)+'</a>';
+ const links={db:[['SQLite: демонстрация','modules/01-databases/demo.html'],['SQL-запросы','modules/01-databases/queries.sql']],vmip:[['Информационный компас','modules/02-vmip/information-compass.html'],['Python','modules/02-vmip/calculation.py']],iis:[['Результаты анализа','delivery/iis/results.html'],['Notebook','modules/03-iis/BANKFLOW_LR1.ipynb']],isit:[['MySQL: права доступа','modules/04-isit/lab01_access.sql'],['MySQL: 19 запросов','modules/04-isit/lab03_queries.sql']],design:[['IDEF: схемы','modules/05-design/barashko.html']],server:[['Лабораторные','delivery/server/defense/labs.html'],['Express: исходный код','modules/06-server/server.js']],std:[['Практикум','kanygin.html'],['Python: расписание','modules/07-standards/schedule.py']]};
+ const technical=s.id==='pe'?'<p>Программная лабораторная не предусмотрена.</p>':'<div class="actions">'+actionLink('Запустить демонстрацию','#/'+s.id+'/demo/0')+(links[s.id]||[]).map(([label,path])=>open(label,path)).join('')+'</div><ul class="course-works">'+works.map(e=>'<li>'+actionLink(workTitle(e),e.route,'work-description')+'<small>'+esc(e.detail)+'</small></li>').join('')+'</ul><div class="actions">'+actionLink('Исходный код и файлы','#/'+s.id+'/code/0')+'</div>'+subjectTools(s);
  return actionLink('← ДГТУ','#/study','text-link')+
  '<div class="page-heading"><h1>'+esc(s.title)+'</h1><p>'+esc(s.teacher)+' · '+esc(s.form)+'</p></div>'+
- '<section class="panel"><h2>Документация · Word / PDF</h2><div class="actions">'+(docs.length?docs.map(k=>direct(FILES[k].name,k)).join(''): '<p>Отдельные Word/PDF не найдены в каталоге.</p>')+(archive?direct('Скачать комплект ZIP',archive):direct('Скачать памятку','docs/08-physical-education.md'))+'</div></section>'+
- '<section class="panel"><h2>Техническая версия</h2>'+technical+'</section>';
+ '<section class="panel"><h2>Документация · Word / PDF</h2><div class="actions">'+(docs.length?docs.map(k=>direct(FILES[k].name,k)).join(''):'<p>Отдельные Word/PDF не найдены в каталоге.</p>')+'</div></section>'+
+ '<section class="panel"><h2>Техническая версия</h2>'+technical+'</section>'+
+ '<section class="panel"><h2>Скачать материалы</h2><div class="actions">'+(archive?direct('Скачать комплект ZIP',archive):direct('Скачать памятку','docs/08-physical-education.md'))+'</div></section>';
 }
 function submissionPlan(){
  const items=entries(),required=items.filter(official),extra=items.filter(e=>!official(e));
