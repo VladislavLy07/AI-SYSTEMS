@@ -149,16 +149,18 @@
     "dependencies": [
       "NG-01"
     ],
-    "status": "PENDING",
+    "status": "BLOCKED",
     "acceptance": "Протокол на пяти участниках и решение по развитию",
     "components": [
       "research"
     ],
     "evidence": [
-      "docs/research/FINANCIAL_CASE_PILOT.md"
+      "docs/research/FINANCIAL_CASE_PILOT.md",
+      "docs/research/pilot/participant/",
+      "docs/research/pilot/observations.csv"
     ],
     "limitations": [
-      "Требуются добровольные участники"
+      "Комплект проверен технически. Требуются пять добровольных участников и наблюдения ведущего."
     ]
   }
 ]

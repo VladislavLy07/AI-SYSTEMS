@@ -1,0 +1,11 @@
+participant_id,sequence,case,format,seconds_to_answers,opened_without_help,reproduced_totals,correct_year_one,correct_year_two,explained_liquidity,variant_exported,noticed_break_even,notes
+P01,1,A,static,,,,,,,,,
+P01,2,B,interactive,,,,,,,,,
+P02,1,A,interactive,,,,,,,,,
+P02,2,B,static,,,,,,,,,
+P03,1,A,static,,,,,,,,,
+P03,2,B,interactive,,,,,,,,,
+P04,1,A,interactive,,,,,,,,,
+P04,2,B,static,,,,,,,,,
+P05,1,A,static,,,,,,,,,
+P05,2,B,interactive,,,,,,,,,
