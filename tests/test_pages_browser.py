@@ -69,7 +69,7 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
             page.locator('a[download][href$="AI_SYSTEMS_SIT.zip"]').click()
         assert downloaded.value.path().read_bytes() == (root / 'delivery/server/AI_SYSTEMS_SIT.zip').read_bytes()
         page.goto(base + 'delivery/server/defense/labs.html')
-        expect(page.locator('h1')).to_have_text('Серверные интернет-технологии')
+        expect(page.get_by_role('heading', name='Серверные интернет-технологии', exact=True)).to_be_visible()
         assert not errors, errors
         browser.close()
         server.shutdown()
