@@ -43,7 +43,7 @@ payload = {'SUBJECTS': subjects, 'DATA': data, 'FILES': files, 'REGISTER': regis
 def compact(value):
     return json.dumps(value, ensure_ascii=False, separators=(',', ':'))
 (assets / 'catalog.js').write_text(''.join('const '+key+'='+compact(value)+';\n' for key,value in payload.items()))
-scripts = ['assets/catalog.js','modules/06-server/exercises.js','modules/06-server/lab-solutions.js','src/financial.js','src/deposits.js','src/deposit-studio.js','src/paper.js','src/paper-studio.js','src/quant.js','src/business.js','src/knowledge.js','src/financial-studio.js','src/workspace.js','src/standards.js','src/studio.js','src/laboratory.js','src/app.js']
+scripts = ['assets/catalog.js','modules/06-server/exercises.js','modules/06-server/lab-solutions.js','src/financial.js','src/deposits.js','src/deposit-studio.js','src/paper.js','src/paper-studio.js','src/quant.js','src/business.js','src/knowledge.js','src/data-quality.js','src/financial-studio.js','src/workspace.js','src/standards.js','src/studio.js','src/laboratory.js','src/app.js']
 styles = ['src/style.css','src/studio.css']
 html = (P/'src/template.html').read_text().replace('__JS__',''.join('<script src="./'+f+'"></script>' for f in scripts)).replace('__CSS__',''.join('<link rel="stylesheet" href="./'+f+'">' for f in styles))
 (P/'index.html').write_text(html)
