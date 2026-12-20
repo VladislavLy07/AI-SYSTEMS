@@ -28,6 +28,9 @@ const Paper = (() => {
    const fee=Math.round(value*integer(entry.feeBp,0,1000)/10000);
    if(entry.kind==='buy') {
     if(value+fee>cash) throw new Error('Недостаточно денежных средств.');
+    if(entry.bond) Liquidity.bondPayments(entry.bond);
+    if(p.quantity && !sameBond(p.bond,entry.bond)) throw new Error('В текущей позиции другие условия бумаги. Используйте отдельный код.');
+    if(entry.bond) p.bond=entry.bond;
     p.quantity+=quantity;
     p.basis+=value+fee;
     cash-=value+fee;
@@ -48,11 +51,15 @@ const Paper = (() => {
   const total=known?integer(cash+holdings.reduce((sum,p)=>sum+p.value,0),0,1e14):null;
   return {cash,realized,total,holdings,trades};
  }
+ function sameBond(a,b) {
+  if(!a||!b) return a===b;
+  return ['issuer','open','face','coupon','years'].every(key=>a[key]===b[key]);
+ }
  function append(ledger, entry) {
   const previous=ledger.operations.find(operation=>operation.id===entry.id);
   if(previous) {
    if (Object.keys(previous).length===Object.keys(entry).length &&
-       Object.keys(previous).every(key=>Object.hasOwn(entry,key)&&previous[key]===entry[key])) return ledger;
+       Object.keys(previous).every(key=>Object.hasOwn(entry,key)&&(key==='bond'?sameBond(previous[key],entry[key]):previous[key]===entry[key]))) return ledger;
    throw new Error('Идентификатор уже занят другой операцией.');
   }
   const next={...ledger,operations:[...ledger.operations,entry]};

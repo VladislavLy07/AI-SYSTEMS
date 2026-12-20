@@ -14,12 +14,40 @@ function paperStudio(container) {
   '<details class="panel"><summary>Условия симулятора</summary><p>Исполнение по введённой цене. Покупки учитываются по средней себестоимости с комиссией, продажа уменьшает её пропорционально количеству. Для оценки портфеля задайте ручную котировку каждой открытой позиции. Котировки не поступают с биржи.</p></details>';
  const form=$('#paper-form'), status=$('#paper-status'), output=$('#paper-result'), account=$('#paper-account');
  let ledger={version:1,initial:100000,operations:[]};
+ let draft=paperBondDraft;
+ paperBondDraft=null;
+ if(draft) {
+  form.elements.symbol.value='BOND';
+  form.elements.price.value=draft.price;
+  const budget=readStore('paperLedger',ledger);
+  try {
+   form.elements.quantity.value=Math.min(draft.quantity,Math.max(1,Math.floor(Paper.replay(budget).cash/100/draft.price/1.001)));
+  } catch {form.elements.quantity.value=1;}
+  status.textContent='Подготовлена покупка облигации с календарём выплат. Проверьте сумму и подтвердите операцию.';
+ }
  function rub(cents){return cents===null?'Н/Д':money(cents/100);}
+ function holdingsSummary(holdings) {
+  const withIssuer=holdings.filter(p=>p.bond);
+  if(!withIssuer.length) return '';
+  const today=new Date().toISOString().slice(0,10);
+  const payments=withIssuer.flatMap(p=>Liquidity.bondPayments(p.bond)
+   .filter(flow=>flow.date>=today)
+   .map(flow=>[flow.date,p.symbol,flow.label,rub(flow.amount*p.quantity)]))
+   .sort((a,b)=>a[0].localeCompare(b[0]));
+  const issuers=new Map();
+  withIssuer.filter(p=>p.value!==null).forEach(p=>issuers.set(p.bond.issuer,(issuers.get(p.bond.issuer)||0)+p.value));
+  const largest=[...issuers].sort((a,b)=>b[1]-a[1])[0];
+  const priced=holdings.filter(p=>p.value!==null).reduce((sum,p)=>sum+p.value,0);
+  const concentration=largest&&priced ? esc(largest[0])+' · '+esc(fmt(100*largest[1]/priced))+' % стоимости позиций с котировкой.' : 'Для расчёта задайте ручную котировку.';
+  return '<h3>Концентрация по известным эмитентам</h3><p>'+concentration+'</p>'+
+   '<details><summary>Предстоящие купоны и погашения</summary><p class="muted">Прогноз по текущим позициям. Денежный баланс не изменяется.</p>'+
+   (payments.length?table(['Дата','Код','Событие','Сумма'],payments):'<p>Будущих выплат по этим условиям нет.</p>')+'</details>';
+ }
  function render({cash,realized,total,holdings,trades}) {
   output.innerHTML='<h2>Портфель</h2>'+metrics([['Деньги',rub(cash)],['Стоимость',rub(total)],['Результат продаж',rub(realized)]])+
    table(['Инструмент','Количество','Себестоимость, ₽','Ручная цена','Оценка','Нереализованный результат'],
     holdings.map(p=>[p.symbol,p.quantity,rub(p.basis),rub(p.mark),rub(p.value),rub(p.value===null?null:p.value-p.basis)]))+
-   '<details><summary>История сделок · '+trades.length+'</summary>'+
+   holdingsSummary(holdings)+'<details><summary>История сделок · '+trades.length+'</summary>'+
     table(['Код','Тип','Количество','Цена, ₽','Комиссия'],trades.map(t=>[t.symbol,t.kind==='buy'?'Покупка':'Продажа',t.quantity,t.price,rub(t.fee)]))+'</details>';
  }
  function save(next,message) {
@@ -40,7 +68,11 @@ function paperStudio(container) {
   const id=typeof crypto.randomUUID==='function'?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(16)).join('-');
   const op={id,kind,symbol:data.symbol.value.trim().toUpperCase(),price:data.price.valueAsNumber};
   if(kind!=='quote') Object.assign(op,{quantity:data.quantity.valueAsNumber,feeBp:data.feeBp.valueAsNumber});
-  try {save(Paper.append(ledger,op),'Операция сохранена.');} catch(error){status.textContent=error.message;}
+  if(kind==='buy'&&draft) op.bond=draft.contract;
+  try {
+   save(Paper.append(ledger,op),'Операция сохранена.');
+   if(kind==='buy') draft=null;
+  } catch(error){status.textContent=error.message;}
  };
  account.onsubmit=event=>{
   event.preventDefault();

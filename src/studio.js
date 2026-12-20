@@ -1,5 +1,5 @@
 const menu=[['home','Главная'],['subjects','Предметы'],['audit','План сдачи']];
-const EXTRA=['home','finance','deposits','paper','automation','knowledge','quant','data-quality','research','brokerage','study','subjects','pe','audit','workspace','catalog','projects','docs','defense','settings','module-ai','module-business','module-banking','module-crm','module-psychometric','module-engineering','module-projects'];
+const EXTRA=['home','finance','liquidity','deposits','paper','automation','knowledge','quant','data-quality','research','brokerage','study','subjects','pe','audit','workspace','catalog','projects','docs','defense','settings','module-ai','module-business','module-banking','module-crm','module-psychometric','module-engineering','module-projects'];
 const pe = {id:'pe',short:'Физическая культура',title:'Физическая культура (ОФП/СМГ)',teacher:'Сопрунов Н. И.',form:'Зачёт',status:'Требования уточняются',labs:[]};
 const allSubjects = ()=>[...SUBJECTS,pe];
 const entries = ()=>SUBJECTS.flatMap(s=>s.labs.map(([n,title,detail],i)=>({s,i,n,title,detail,route:'#/'+s.id+'/demo/'+i})));
@@ -12,7 +12,7 @@ const subjectInitials=['БД','ƒx','AI','SQL','ИС','JS','QA','ФК'];
 const aiDirectory=[
  {id:'module-ai',name:'AI Intelligence',icon:'brain',description:'Интеллектуальные информационные системы и учебные модели.',items:[['Качество данных обращений','#/data-quality','Пропуски, дубли и сравнение учебных выборок.'],['Интеллектуальные информационные системы','#/iis/labs/0','Подготовка датасета и аналитика.'],['JARVIS',null,'Самостоятельный ассистент пока не подключён.'],['Memory Intelligence',null,'Планируемый модуль управления знаниями.']]},
  {id:'module-business',name:'Business Intelligence',icon:'chart',description:'Анализ, расчёты и моделирование бизнес-процессов.',items:[['Экономика брокерского бизнеса','#/brokerage','Приток, отток, оборот и модельная премия.'],['Экономика автоматизации','#/automation','Высвобождение времени, затраты и окупаемость.'],['Вычислительный модуль','#/vmip/demo/0','Учебный калькулятор капитализации.'],['Анализ и проектирование','#/design/labs/0','Предметная область и модели процессов.'],['Business Audit',null,'Отдельный бизнес-аудит пока не подключён.']]},
- {id:'module-banking',name:'Banking Intelligence',icon:'bank',description:'Учебные банковские продукты и операции BANKFLOW.',items:[['TRADEFLOW · виртуальный портфель','#/paper','Покупки, продажи, ручная оценка и журнал.'],['Календарь вкладов','#/deposits','Досрочное закрытие, капитализация и доступность денег по датам.'],['Вклад и облигация','#/finance','Сравнение депозитов и облигации, купоны и процентный риск.'],['Банковская база данных','#/db/labs/0','Клиенты, продукты и связанные таблицы.'],['Калькулятор вклада','#/vmip/demo/0','Учебный расчёт капитализации.'],['Реестр обращений','#/workspace','Работа с синтетическими данными.']]},
+ {id:'module-banking',name:'Banking Intelligence',icon:'bank',description:'Учебные банковские продукты и операции BANKFLOW.',items:[['Календарь денег','#/liquidity','Вклад и облигация на одну дату, сохранение сценариев.'],['TRADEFLOW · виртуальный портфель','#/paper','Покупки, продажи, ручная оценка и журнал.'],['Календарь вкладов','#/deposits','Досрочное закрытие, капитализация и доступность денег по датам.'],['Вклад и облигация','#/finance','Сравнение депозитов и облигации, купоны и процентный риск.'],['Банковская база данных','#/db/labs/0','Клиенты, продукты и связанные таблицы.'],['Калькулятор вклада','#/vmip/demo/0','Учебный расчёт капитализации.'],['Реестр обращений','#/workspace','Работа с синтетическими данными.']]},
  {id:'module-crm',name:'CRM Intelligence',icon:'users',description:'Учебный клиентский контур и управление обращениями.',items:[['Реестр обращений','#/workspace','Создание и изменение учебных обращений.'],['Клиентский реестр','#/db/demo/0','Поиск по синтетическим данным.'],['Воронка продаж',null,'Отдельная воронка пока не подключена.']]},
  {id:'study',name:'DGTU Intelligence',icon:'cap',description:'Дисциплины, преподаватели, лабораторные работы и сдача.'},
  {id:'module-psychometric',name:'Psychometric Intelligence',icon:'psych',description:'Планируемые инструменты изучения психометрии.',items:[['Межличностные отношения',null,'Методика Лири — инструмент не подключён.'],['RIASEC',null,'Профориентация — инструмент не подключён.'],['Мотивация',null,'Мотивационный модуль пока не подключён.']]},
@@ -31,7 +31,11 @@ const directoryPaths={
 };
 function directoryIcon(id){return '<svg class="directory-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+directoryPaths[id]+'"/></svg>'}
 function workspaceDirectory(){
- return '<section class="workspace-directory"><div class="directory-heading"><small>JARVIS / MAIN DIRECTORY</small><h1>Рабочее пространство</h1></div><div class="directory-grid">'+aiDirectory.map(m=>'<a class="directory-entry" href="#/'+m.id+'">'+directoryIcon(m.icon)+'<span>'+esc(m.name)+'</span><small>'+(m.items?(m.items.some(item=>item[1])?'Доступно '+m.items.filter(item=>item[1]).length+' из '+m.items.length:'В разработке'):'8 дисциплин')+'</small></a>').join('')+'</div><footer class="directory-footer"><span><i aria-hidden="true"></i> <span id="connectionStatus"></span></span><span>JARVIS OS · 5.0</span></footer></section>';
+ const quick='<nav aria-label="Готовые примеры" class="workspace-quick"><span>Готовые примеры</span>'+
+  actionLink('Разместить капитал','#/liquidity','text-link')+
+  actionLink('Проверить портфель','#/paper','text-link')+
+  actionLink('Оценить автоматизацию','#/automation','text-link')+'</nav>';
+ return '<section class="workspace-directory"><div class="directory-heading"><small>JARVIS / MAIN DIRECTORY</small><h1>Рабочее пространство</h1></div>'+quick+'<div class="directory-grid">'+aiDirectory.map(m=>'<a class="directory-entry" href="#/'+m.id+'">'+directoryIcon(m.icon)+'<span>'+esc(m.name)+'</span><small>'+(m.items?(m.items.some(item=>item[1])?'Доступно '+m.items.filter(item=>item[1]).length+' из '+m.items.length:'В разработке'):'8 дисциплин')+'</small></a>').join('')+'</div><footer class="directory-footer"><span><i aria-hidden="true"></i> <span id="connectionStatus"></span></span><span>JARVIS OS · 5.0</span></footer></section>';
 }
 function moduleDirectory(m){
  return actionLink('← Рабочее пространство','#/home','text-link')+'<section class="module-directory"><div class="directory-heading">'+directoryIcon(m.icon)+'<h1>'+esc(m.name)+'</h1><p>'+esc(m.description)+'</p></div><div class="directory-list">'+m.items.map(([label,route,detail])=>route?'<a class="directory-item" href="'+esc(route)+'"><span>'+esc(label)+'</span><small>'+esc(detail)+'</small></a>':'<div class="directory-item unavailable"><span>'+esc(label)+'</span><small>'+esc(detail)+'</small></div>').join('')+'</div></section>';
@@ -50,6 +54,7 @@ function guideContext(route){
  if(m)return [m.name,m.description,m.items?(m.items.some(item=>item[1])?'Откройте доступный внутренний модуль.':'Инструменты пока не подключены.'):'Выберите дисциплину или план сдачи.'];
  if(['subjects','catalog','docs'].includes(id))return ['Дисциплины','Перечень учебных предметов и преподавателей.','Выберите предмет, чтобы открыть его работы.'];
  if(['audit','settings'].includes(id))return ['План сдачи','Личные отметки выполнения и сдачи.','Статус преподавателя отмечается вручную, не является официальной оценкой.'];
+ if(id==='liquidity')return ['Календарь денег','Сравнение выплат по вкладу и облигации на общую дату.','Введите потребность, сохраните вариант или откройте виртуальную покупку.'];
  if(id==='finance')return ['Вклад и облигация','Сравнение на одном бюджете и горизонте.','Задайте условия, затем сохраните или экспортируйте сценарий.'];
  if(id==='workspace'||id==='projects')return ['Реестр обращений','Учебный контур BANKFLOW с синтетическими данными.','Создайте обращение или измените его статус.'];
  return ['Рабочее пространство','Единая навигация AI SYSTEMS.','Выберите раздел; неподключённые инструменты явно помечены.'];
@@ -192,7 +197,7 @@ function restore(copy){
   if(!key.startsWith(STORE))throw Error('Неизвестный ключ');
   const k=key.slice(STORE.length),v=JSON.parse(raw);
   const safeRoute=r=>typeof r==='string'&&r.startsWith('#/');
-  const valid={brokerageScenario:()=>Boolean(Brokerage.scenario(v)),automationScenario:()=>Boolean(Business.evaluate(v)),paperLedger:()=>Boolean(Paper.replay(v)),depositScenario:()=>Boolean(Deposits.compare(v)),financialScenario:()=>Boolean(validateFinanceCase(v)),teacherMarks:()=>object(v)&&Object.values(v).every(x=>typeof x==="boolean"),planDurations:()=>Array.isArray(v)&&v.length===DATA.schedule.length&&v.every(x=>Number.isInteger(x)&&x>=1&&x<=365),theme:()=>['light','dark'].includes(v),collapsed:()=>typeof v==='boolean',progress:()=>object(v)&&Object.values(v).every(x=>STAGES.includes(x)),
+  const valid={liquidityCases:()=>Boolean(Liquidity.validateLibrary(v)),brokerageScenario:()=>Boolean(Brokerage.scenario(v)),automationScenario:()=>Boolean(Business.evaluate(v)),paperLedger:()=>Boolean(Paper.replay(v)),depositScenario:()=>Boolean(Deposits.compare(v)),financialScenario:()=>Boolean(validateFinanceCase(v)),teacherMarks:()=>object(v)&&Object.values(v).every(x=>typeof x==="boolean"),planDurations:()=>Array.isArray(v)&&v.length===DATA.schedule.length&&v.every(x=>Number.isInteger(x)&&x>=1&&x<=365),theme:()=>['light','dark'].includes(v),collapsed:()=>typeof v==='boolean',progress:()=>object(v)&&Object.values(v).every(x=>STAGES.includes(x)),
    activity:()=>Array.isArray(v)&&v.every(x=>object(x)&&safeRoute(x.route)&&typeof x.label==='string'&&typeof x.kind==='string'),
    requests:()=>Array.isArray(v)&&v.every(x=>object(x)&&Number.isInteger(x.id)&&statuses.includes(x.status)&&['client_id','employee_id','product_id'].every(f=>Number.isInteger(x[f]))),
    experiments:()=>object(v)&&Object.values(v).every(x=>object(x)&&object(x.inputs)&&typeof x.result==='string'&&typeof x.note==='string'),
@@ -205,6 +210,7 @@ function renderStudio(){
  const C=$('#main');C.onchange=null;
  document.body.classList.toggle('defending',subject==='defense');
  if(!subject||subject==='home')C.innerHTML=workspaceDirectory();
+ else if(subject==='liquidity')liquidityStudio(C);
  else if(subject==='brokerage')brokerageStudio(C);
  else if(subject==='research')researchStudio(C);
  else if(subject==='data-quality')dataQualityStudio(C);
@@ -252,6 +258,7 @@ function setupFinder(){
  sections.push({title:'Качество данных обращений',meta:'ИИС · полнота, дубликаты и типы',href:'#/data-quality'});
  sections.push({title:'Quant Lab · SMA',meta:'TRADEFLOW · бэктест и просадка',href:'#/quant'});
  sections.push({title:'TRADEFLOW · виртуальный портфель',meta:'PAPER TRADING · покупки, продажи и котировки',href:'#/paper'});
+ sections.push({title:'Календарь денег',meta:'BANKFLOW · вклад, облигация, ликвидность',href:'#/liquidity'});
  sections.push({title:'Календарь вкладов',meta:'BANKFLOW · ACT/365 · досрочное закрытие',href:'#/deposits'});
  sections.push({title:'Вклад и облигация',meta:'BANKFLOW · TRADEFLOW · YTM · сравнение вкладов',href:'#/finance'});
  const catalog=[...sections,...subjects,...works,...files];
@@ -259,15 +266,17 @@ function setupFinder(){
   if(!items.length)return '';
   return '<h3>'+esc(label)+'</h3>'+items.map(item=>{
    const text='<span><b>'+esc(item.title)+'</b><small>'+esc(item.meta)+'</small></span>';
+   if(item.caseId)return '<button data-case-id="'+esc(item.caseId)+'">'+text+'</button>';
    return item.file?'<button data-download="'+esc(item.file)+'">'+text+'</button>':
                     '<a href="'+esc(item.href)+'">'+text+'</a>';
   }).join('');
  }
  function search(){
   const query=normalize(input.value);
+  const cases=liquidityCases().map(entry=>({title:entry.record.title,meta:'Сохранённый сценарий · Календарь денег',caseId:entry.id}));
   if(query){
    const words=query.split(/\s+/);
-   const found=catalog.filter(item=>{
+   const found=[...cases,...catalog].filter(item=>{
     const text=normalize([item.title,item.meta,item.detail].join(' '));
     return words.every(word=>text.includes(word));
    });
@@ -276,7 +285,7 @@ function setupFinder(){
   }else{
    const activity=readStore('activity',[]);
    const recent=Array.isArray(activity)?activity.map(record=>works.find(w=>w.href===record?.route)).filter(Boolean).slice(0,4):[];
-   results.innerHTML=group('Недавние работы',recent)+group('Разделы',sections)+group('Дисциплины',subjects);
+   results.innerHTML=group('Сценарии',cases.slice(0,4))+group('Недавние работы',recent)+group('Разделы',sections)+group('Дисциплины',subjects);
   }
   results.scrollTop=0;
  }
@@ -293,6 +302,7 @@ function setupFinder(){
   if(!item)return;
   dialog.close();
   if(item.dataset.download)dlFile(item.dataset.download);
+  if(item.dataset.caseId){selectedLiquidityCase=item.dataset.caseId;setRoute('liquidity');}
  };
  dialog.addEventListener('keydown',event=>{
   if(event.isComposing)return;

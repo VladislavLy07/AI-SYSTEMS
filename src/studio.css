@@ -153,3 +153,35 @@ pre,.code{max-width:100%;overflow-x:auto;overflow-wrap:normal}
 #finance-inputs>label{display:grid;gap:.35rem;margin:.75rem 0}
 #finance-inputs legend{padding:0;font-weight:600}
 #finance-inputs :disabled{opacity:1;color:var(--ink)}
+
+.workspace-quick{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;margin:0 0 12px;font-size:13px}
+.workspace-quick span,.liquidity-result header p,.liquidity-card dt{color:var(--muted)}
+.directory-view .workspace-quick span{color:var(--shell-muted)}
+.workspace-quick a{padding:7px 0}
+.liquidity-library{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+.liquidity-library .actions{margin:0;min-width:0}
+.liquidity-library select{max-width:min(100%,32ch)}
+.liquidity-cards,.liquidity-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.liquidity-fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.liquidity-fields label,.liquidity-name{display:grid;align-content:end;gap:5px;font-size:13px}
+.liquidity-fields :is(input,select),.liquidity-name input{width:100%;min-width:0}
+.liquidity-name{max-width:440px;margin-bottom:12px}
+.liquidity-options{padding:12px 0;border-bottom:1px solid var(--line)}
+.liquidity-options summary,.liquidity-calendar summary{cursor:pointer;font-weight:600}
+.liquidity-options .liquidity-fields{margin-top:12px}
+.liquidity-result>header{margin-bottom:10px;overflow-wrap:anywhere}
+.liquidity-result>header :is(h2,p){margin:0 0 5px}
+.liquidity-card h2{margin-bottom:8px}
+.liquidity-card dl{margin:12px 0 0}
+.liquidity-card dl div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:7px 0;border-top:1px solid var(--line)}
+.liquidity-card dd{margin:0;font-weight:600;text-align:right}
+.liquidity-tag{display:inline-block;color:var(--blue);font-weight:600;font-size:14px}
+.liquidity-gap{color:var(--ink)}
+.liquidity-calendar{margin-top:8px}
+.liquidity-calendar .table-wrap{margin-top:12px}
+@media(max-width:620px){.liquidity-cards{grid-template-columns:1fr;gap:0}.workspace-quick{align-items:flex-start}.workspace-quick span{width:100%}}
+.liquidity-library [hidden]{display:none}
+.liquidity-result header .liquidity-verdict{color:var(--ink);font-weight:600;margin-top:8px}
+.liquidity-card dd{white-space:nowrap}
+.liquidity-cards .liquidity-card{margin:0}
+@media(max-width:620px){.liquidity-cards{gap:10px}}

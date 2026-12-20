@@ -57,6 +57,6 @@ const Deposits = (() => {
    return {...result, available, meetsNeed:Math.round(available*100)>=minimum};
   });
  }
- return {calculate,compare};
+ return {calculate,compare,date,iso,monthDate};
 })();
 if (typeof module !== 'undefined') module.exports = Deposits;
