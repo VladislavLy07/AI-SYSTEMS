@@ -63,6 +63,12 @@ with sync_playwright() as w:
             expect(clean.locator(f'[data-progress="{key}"]')).to_have_value('2')
             clean.goto(base + '#/finance')
             expect(clean.locator('[name=years]')).to_have_value('2')
+            old = {field:data[field] for field in ('version','createdAt','source','input')}
+            clean.locator('#finance-import').set_input_files({
+                'name':'legacy-v1.json','mimeType':'application/json','buffer':json.dumps(old).encode()
+            })
+            expect(clean.locator('#finance-status')).to_contain_text('Сценарий открыт')
+            expect(clean.locator('#finance-result')).to_contain_text('112682.50')
             clean.close()
             p.goto(base + '#/finance')
         p.locator('#finance-import').set_input_files({'name':'future.json','mimeType':'application/json','buffer':b'{"version":99}'})

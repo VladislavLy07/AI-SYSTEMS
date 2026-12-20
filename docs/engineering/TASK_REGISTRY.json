@@ -119,5 +119,46 @@
     ],
     "evidence": [],
     "limitations": []
+  },
+  {
+    "id": "NG-01",
+    "title": "Воспроизводимый финансовый кейс",
+    "priority": "P0",
+    "dependencies": [
+      "V5-02"
+    ],
+    "status": "VERIFIED",
+    "acceptance": "Восстановление копии, версия кейса, ликвидность и офлайн",
+    "components": [
+      "BANKFLOW",
+      "PWA"
+    ],
+    "evidence": [
+      "tests/test_financial_browser.py",
+      "tests/test_sw_browser.py",
+      "tests/test_financial.js"
+    ],
+    "limitations": [
+      "Целые годы, один локальный слот, фиксированные допущения"
+    ]
+  },
+  {
+    "id": "NG-02",
+    "title": "Проверка с участниками",
+    "priority": "P0",
+    "dependencies": [
+      "NG-01"
+    ],
+    "status": "PENDING",
+    "acceptance": "Протокол на пяти участниках и решение по развитию",
+    "components": [
+      "research"
+    ],
+    "evidence": [
+      "docs/research/FINANCIAL_CASE_PILOT.md"
+    ],
+    "limitations": [
+      "Требуются добровольные участники"
+    ]
   }
 ]
