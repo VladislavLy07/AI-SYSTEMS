@@ -73,7 +73,7 @@ function libraryPage(){
   '<p>Открытые лабораторные появятся здесь.</p>')+actionLink('Открыть дисциплины','#/subjects','text-link')+'</section></div>';
 }
 function nav(){
- const academic=subject==='study'||SUBJECTS.some(s=>s.id===subject);
+ const academic=subject==='study'||allSubjects().some(s=>s.id===subject);
  const active=academic?'study':subject;
  $('#nav').innerHTML=menu.map(([id,name])=>'<a class="rail-link" '+(id===active?'aria-current="page"':'')+' href="#/'+id+'">'+name+'</a>').join('');
  document.body.classList.toggle('directory-view',!subject||subject==='home');queueMicrotask(()=>{
@@ -125,11 +125,11 @@ function workDownloads(e){
  return files.length?'<section class="panel work-downloads"><h2>Скачать материалы работы</h2><div class="actions">'+documentButtons(files)+'</div></section>':'';
 }
 function cards(){
- return '<div class="subject-grid">'+SUBJECTS.map((s,i)=>
+ return '<div class="subject-grid">'+allSubjects().map((s,i)=>
   '<a class="subject-card compact-subject" href="'+routeFor(s)+'">'+
   '<span class="subject-icon tone-'+i+'" aria-hidden="true">'+subjectInitials[i]+'</span>'+
   '<div class="subject-copy"><h3>'+esc(s.title)+'</h3><span class="subject-teacher">'+
-  esc(s.teacher)+' · '+esc(s.form)+'</span></div></a>'
+  esc(s.id==='pe'?'Справка · '+s.form:s.teacher+' · '+s.form)+'</span></div></a>'
  ).join('')+'</div>';
 }
 function overview(){
@@ -158,7 +158,7 @@ function subjectPage(s){
  if(archive)shared.push(['Комплект предмета · ZIP',archive]);
  if(s.id==='pe')shared.push(['Справка ОФП / СМГ','docs/08-physical-education.md']);
  return actionLink('← ДГТУ','#/study','text-link')+
-  '<div class="page-heading"><h1>'+esc(s.title)+'</h1><p>'+esc(s.teacher)+'</p></div>'+
+  '<div class="page-heading"><h1>'+esc(s.title)+'</h1><p>'+esc(s.id==='pe'?s.form:s.teacher)+'</p></div>'+
   (works.length?'<ul class="course-works">'+works.map(e=>'<li>'+
    actionLink(workTitle(e),e.route,'work-description')+'</li>').join('')+'</ul>':'')+
   '<div class="actions">'+documentButtons(shared)+'</div>';
@@ -267,7 +267,7 @@ function setupFinder(){
  const sections=mainSections.map(m=>({title:m.name,meta:m.description,href:'#/'+m.id}));
  sections.push({title:'Пилот для iPhone',meta:'Быстрый старт и HQV',href:'#/pilot'});
  sections.push({title:'Мои материалы',meta:'Сохранённые сценарии и недавние работы',href:'#/library'});
- const subjects=SUBJECTS.map(s=>({title:s.title,meta:s.teacher+' · '+s.form,href:routeFor(s)}));
+ const subjects=allSubjects().map(s=>({title:s.title,meta:s.id==='pe'?'Справка · '+s.form:s.teacher+' · '+s.form,href:routeFor(s)}));
  const works=SUBJECTS.flatMap(listedWorks).map(e=>({title:workTitle(e),meta:e.s.title,href:e.route,detail:e.detail}));
  const files=Object.keys(FILES).filter(file=>file.startsWith('modules/')||file.startsWith('delivery/')||file.startsWith('exports/')).map(file=>({title:FILES[file].name,meta:'Скачать · '+file,file}));
 

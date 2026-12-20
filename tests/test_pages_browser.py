@@ -18,6 +18,16 @@ class Static(SimpleHTTPRequestHandler):
         pass
 
 
+def check_downloads(page, buttons):
+    expect(buttons.first).to_be_visible()
+    for button in buttons.all():
+        path = button.get_attribute('data-file')
+        with page.expect_download() as downloaded:
+            button.click()
+        assert downloaded.value.path().read_bytes() == (root / path).read_bytes(), (page.url, path)
+    return buttons.count()
+
+
 with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
     site = Path(temp) / 'AI-SYSTEMS'
     public = json.loads((root / 'assets/public-files.json').read_text())
@@ -50,7 +60,7 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
         page.goto(base + '#/workspace')
         expect(page.locator('#workMode')).to_contain_text('Демо')
         page.goto(base + '#/study')
-        expect(page.locator('.subject-card')).to_have_count(7)
+        expect(page.locator('.subject-card')).to_have_count(8)
         page.set_viewport_size({'width': 390, 'height': 850})
         page.goto(base + '#/pilot')
         expect(page.locator('h1')).to_have_text('AI SYSTEMS на iPhone')
@@ -58,22 +68,21 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
             page.get_by_role('button', name='Скачать HQV').click()
         assert downloaded.value.path().read_bytes() == (root / 'docs/HQV.txt').read_bytes()
         page.get_by_role('navigation',name='Быстрый старт').get_by_role('link', name='ДГТУ', exact=True).click()
-        expect(page.locator('.subject-card')).to_have_count(7)
+        expect(page.locator('.subject-card')).to_have_count(8)
+        page.locator('.subject-card[href="#/pe"]').click()
+        expect(page.get_by_role('heading', name='Физическая культура (ОФП/СМГ)', exact=True)).to_be_visible()
+        downloads = check_downloads(page, page.locator('#main [data-file="docs/08-physical-education.md"]'))
         expected_counts = {'db': 1, 'vmip': 1, 'iis': 1, 'isit': 4,
                            'design': 4, 'server': 9, 'std': 7}
         for subject, count in expected_counts.items():
             page.goto(base + f'#/{subject}/labs/0')
             links = page.locator('.course-works a')
             expect(links).to_have_count(count)
+            downloads += check_downloads(page, page.locator('#main [data-file]'))
             routes = links.evaluate_all('links=>links.map(link=>link.hash)')
             for route in routes:
                 page.goto(base + route)
-                buttons = page.locator('.work-downloads [data-file]')
-                expect(buttons.first).to_be_visible()
-                path = buttons.first.get_attribute('data-file')
-                with page.expect_download() as downloaded:
-                    buttons.first.click()
-                assert downloaded.value.path().read_bytes() == (root / path).read_bytes(), (route, path)
+                downloads += check_downloads(page, page.locator('.work-downloads [data-file]'))
             assert page.evaluate("document.querySelector('.layout').scrollWidth <= innerWidth")
         page.goto(base + '#/server/labs/0')
         page.locator('.course-works a').first.click()
@@ -88,4 +97,4 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
         server.shutdown()
     if os.getenv('AI_SYSTEMS_PAGES_ZIP'):
         shutil.make_archive(os.environ['AI_SYSTEMS_PAGES_ZIP'], 'zip', site)
-    print(len(public), 'manifest files, scoped worker, offline comparison, CRM and per-work downloads across seven subjects OK')
+    print(len(public), 'manifest files, scoped worker, offline comparison, CRM and downloads across eight subjects OK', downloads, 'files checked')

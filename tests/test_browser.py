@@ -33,7 +33,7 @@ with sync_playwright() as w:
  expect(page.locator('#matches a').first).to_contain_text('IDEF3')
  page.keyboard.press('Escape')
  page.locator('#brand').click()
- page.locator('.directory-entry').filter(has_text='ДГТУ').click();page.wait_for_selector('.subject-card');assert page.locator('.subject-card').count()==7
+ page.locator('.directory-entry').filter(has_text='ДГТУ').click();page.wait_for_selector('.subject-card');assert page.locator('.subject-card').count()==8
  page.locator('.subject-card').first.click()
  assert page.locator('.course-works a').count()==1
  page.locator('.course-works a').first.click()
