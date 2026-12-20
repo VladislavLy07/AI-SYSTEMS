@@ -48,13 +48,19 @@ const Deposits = (() => {
   return {days:(exit-open)/DAY,early,appliedRate:applied*100,gross:gross/100,net:(gross-fee)/100,payout,rows};
  }
  function compare(record) {
-  if (record?.version !== 1 || !Array.isArray(record.offers) || record.offers.length !== 2) throw new Error('Формат сравнения не поддерживается.');
+  if (record?.version !== 1 || !Array.isArray(record.offers) || record.offers.length < 2 || record.offers.length > 5) throw new Error('Формат сравнения не поддерживается.');
   const need = date(record.needDate), minimum = amount(record.minimum);
   if (need < date(record.open) || need > date(record.maturity)) throw new Error('Дата потребности должна быть внутри срока договора.');
   return record.offers.map(offer => {
+   rate(offer.earlyRate);
+   if (offer.exit != null && typeof offer.exit !== 'string') throw new RangeError('Проверьте дату закрытия.');
    const result = calculate({...offer,open:record.open,maturity:record.maturity,principal:record.principal});
    const available = result.rows.filter(row => date(row.date)<=need).reduce((sum,row) => sum + row.cash,0);
-   return {...result, available, meetsNeed:Math.round(available*100)>=minimum};
+   const availableCents = Math.round(available * 100);
+   const gap = Math.max(0, minimum - availableCents) / 100;
+   // Early payouts stay in cash until the common horizon.
+   const horizonReturn = result.net / record.principal;
+   return {...result, available, gap, horizonReturn, meetsNeed:gap===0};
   });
  }
  return {calculate,compare,date,iso,monthDate};

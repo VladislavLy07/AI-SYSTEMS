@@ -49,14 +49,21 @@
     "dependencies": [
       "V5-02"
     ],
-    "status": "PENDING",
+    "status": "VERIFIED",
     "acceptance": "Даты, календарь, комиссии, досрочное закрытие и ликвидность",
     "components": [
       "BANKFLOW",
       "TRADEFLOW"
     ],
-    "evidence": [],
-    "limitations": []
+    "evidence": [
+      "tests/test_deposits.js",
+      "tests/test_products_browser.py",
+      "tests/test_liquidity.js",
+      "tests/test_pages_browser.py"
+    ],
+    "limitations": [
+      "Общий срок, ACT/365, без налогов и пополнений, условная цена продажи облигации"
+    ]
   },
   {
     "id": "V5-04",
@@ -80,13 +87,19 @@
     "dependencies": [
       "V5-03"
     ],
-    "status": "PENDING",
+    "status": "VERIFIED",
     "acceptance": "Баланс, идемпотентность и тесты риска",
     "components": [
       "TRADEFLOW"
     ],
-    "evidence": [],
-    "limitations": []
+    "evidence": [
+      "tests/test_paper.js",
+      "tests/test_financial.js",
+      "tests/test_products_browser.py"
+    ],
+    "limitations": [
+      "Виртуальные операции и ручные цены"
+    ]
   },
   {
     "id": "V5-06",
@@ -95,14 +108,20 @@
     "dependencies": [
       "V5-03"
     ],
-    "status": "PENDING",
+    "status": "IN_PROGRESS",
     "acceptance": "Рабочий сценарий и проверка целостности",
     "components": [
       "CRM",
       "JARVIS"
     ],
-    "evidence": [],
-    "limitations": []
+    "evidence": [
+      "tests/test_design_browser.py",
+      "tests/test_v11.py",
+      "tests/test_data_quality.js"
+    ],
+    "limitations": [
+      "Общий движок переходов пока не реализован"
+    ]
   },
   {
     "id": "V5-07",
@@ -111,14 +130,18 @@
     "dependencies": [
       "V5-05"
     ],
-    "status": "PENDING",
+    "status": "IN_PROGRESS",
     "acceptance": "Источники, проверяемые модели и эксперименты",
     "components": [
       "research",
       "TRADEFLOW"
     ],
-    "evidence": [],
-    "limitations": []
+    "evidence": [
+      "tests/test_quant.js"
+    ],
+    "limitations": [
+      "SMA на учебных данных, внешние источники и ALM не подключены"
+    ]
   },
   {
     "id": "NG-01",

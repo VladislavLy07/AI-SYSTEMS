@@ -14,24 +14,50 @@ function depositStudio(container) {
  ];
  const field = ([key,label,type,value,attrs], suffix='') => '<label>'+label+'<input name="'+key+suffix+'" type="'+type+'" value="'+value+'" '+(attrs==='optional'?'':(attrs||'')+' required')+'></label>';
  container.innerHTML = actionLink('← Banking Intelligence','#/module-banking','text-link')+
-  '<div class="page-heading"><h1>Календарь вкладов</h1><p>Два договора, фактические дни и выплата к нужной дате.</p></div>'+
+  '<div class="page-heading"><h1>Календарь вкладов</h1><p>Сравните от двух до пяти вариантов на одну сумму. Проверьте, сколько денег будет доступно к нужной дате.</p></div>'+
   '<form class="panel" id="deposit-form"><div class="model-fields">'+fields.map(f=>field(f)).join('')+'</div>'+
-  [0,1].map(i=>'<h2>Вклад '+(i+1)+'</h2><div class="model-fields"><label>Начисление<select name="mode'+i+'">'+
-   '<option value="simple">Без капитализации</option><option value="monthly" '+(i===0?'selected':'')+'>Ежемесячная капитализация</option></select></label>'+
-   offerFields.map(f=>field(f,i)).join('')+'</div>').join('')+
+  '<div id="deposit-offers"></div><div class="actions"><button type="button" class="tool" id="deposit-add">Добавить вариант</button>'+
+  '<button type="button" class="tool" id="deposit-remove">Убрать последний</button></div>'+
   '<div class="actions"><button class="btn" type="submit">Рассчитать</button><button type="button" class="tool" id="deposit-save">Сохранить</button>'+
   '<button type="button" class="tool" id="deposit-export">Скачать JSON</button><label>Открыть JSON <input type="file" id="deposit-import" accept=".json,application/json"></label></div>'+
   '<p id="deposit-status" role="status"></p></form><section class="panel" id="deposit-result" aria-live="polite"></section>'+
   '<details class="panel"><summary>Условия модели</summary><p>ACT/365 включает дни от открытия до дня перед выплатой. Капитализация происходит в день открытия каждого месяца или в последний день короткого месяца. При досрочном закрытии весь срок пересчитывается простыми процентами по указанной ставке. Деньги доступны после выплаты в эту дату, дальше лежат без процентов. Округление до копеек применяется при выплате. Ставки и комиссии условные, налоги и пополнения в этой модели не учитываются.</p></details>';
  const form = $('#deposit-form'), status = $('#deposit-status'), output = $('#deposit-result');
+ const offerPanel=i=>'<section class="deposit-offer"><h2>Вклад '+(i+1)+'</h2><div class="model-fields"><label>Начисление<select name="mode'+i+'">'+
+   '<option value="simple">Без капитализации</option><option value="monthly" '+(i===0?'selected':'')+'>Ежемесячная капитализация</option></select></label>'+
+   offerFields.map(f=>field(f,i)).join('')+'</div></section>';
+ const offers=$('#deposit-offers'), add=$('#deposit-add'), remove=$('#deposit-remove');
+ function resize(count) {
+  while(offers.childElementCount<count) offers.insertAdjacentHTML('beforeend',offerPanel(offers.childElementCount));
+  while(offers.childElementCount>count) offers.lastElementChild.remove();
+  add.disabled=count>=5;
+  remove.disabled=count<=2;
+ }
+ function changed(){
+  output.textContent='Условия изменились. Пересчитайте варианты.';
+  status.textContent='';
+ }
+ resize(2);
+ add.onclick=()=>{
+  resize(offers.childElementCount+1);
+  changed();
+  offers.lastElementChild.querySelector('input').focus();
+ };
+ remove.onclick=()=>{resize(offers.childElementCount-1);changed();};
+ form.oninput=event=>{if(event.target.type!=='file')changed();};
  function input() {
   const value = (key,type) => type==='number'?form.elements[key].valueAsNumber:form.elements[key].value;
   return {version:1,...Object.fromEntries(fields.map(([key,,type])=>[key,value(key,type)])),
-   offers:[0,1].map(i=>({mode:value('mode'+i),...Object.fromEntries(offerFields.map(([key,,type])=>[key,value(key+i,type)]))}))};
+   offers:Array.from(offers.children,(_,i)=>({mode:value('mode'+i),...Object.fromEntries(offerFields.map(([key,,type])=>[key,value(key+i,type)]))}))};
  }
  function render(rows) {
-  output.innerHTML = '<h2>Результат сравнения</h2>'+table(['Вклад','Срок, дней','Проценты, ₽','Чистый доход, ₽','Выплата, ₽','Доступно к сроку, ₽','Условие'],
-   rows.map((r,i)=>[i+1,r.days,r.gross.toFixed(2),r.net.toFixed(2),r.payout.toFixed(2),r.available.toFixed(2),r.meetsNeed?'Выполнено':'Не выполнено']))+
+  const scale=Math.max(1,...rows.map(row=>row.available));
+  const graph=rows.map((row,i)=>'<div class="deposit-bar"><span>Вклад '+(i+1)+'</span>'+
+   '<meter aria-label="Доступно по вкладу '+(i+1)+'" min="0" max="'+scale+'" value="'+row.available+'"></meter>'+
+   '<strong>'+esc(money(row.available))+'</strong><small>'+(row.gap?'Не хватает '+esc(row.gap.toFixed(2))+' ₽':'Суммы хватает')+'</small></div>').join('');
+  output.innerHTML = '<h2>Доступно к '+esc(form.elements.needDate.value.split('-').reverse().join('.'))+'</h2>'+graph+
+   '<h2>Результат сравнения</h2><p>Доходность за общий срок после комиссии. После досрочной выплаты деньги остаются без процентов.</p>'+table(['Вклад','Срок, дней','Проценты, ₽','Чистый доход, ₽','За срок, %','Выплата, ₽','Доступно к сроку, ₽','Условие'],
+   rows.map((r,i)=>[i+1,r.days,r.gross.toFixed(2),r.net.toFixed(2),(100*r.horizonReturn).toFixed(2),r.payout.toFixed(2),r.available.toFixed(2),r.meetsNeed?'Выполнено':'Не выполнено']))+
    rows.map((r,i)=>'<details><summary>Календарь вклада '+(i+1)+' · ставка '+fmt(r.appliedRate)+' %'+(r.early?' при закрытии':'')+'</summary>'+
     table(['Дата','Начислено, ₽','Выплачено, ₽','Остаток, ₽'],r.rows.map(row=>[row.date,row.interest.toFixed(2),row.cash.toFixed(2),row.balance.toFixed(2)]))+'</details>').join('');
  }
@@ -49,6 +75,7 @@ function depositStudio(container) {
  }
  function restore(record) {
   const rows=Deposits.compare(record);
+  resize(rows.length);
   fields.forEach(([key])=>{form.elements[key].value=record[key];});
   record.offers.forEach((offer,i)=>{
    form.elements['mode'+i].value=offer.mode;
@@ -81,5 +108,5 @@ function depositStudio(container) {
   const saved=readStore('depositScenario',null);
   if(saved) restore(saved);
   else calculate();
- } catch (error) {status.textContent=error.message;calculate();}
+ } catch (error) {calculate();status.textContent="Сохранённые данные не открыты. Показан пример. "+error.message;}
 }

@@ -287,3 +287,14 @@ pre,.code{max-width:100%;overflow-x:auto;overflow-wrap:normal}
 #workMetrics [aria-pressed=true]{border-color:currentColor}
 #workCount{font-variant-numeric:tabular-nums}
 @media(max-width:680px){#workMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.deposit-offer{margin:16px 0;padding-top:12px;border-top:1px solid var(--surface-edge)}
+.deposit-bar{display:grid;grid-template-columns:auto minmax(50px,1fr) minmax(130px,auto) minmax(170px,auto);align-items:center;gap:12px;font-variant-numeric:tabular-nums;margin:12px 0}
+.deposit-bar meter{width:100%;height:16px}
+.deposit-bar meter::-webkit-meter-optimum-value{background:var(--quick-accent)}
+.deposit-bar small{color:var(--muted)}
+@media(max-width:720px){
+ .deposit-bar{grid-template-columns:auto 1fr;gap:3px 12px}
+ .deposit-bar strong{text-align:right}
+ .deposit-bar meter{grid-column:1/-1;grid-row:2}
+ .deposit-bar small{grid-column:1/-1}
+}

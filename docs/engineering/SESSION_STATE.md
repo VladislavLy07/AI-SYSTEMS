@@ -27,3 +27,7 @@
 ## V5-UI · 2026-12-20 · codex/intelligence-evolution-v5
 
 От 03e81f5 продолжены studio.js/css, workspace.js, sw.js и браузерные тесты. Проверены главная, библиотека, CRM и маршруты. Результаты в TEST_RESULTS.md. Psychometric остаётся без методики. Далее расширить сравнение по датам до пяти предложений и проверить обратное чтение пары.
+
+## V5-03 · 2026-12-20 · кандидат для PR #8
+
+Предыдущая удалённая точка 244951a. Обновлены src/deposits.js, src/deposit-studio.js, src/studio.js, src/studio.css, sw.js и проверки deposits, products_browser, pages_browser. Расчёт на общий горизонт без реинвестирования. Совместимость двух вариантов проверена. Quant Lab и карта знаний доступны из меню. Проверки в TEST_RESULTS.md. Для продолжения git status -sb, git log -3 --oneline, python src/build.py, python tests/test_pages_browser.py. Первый открытый P0 — V5-04. Ветка codex/intelligence-evolution-v5, main отдельно.

@@ -15,3 +15,11 @@ assert.throws(()=>calculate({...base,exit:'2028-04-01'}));
 const results = compare({...base,version:1,minimum:10000,needDate:'2028-01-31',offers:[base,{...base,exit:'2028-01-31'}]});
 assert.deepEqual(results.map(r=>r.meetsNeed),[false,true]);
 console.log('BANKFLOW: ACT/365, leap day, month anchors, early close, cash availability OK');
+const comparison = {...base,version:1,minimum:1000000.01,needDate:base.maturity,
+ offers:Array.from({length:5},(_,i)=>({...base,rate:i}))};
+const five=compare(comparison);
+assert.equal(five.length,5);
+assert.equal(five[0].gap,.01);
+assert.equal(five[4].horizonReturn,9863.01/1000000);
+for (const count of [1,6]) assert.throws(()=>compare({...comparison,offers:Array(count).fill(base)}));
+assert.throws(()=>compare({...comparison,offers:[base,{...base,earlyRate:-1}]}));
