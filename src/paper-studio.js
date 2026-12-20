@@ -1,6 +1,6 @@
 function paperStudio(container) {
  container.innerHTML=actionLink('← Banking Intelligence','#/module-banking','text-link')+
-  '<div class="page-heading"><h1>TRADEFLOW · виртуальный портфель</h1><p>PAPER TRADING · рубли, ручные котировки и симуляция сделок.</p></div>'+
+  '<div class="page-heading"><h1>TRADEFLOW · виртуальный портфель</h1><p>PAPER TRADING · рубли, ручные котировки и симуляция сделок.</p>'+actionLink('Quant Lab · проверка SMA','#/quant','text-link')+'</div>'+
   '<form class="panel" id="paper-account"><div class="model-fields"><label>Начальный баланс нового счёта, ₽ <input name="initial" type="number" min="0.01" max="1000000000" step="0.01" value="100000" required></label></div>'+
   '<button class="tool">Создать счёт</button></form>'+
   '<form class="panel" id="paper-form"><h2>Операция</h2><div class="model-fields"><label>Тип<select name="kind"><option value="buy">Покупка</option><option value="sell">Продажа</option><option value="quote">Ручная котировка</option></select></label>'+

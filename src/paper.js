@@ -24,7 +24,7 @@ const Paper = (() => {
     continue;
    }
    if(!['buy','sell'].includes(entry.kind)) throw new Error('Неизвестный тип операции.');
-   const quantity=integer(entry.quantity,1,1e5), value=price*quantity;
+   const quantity=integer(entry.quantity,1,1e5), value=integer(price*quantity,1,1e13);
    const fee=Math.round(value*integer(entry.feeBp,0,1000)/10000);
    if(entry.kind==='buy') {
     if(value+fee>cash) throw new Error('Недостаточно денежных средств.');
@@ -43,9 +43,9 @@ const Paper = (() => {
    else positions.set(entry.symbol,p);
    trades.push({...entry,value,fee});
   }
-  const holdings=[...positions].map(([symbol,p])=>({symbol,...p,value:p.mark===null?null:p.mark*p.quantity}));
+  const holdings=[...positions].map(([symbol,p])=>({symbol,...p,value:p.mark===null?null:integer(p.mark*p.quantity,0,1e14)}));
   const known=holdings.every(p=>p.value!==null);
-  const total=known?cash+holdings.reduce((sum,p)=>sum+p.value,0):null;
+  const total=known?integer(cash+holdings.reduce((sum,p)=>sum+p.value,0),0,1e14):null;
   return {cash,realized,total,holdings,trades};
  }
  function append(ledger, entry) {

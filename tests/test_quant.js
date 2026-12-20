@@ -1,0 +1,13 @@
+const assert = require('node:assert/strict');
+global.Paper=require('../src/paper.js');
+const {run}=require('../src/quant.js');
+const input={prices:[4,3,2,4,8,9,3,2,5],short:1,long:3,capital:100,feeBp:0,slipBp:0};
+const result=run(input);
+assert.deepEqual(result.trades[0],{signal:4,period:5,kind:'buy',units:12,execution:8,commission:0});
+assert.deepEqual(result.trades[1],{signal:7,period:8,kind:'sell',units:12,execution:2,commission:0});
+assert.equal(result.final,28);
+assert.equal(result.benchmark,125);
+assert.equal(result.curve[3],100);
+assert.ok(run({...input,feeBp:10}).final<=result.final);
+assert.throws(()=>run({...input,short:3}));
+console.log('Quant: signal precedes execution, no last-period look-ahead, benchmark and accounting OK');
