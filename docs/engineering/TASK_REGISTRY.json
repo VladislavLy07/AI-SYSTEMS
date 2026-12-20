@@ -1,4 +1,123 @@
 [
-  {"id":"V5-01","title":"Исходный аудит","priority":"P0","dependencies":[],"status":"IN_PROGRESS","acceptance":"Сборка, Node и браузерные проверки","components":["src","tests","docs"],"evidence":["53d8df1","47 примеров Node и SW"],"limitations":["Исходные артефакты расходятся с пересборкой"]},
-  {"id":"V5-02","title":"Базовое финансовое ядро и сравнение","priority":"P0","dependencies":["V5-01"],"status":"PENDING","acceptance":"Математические тесты и сравнение в оболочке","components":["ВМИП","BANKFLOW","TRADEFLOW"],"evidence":[],"limitations":[]}
+  {
+    "id": "V5-01",
+    "title": "Исходный аудит",
+    "priority": "P0",
+    "dependencies": [],
+    "status": "VERIFIED",
+    "acceptance": "Сборка, Node и браузерные проверки",
+    "components": [
+      "src",
+      "tests",
+      "docs"
+    ],
+    "evidence": [
+      "53d8df1",
+      "сборка, Node JS/SW, статус Pages, инвентаризация"
+    ],
+    "limitations": [
+      "Полная экспертиза оригинальных методичек вынесена отдельно"
+    ]
+  },
+  {
+    "id": "V5-02",
+    "title": "Базовое финансовое ядро и сравнение",
+    "priority": "P0",
+    "dependencies": [
+      "V5-01"
+    ],
+    "status": "VERIFIED",
+    "acceptance": "Математические тесты и сравнение в оболочке",
+    "components": [
+      "ВМИП",
+      "BANKFLOW",
+      "TRADEFLOW"
+    ],
+    "evidence": [
+      "60b79c2",
+      "tests/test_financial.js",
+      "tests/test_financial_browser.py"
+    ],
+    "limitations": [
+      "Один слот, до налогов, условный год, нулевой НКД"
+    ]
+  },
+  {
+    "id": "V5-03",
+    "title": "Датированные вклады и сравнение P0",
+    "priority": "P0",
+    "dependencies": [
+      "V5-02"
+    ],
+    "status": "PENDING",
+    "acceptance": "Даты, календарь, комиссии, досрочное закрытие и ликвидность",
+    "components": [
+      "BANKFLOW",
+      "TRADEFLOW"
+    ],
+    "evidence": [],
+    "limitations": []
+  },
+  {
+    "id": "V5-04",
+    "title": "Ревизия доказательств по дисциплинам",
+    "priority": "P0",
+    "dependencies": [
+      "V5-01"
+    ],
+    "status": "PENDING",
+    "acceptance": "Сверка отчётов с исходными заданиями и версионирование комплектов",
+    "components": [
+      "DGTU"
+    ],
+    "evidence": [],
+    "limitations": []
+  },
+  {
+    "id": "V5-05",
+    "title": "Портфель, paper trading, контрольные примеры 5–8",
+    "priority": "P1",
+    "dependencies": [
+      "V5-03"
+    ],
+    "status": "PENDING",
+    "acceptance": "Баланс, идемпотентность и тесты риска",
+    "components": [
+      "TRADEFLOW"
+    ],
+    "evidence": [],
+    "limitations": []
+  },
+  {
+    "id": "V5-06",
+    "title": "CRM, Workflow, JARVIS и качество данных",
+    "priority": "P1",
+    "dependencies": [
+      "V5-03"
+    ],
+    "status": "PENDING",
+    "acceptance": "Рабочий сценарий и проверка целостности",
+    "components": [
+      "CRM",
+      "JARVIS"
+    ],
+    "evidence": [],
+    "limitations": []
+  },
+  {
+    "id": "V5-07",
+    "title": "Рыночные источники, Quant Lab, ALM и Decision Engine",
+    "priority": "P2",
+    "dependencies": [
+      "V5-05"
+    ],
+    "status": "PENDING",
+    "acceptance": "Источники, проверяемые модели и эксперименты",
+    "components": [
+      "research",
+      "TRADEFLOW"
+    ],
+    "evidence": [],
+    "limitations": []
+  }
 ]
