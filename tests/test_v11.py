@@ -1,7 +1,12 @@
 """Regression tests introduced in release 1.1, updated for 1.2. No production database is modified."""
 from pathlib import Path
-import tempfile, subprocess, sys, time, urllib.request, urllib.error, json, sqlite3
+import os, tempfile, subprocess, sys, time, urllib.request, urllib.error, json, sqlite3
 from playwright.sync_api import sync_playwright
+screens = os.getenv('AI_SYSTEMS_SCREENSHOTS')
+def screenshot(page, name, *, full_page=False):
+ if screens:
+  page.screenshot(path=str(Path(screens) / name), full_page=full_page)
+
 P=Path(__file__).resolve().parents[1]
 PORT=8766; base=f'http://127.0.0.1:{PORT}'
 with tempfile.TemporaryDirectory() as tmp:
@@ -43,6 +48,6 @@ with tempfile.TemporaryDirectory() as tmp:
    page.locator('#importAll').set_input_files(str(saved));page.wait_for_function("document.querySelector('#toast')?.textContent.includes('импортированы')")
    page.evaluate("server=false;setRoute('workspace')");page.locator('#requestForm button[type=submit]').click();assert '361' in page.locator('#workMetrics').inner_text();page.locator('[data-req-id="361"]').select_option('Закрыто');page.evaluate("setRoute(null)");page.evaluate("setRoute('workspace')");assert page.locator('[data-req-id="361"]').input_value()=='Закрыто';assert '361' in page.evaluate("localStorage.getItem('bankflow:v1.1:requests')")
    page.evaluate("setRoute('std','demo',2)");assert '32 раб. дн.' in page.locator('#stdLab').inner_text();assert page.evaluate("location.hash.includes('std/demo/2')");page.evaluate("readRoute();render()");assert '32 раб. дн.' in page.locator('#stdLab').inner_text();assert not errors,errors
-   page.screenshot(path=str(P/'tests'/'v11-mobile.png'),full_page=False)
+   screenshot(page,'v11-mobile.png',full_page=False)
    print('Browser (local server): live SQLite workspace, status persistence, CSV, progress export/import, demo storage, routes, 390px OK');browser.close()
  finally:p.terminate();p.wait()
