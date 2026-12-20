@@ -1,5 +1,5 @@
 const menu=[['home','Главная'],['subjects','Предметы'],['audit','План сдачи']];
-const EXTRA=['home','finance','deposits','paper','automation','knowledge','quant','data-quality','research','study','subjects','pe','audit','workspace','catalog','projects','docs','defense','settings','module-ai','module-business','module-banking','module-crm','module-psychometric','module-engineering','module-projects'];
+const EXTRA=['home','finance','deposits','paper','automation','knowledge','quant','data-quality','research','brokerage','study','subjects','pe','audit','workspace','catalog','projects','docs','defense','settings','module-ai','module-business','module-banking','module-crm','module-psychometric','module-engineering','module-projects'];
 const pe = {id:'pe',short:'Физическая культура',title:'Физическая культура (ОФП/СМГ)',teacher:'Сопрунов Н. И.',form:'Зачёт',status:'Требования уточняются',labs:[]};
 const allSubjects = ()=>[...SUBJECTS,pe];
 const entries = ()=>SUBJECTS.flatMap(s=>s.labs.map(([n,title,detail],i)=>({s,i,n,title,detail,route:'#/'+s.id+'/demo/'+i})));
@@ -11,7 +11,7 @@ const subjectInitials=['БД','ƒx','AI','SQL','ИС','JS','QA','ФК'];
 /* Approved workspace directory. All live destinations use existing internal routes. */
 const aiDirectory=[
  {id:'module-ai',name:'AI Intelligence',icon:'brain',description:'Интеллектуальные информационные системы и учебные модели.',items:[['Качество данных обращений','#/data-quality','Пропуски, дубли и сравнение учебных выборок.'],['Интеллектуальные информационные системы','#/iis/labs/0','Подготовка датасета и аналитика.'],['JARVIS',null,'Самостоятельный ассистент пока не подключён.'],['Memory Intelligence',null,'Планируемый модуль управления знаниями.']]},
- {id:'module-business',name:'Business Intelligence',icon:'chart',description:'Анализ, расчёты и моделирование бизнес-процессов.',items:[['Экономика автоматизации','#/automation','Высвобождение времени, затраты и окупаемость.'],['Вычислительный модуль','#/vmip/demo/0','Учебный калькулятор капитализации.'],['Анализ и проектирование','#/design/labs/0','Предметная область и модели процессов.'],['Business Audit',null,'Отдельный бизнес-аудит пока не подключён.']]},
+ {id:'module-business',name:'Business Intelligence',icon:'chart',description:'Анализ, расчёты и моделирование бизнес-процессов.',items:[['Экономика брокерского бизнеса','#/brokerage','Приток, отток, оборот и модельная премия.'],['Экономика автоматизации','#/automation','Высвобождение времени, затраты и окупаемость.'],['Вычислительный модуль','#/vmip/demo/0','Учебный калькулятор капитализации.'],['Анализ и проектирование','#/design/labs/0','Предметная область и модели процессов.'],['Business Audit',null,'Отдельный бизнес-аудит пока не подключён.']]},
  {id:'module-banking',name:'Banking Intelligence',icon:'bank',description:'Учебные банковские продукты и операции BANKFLOW.',items:[['TRADEFLOW · виртуальный портфель','#/paper','Покупки, продажи, ручная оценка и журнал.'],['Календарь вкладов','#/deposits','Досрочное закрытие, капитализация и доступность денег по датам.'],['Вклад и облигация','#/finance','Сравнение депозитов и облигации, купоны и процентный риск.'],['Банковская база данных','#/db/labs/0','Клиенты, продукты и связанные таблицы.'],['Калькулятор вклада','#/vmip/demo/0','Учебный расчёт капитализации.'],['Реестр обращений','#/workspace','Работа с синтетическими данными.']]},
  {id:'module-crm',name:'CRM Intelligence',icon:'users',description:'Учебный клиентский контур и управление обращениями.',items:[['Реестр обращений','#/workspace','Создание и изменение учебных обращений.'],['Клиентский реестр','#/db/demo/0','Поиск по синтетическим данным.'],['Воронка продаж',null,'Отдельная воронка пока не подключена.']]},
  {id:'study',name:'DGTU Intelligence',icon:'cap',description:'Дисциплины, преподаватели, лабораторные работы и сдача.'},
@@ -192,7 +192,7 @@ function restore(copy){
   if(!key.startsWith(STORE))throw Error('Неизвестный ключ');
   const k=key.slice(STORE.length),v=JSON.parse(raw);
   const safeRoute=r=>typeof r==='string'&&r.startsWith('#/');
-  const valid={automationScenario:()=>Boolean(Business.evaluate(v)),paperLedger:()=>Boolean(Paper.replay(v)),depositScenario:()=>Boolean(Deposits.compare(v)),financialScenario:()=>Boolean(validateFinanceCase(v)),teacherMarks:()=>object(v)&&Object.values(v).every(x=>typeof x==="boolean"),planDurations:()=>Array.isArray(v)&&v.length===DATA.schedule.length&&v.every(x=>Number.isInteger(x)&&x>=1&&x<=365),theme:()=>['light','dark'].includes(v),collapsed:()=>typeof v==='boolean',progress:()=>object(v)&&Object.values(v).every(x=>STAGES.includes(x)),
+  const valid={brokerageScenario:()=>Boolean(Brokerage.scenario(v)),automationScenario:()=>Boolean(Business.evaluate(v)),paperLedger:()=>Boolean(Paper.replay(v)),depositScenario:()=>Boolean(Deposits.compare(v)),financialScenario:()=>Boolean(validateFinanceCase(v)),teacherMarks:()=>object(v)&&Object.values(v).every(x=>typeof x==="boolean"),planDurations:()=>Array.isArray(v)&&v.length===DATA.schedule.length&&v.every(x=>Number.isInteger(x)&&x>=1&&x<=365),theme:()=>['light','dark'].includes(v),collapsed:()=>typeof v==='boolean',progress:()=>object(v)&&Object.values(v).every(x=>STAGES.includes(x)),
    activity:()=>Array.isArray(v)&&v.every(x=>object(x)&&safeRoute(x.route)&&typeof x.label==='string'&&typeof x.kind==='string'),
    requests:()=>Array.isArray(v)&&v.every(x=>object(x)&&Number.isInteger(x.id)&&statuses.includes(x.status)&&['client_id','employee_id','product_id'].every(f=>Number.isInteger(x[f]))),
    experiments:()=>object(v)&&Object.values(v).every(x=>object(x)&&object(x.inputs)&&typeof x.result==='string'&&typeof x.note==='string'),
@@ -205,6 +205,7 @@ function renderStudio(){
  const C=$('#main');C.onchange=null;
  document.body.classList.toggle('defending',subject==='defense');
  if(!subject||subject==='home')C.innerHTML=workspaceDirectory();
+ else if(subject==='brokerage')brokerageStudio(C);
  else if(subject==='research')researchStudio(C);
  else if(subject==='data-quality')dataQualityStudio(C);
  else if(subject==='quant')quantStudio(C);
@@ -246,6 +247,7 @@ function setupFinder(){
  const files=Object.keys(FILES).map(file=>({title:FILES[file].name,meta:'Скачать · '+file,file}));
  sections.push({title:'Экономика автоматизации',meta:'BUSINESS INTELLIGENCE · окупаемость',href:'#/automation'},
                {title:'Знания в работе',meta:'DGTU · дисциплины и инструменты',href:'#/knowledge'});
+ sections.push({title:'Экономика брокерского бизнеса',meta:'TRADEFLOW · приток, отток и комиссии',href:'#/brokerage'});
  sections.push({title:'Research Intelligence',meta:'Эксперименты · расчёты · проверка гипотез',href:'#/research'});
  sections.push({title:'Качество данных обращений',meta:'ИИС · полнота, дубликаты и типы',href:'#/data-quality'});
  sections.push({title:'Quant Lab · SMA',meta:'TRADEFLOW · бэктест и просадка',href:'#/quant'});
