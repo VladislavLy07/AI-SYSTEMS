@@ -13,7 +13,8 @@ for s in subjects:
   if p.is_file() and '__pycache__' not in p.parts:add(p,s['id'])
 for p in sorted((P/'data').glob('*.csv')):add(p,'iis' if p.name=='requests_raw.csv' else 'db')
 for p in sorted((P/'database').glob('*.sql')):add(p,'db')
-for p in sorted((P/'docs').glob('*.md')):add(p,'all')
+for name in ['08-physical-education.md', 'ARCHITECTURE.md', 'AUDIT.md']:
+ add(P/'docs'/name,'all')
 add(P/'backend/server.py','db')
 # individual zip kits are self-contained in same root layout. Include relevant shared files.
 (P/'exports').mkdir(exist_ok=True)
@@ -42,7 +43,7 @@ payload = {'SUBJECTS': subjects, 'DATA': data, 'FILES': files, 'REGISTER': regis
 def compact(value):
     return json.dumps(value, ensure_ascii=False, separators=(',', ':'))
 (assets / 'catalog.js').write_text(''.join('const '+key+'='+compact(value)+';\n' for key,value in payload.items()))
-scripts = ['assets/catalog.js','modules/06-server/exercises.js','modules/06-server/lab-solutions.js','src/workspace.js','src/standards.js','src/studio.js','src/laboratory.js','src/app.js']
+scripts = ['assets/catalog.js','modules/06-server/exercises.js','modules/06-server/lab-solutions.js','src/financial.js','src/financial-studio.js','src/workspace.js','src/standards.js','src/studio.js','src/laboratory.js','src/app.js']
 styles = ['src/style.css','src/studio.css']
 html = (P/'src/template.html').read_text().replace('__JS__',''.join('<script src="./'+f+'"></script>' for f in scripts)).replace('__CSS__',''.join('<link rel="stylesheet" href="./'+f+'">' for f in styles))
 (P/'index.html').write_text(html)
