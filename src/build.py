@@ -7,7 +7,7 @@ import runpy
 data["schedule"],data["duration"]=runpy.run_path(str(P/"modules/07-standards/schedule.py"))["write_csv"]()
 files={};
 def add(p,subject):
- k=p.relative_to(P).as_posix();mime=mimetypes.guess_type(p.name)[0] or 'application/octet-stream';b=p.read_bytes(); binary=p.suffix in ['.png','.zip','.sqlite3','.docx','.pdf']; files[k]={'name':p.name,'subject':subject,'mime':mime,'encoding':'base64' if binary else 'text','content':base64.b64encode(b).decode() if binary else b.decode('utf-8')}
+ k=p.relative_to(P).as_posix();mime=mimetypes.guess_type(p.name)[0] or 'application/octet-stream';b=p.read_bytes(); binary=p.suffix in ['.png','.zip','.sqlite3','.sqlite','.accdb','.xlsx','.docx','.pdf']; files[k]={'name':p.name,'subject':subject,'mime':mime,'encoding':'base64' if binary else 'text','content':base64.b64encode(b).decode() if binary else b.decode('utf-8')}
 for s in subjects:
  for p in sorted((P/'modules'/s['folder']).rglob('*')):
   if p.is_file() and '__pycache__' not in p.parts:add(p,s['id'])
@@ -49,7 +49,8 @@ for record in files.values():
     if record['encoding'] == 'base64':
         del record['content']
 register = json.loads((P / 'docs/strategy-v2/08_REQUIREMENTS_REGISTER.json').read_text())
-payload = {'SUBJECTS': subjects, 'DATA': data, 'FILES': files, 'REGISTER': register, 'ACADEMIC_FILES': academic_files}
+payload = {'SUBJECTS': subjects, 'DATA': data, 'FILES': files, 'REGISTER': register, 'ACADEMIC_FILES': academic_files,
+           'ACADEMIC_EXAMPLES': json.loads((P/'src/academic-examples.json').read_text(encoding='utf-8'))}
 def compact(value):
     return json.dumps(value, ensure_ascii=False, separators=(',', ':'))
 (assets / 'catalog.js').write_text(''.join('const '+key+'='+compact(value)+';\n' for key,value in payload.items()))

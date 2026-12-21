@@ -25,18 +25,17 @@ with sync_playwright() as pw:
             page.locator('#globalSearch').click()
             expect(page.locator('#findText')).to_be_focused()
             page.keyboard.press('Escape')
-            cards = page.locator('.directory-entry')
-            expect(cards).to_have_count(3)
-            assert cards.evaluate_all('cards=>cards.map(card=>card.hash)') == ['#/study','#/module-brokerage','#/module-banking']
-            expect(page.locator('.workspace-examples, #contextGuide')).to_have_count(0)
-            for i in range(3):
+            cards = page.locator('.subject-card')
+            expect(cards).to_have_count(8)
+            expect(page.locator('.directory-entry, #nav a')).to_have_count(0)
+            for i in range(8):
                 card = cards.nth(i)
                 route = card.get_attribute('href')
                 card.click()
                 page.wait_for_url('**/' + route)
-                page.wait_for_selector('.module-directory, .subject-card')
+                expect(page.locator('#main h1')).to_be_visible()
                 assert page.evaluate("document.querySelector('.layout').scrollWidth <= innerWidth"), route
-                targets.update(page.locator('a.directory-item').evaluate_all('links=>links.map(a=>a.hash)'))
+                targets.add(route)
                 page.go_back()
                 expect(cards.first).to_be_visible()
             page.locator('#shellTheme').click()

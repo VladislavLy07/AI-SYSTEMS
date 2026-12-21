@@ -1,5 +1,5 @@
 const menu=[['study','ДГТУ'],['module-brokerage','Брокерка'],['module-banking','Банкинг']];
-const EXTRA=['home','pilot','library','finance','liquidity','deposits','paper','automation','knowledge','quant','data-quality','research','brokerage','study','subjects','pe','audit','workspace','catalog','projects','docs','defense','settings','module-brokerage','module-ai','module-business','module-banking','module-crm','module-psychometric','module-engineering','module-projects'];
+const EXTRA=['home','workspace-directory','pilot','library','finance','liquidity','deposits','paper','automation','knowledge','quant','data-quality','research','brokerage','study','subjects','pe','audit','workspace','catalog','projects','docs','defense','settings','module-brokerage','module-ai','module-business','module-banking','module-crm','module-psychometric','module-engineering','module-projects'];
 const pe = {id:'pe',short:'Физическая культура',title:'Физическая культура (ОФП/СМГ)',teacher:'Преподаватель уточняется',form:'Зачёт',status:'Требования уточняются',labs:[]};
 const allSubjects = ()=>[...SUBJECTS,pe];
 const entries = ()=>SUBJECTS.flatMap(s=>s.labs.map(([n,title,detail],i)=>({s,i,n,title,detail,route:'#/'+s.id+'/demo/'+i})));
@@ -72,11 +72,16 @@ function libraryPage(){
   (records.length?records.map(entry=>'<a class="library-item" href="'+esc(entry.route)+'"><strong>'+esc(workTitle(entry))+'</strong><small>'+esc(entry.s.short)+'</small></a>').join(''):
   '<p>Открытые лабораторные появятся здесь.</p>')+actionLink('Открыть дисциплины','#/subjects','text-link')+'</section></div>';
 }
+function academicRoute(){
+ return !subject||['home','study','subjects','catalog','docs','pilot'].includes(subject)||
+  allSubjects().some(item=>item.id===subject);
+}
 function nav(){
- const academic=subject==='study'||allSubjects().some(s=>s.id===subject);
- const active=academic?'study':subject;
- $('#nav').innerHTML=menu.map(([id,name])=>'<a class="rail-link" '+(id===active?'aria-current="page"':'')+' href="#/'+id+'">'+name+'</a>').join('');
- document.body.classList.toggle('directory-view',!subject||subject==='home');queueMicrotask(()=>{
+ const academic=academicRoute();
+ const active=subject;
+ const navigation=academic?[]:menu.filter(([id])=>id!=='study');
+ $('#nav').innerHTML=navigation.map(([id,name])=>'<a class="rail-link" '+(id===active?'aria-current="page"':'')+' href="#/'+id+'">'+name+'</a>').join('');
+ document.body.classList.toggle('directory-view',subject==='workspace-directory');queueMicrotask(()=>{
   updateConnection();
   const heading=$('#main h1')?.textContent;
   document.title=heading?heading+' · AI SYSTEMS':'AI SYSTEMS';
@@ -112,13 +117,17 @@ function official(e){
 }
 function workTitle(e){return (/^\d/.test(e.n)?'ЛР '+e.n+' · ':'')+e.title}
 function listedWorks(s){
- return entries().filter(e=>e.s.id===s.id&&workFiles(e).length&&!['design:3','std:1.4'].includes(e.s.id+':'+e.n));
+ return entries().filter(e=>e.s.id===s.id&&workFiles(e).length);
 }
 function workFiles(e){
  return ACADEMIC_FILES[e.s.id]?.[e.n]||[];
 }
 function documentButtons(files){
- return files.map(([label,path])=>'<button type="button" class="tool" data-file="'+esc(path)+'">'+esc(label)+'</button>').join('');
+ return files.map(([label,path])=>{
+  const attributes=' class="tool" data-file="'+esc(path)+'"';
+  if(typeof EMBEDDED!=='undefined')return '<button type="button"'+attributes+'>'+esc(label)+'</button>';
+  return '<a'+attributes+' href="./'+esc(path)+'" download="'+esc(FILES[path].name)+'">'+esc(label)+'</a>';
+ }).join('');
 }
 function workDownloads(e){
  const files=workFiles(e);
@@ -133,15 +142,15 @@ function cards(){
  ).join('')+'</div>';
 }
 function overview(){
- return '<div class="page-heading"><h1>ДГТУ</h1></div>'+cards();
+ return '<div class="page-heading"><h1>ДГТУ</h1></div>'+cards()+
+  '<p class="academic-guide"><button type="button" class="tool" data-file="docs/HQV.txt">Скачать HQV</button></p>';
 }
 function pilotPage(){
  return '<section class="page-heading"><h1>AI SYSTEMS на iPhone</h1>'+
   '<p>Откройте нужный раздел или добавьте сайт на экран «Домой» через меню «Поделиться» в Safari.</p></section>'+
   '<nav class="directory-list" aria-label="Быстрый старт">'+
-  mainSections.map(section=>actionLink(section.name,'#/'+section.id,'directory-item')).join('')+
-  '</nav><div class="actions pilot-actions"><button type="button" class="tool" data-file="docs/HQV.txt">Скачать HQV</button>'+
-  actionLink('Все разделы','#/home','text-link')+'</div>';
+  actionLink('Предметы ДГТУ','#/study','directory-item')+
+  '</nav><div class="actions pilot-actions"><button type="button" class="tool" data-file="docs/HQV.txt">Скачать HQV</button></div>';
 }
 function workRows(items,editable=false){
  return items.map(e=>{
@@ -152,8 +161,7 @@ function workRows(items,editable=false){
 }
 function subjectPage(s){
  const works=listedWorks(s);
- const archive=s.id==='server'?'delivery/server/AI_SYSTEMS_SIT.zip':
-  s.id==='iis'?'delivery/iis/AI_SYSTEMS_IIS.zip':s.folder?'exports/'+s.folder+'.zip':null;
+ const archive=['server','std','vmip'].includes(s.id)?(s.id==='server'?'delivery/server/AI_SYSTEMS_SIT.zip':'exports/'+s.folder+'.zip'):null;
  const shared=s.id==='server'?[['Общий отчёт · Word','delivery/server/AI_SYSTEMS_SIT.docx']]:[];
  if(archive)shared.push(['Комплект предмета · ZIP',archive]);
  if(s.id==='pe')shared.push(['Справка ОФП / СМГ','docs/08-physical-education.md']);
@@ -220,7 +228,8 @@ function restore(copy){
 function renderStudio(){
  const C=$('#main');C.onchange=null;
  document.body.classList.toggle('defending',subject==='defense');
- if(!subject||subject==='home')C.innerHTML=workspaceDirectory();
+ if(!subject||subject==='home'||subject==='study')C.innerHTML=overview();
+ else if(subject==='workspace-directory')C.innerHTML=workspaceDirectory();
  else if(subject==='pilot')C.innerHTML=pilotPage();
  else if(subject==='library'){C.innerHTML=libraryPage();C.querySelectorAll('[data-library-case]').forEach(button=>button.onclick=()=>openLibraryCase(button.dataset.libraryCase));}
  else if(subject==='liquidity')liquidityStudio(C);
@@ -233,7 +242,6 @@ function renderStudio(){
  else if(subject==='paper')paperStudio(C);
  else if(subject==='deposits')depositStudio(C);
  else if(subject==='finance')financialStudio(C);
- else if(subject==='study')C.innerHTML=actionLink('← Рабочее пространство','#/home','text-link')+overview();
  else if(subject.startsWith('module-'))C.innerHTML=moduleDirectory(aiDirectory.find(m=>m.id===subject));
  else if(['subjects','catalog','docs'].includes(subject))C.innerHTML='<div class="page-heading"><h1>Предметы</h1></div>'+cards();
  else if(['settings','audit'].includes(subject)){C.innerHTML=submissionPlan();bindPlan()}
@@ -278,6 +286,9 @@ function setupFinder(){
  sections.push({title:'Календарь денег',meta:'BANKFLOW · вклад, облигация, ликвидность',href:'#/liquidity'});
  sections.push({title:'Календарь вкладов',meta:'BANKFLOW · ACT/365 · досрочное закрытие',href:'#/deposits'});
  sections.push({title:'Вклад и облигация',meta:'BANKFLOW · TRADEFLOW · YTM · сравнение вкладов',href:'#/finance'});
+ const academicFiles=[...new Set(Object.values(ACADEMIC_FILES).flatMap(subjectFiles=>
+  Object.values(subjectFiles).flatMap(items=>items.map(([,path])=>path))))];
+ const academicFileSet=new Set(academicFiles);
  const catalog=[...sections,...subjects,...works,...files];
  function group(label,items){
   if(!items.length)return '';
@@ -290,10 +301,12 @@ function setupFinder(){
  }
  function search(){
   const query=normalize(input.value);
-  const cases=liquidityCases().map(entry=>({title:entry.record.title,meta:'Сохранённый сценарий · Календарь денег',caseId:entry.id}));
+  const academic=academicRoute();
+  const available=academic?[...subjects,...works,...files.filter(item=>academicFileSet.has(item.file))]:catalog;
+  const cases=(academic?[]:liquidityCases()).map(entry=>({title:entry.record.title,meta:'Сохранённый сценарий · Календарь денег',caseId:entry.id}));
   if(query){
    const words=query.split(/\s+/);
-   const found=[...cases,...catalog].filter(item=>{
+   const found=[...cases,...available].filter(item=>{
     const text=normalize([item.title,item.meta,item.detail].join(' '));
     return words.every(word=>text.includes(word));
    });
@@ -302,7 +315,7 @@ function setupFinder(){
   }else{
    const activity=activityHistory();
    const recent=activity.map(record=>works.find(w=>w.href===record?.route)).filter(Boolean).slice(0,4);
-   results.innerHTML=group('Сценарии',cases.slice(0,4))+group('Недавние работы',recent)+group('Разделы',sections)+group('Дисциплины',subjects);
+   results.innerHTML=group('Сценарии',cases.slice(0,4))+group('Недавние работы',recent)+group('Разделы',academic?[]:sections)+group('Дисциплины',subjects);
   }
   results.scrollTop=0;
  }

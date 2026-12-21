@@ -1,12 +1,12 @@
 # AI SYSTEMS V5
 
-На главной три направления. ДГТУ ведёт к дисциплинам и работам, брокерка — к учебным брокерским инструментам, банкинг — к расчётам вкладов и платежей.
+Главная открывает восемь предметов ДГТУ. В каждой работе доступны краткое описание, демонстрация и файлы для скачивания. Банкинг и брокерка доступны по отдельным адресам.
 
-- [Открыть AI SYSTEMS](https://vladislavly07.github.io/AI-SYSTEMS/)
-- [Учебный раздел ДГТУ](https://vladislavly07.github.io/AI-SYSTEMS/#/study)
-- [Пилот для iPhone](https://vladislavly07.github.io/AI-SYSTEMS/#/pilot) и [карта сайта HQV](docs/HQV.txt)
+- [Открыть ДГТУ](https://vladislavly07.github.io/AI-SYSTEMS/)
+- [Пилот для iPhone](https://vladislavly07.github.io/AI-SYSTEMS/#/pilot) и [карта HQV](docs/HQV.txt)
+- [Банкинг](https://vladislavly07.github.io/AI-SYSTEMS/#/module-banking) и [брокерка](https://vladislavly07.github.io/AI-SYSTEMS/#/module-brokerage)
 
-Для скачивания откройте предмет, выберите работу и найдите блок «Скачать материалы работы». Материалы привязаны к работам через `src/academic-files.json`. Отдельные документы СИТ извлечены из исходного Word командой `python src/sit_documents.py`.
+Файлы привязаны к работам через `src/academic-files.json`. Для БД и ИСиТ в `src/academic-examples.json` сохранены запросы и вывод из учебных комплектов. Публичные версии учебных данных не содержат полей с именами и датами рождения из файла студентов.
 
 ## Запуск
 

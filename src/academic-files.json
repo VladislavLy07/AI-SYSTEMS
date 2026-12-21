@@ -9,6 +9,76 @@
         "Схема · SQL",
         "database/schema.sql"
       ]
+    ],
+    "Курсовая": [
+      [
+        "Отчёт · Word",
+        "delivery/academic/db/coursework.docx"
+      ],
+      [
+        "База · SQLite",
+        "delivery/academic/db/coursework.sqlite"
+      ],
+      [
+        "Запросы Access и SQLite · ZIP",
+        "delivery/academic/db/coursework-sql.zip"
+      ]
+    ],
+    "9": [
+      [
+        "Публичная копия отчёта · Word",
+        "delivery/academic/db/lr9-public.docx"
+      ],
+      [
+        "Запросы Access и SQLite · ZIP",
+        "delivery/academic/db/lr9-queries.zip"
+      ],
+      [
+        "Результаты без персональных полей · Excel",
+        "delivery/academic/db/lr9-results.xlsx"
+      ]
+    ],
+    "10": [
+      [
+        "Публичная копия отчёта · Word",
+        "delivery/academic/db/lr10-public.docx"
+      ],
+      [
+        "Запросы Access и SQLite · ZIP",
+        "delivery/academic/db/lr10-queries.zip"
+      ],
+      [
+        "Результаты без персональных полей · Excel",
+        "delivery/academic/db/lr10-results.xlsx"
+      ]
+    ],
+    "11": [
+      [
+        "Публичная копия отчёта · Word",
+        "delivery/academic/db/lr11-public.docx"
+      ],
+      [
+        "Запросы Access и SQLite · ZIP",
+        "delivery/academic/db/lr11-queries.zip"
+      ],
+      [
+        "Результаты без персональных полей · Excel",
+        "delivery/academic/db/lr11-results.xlsx"
+      ]
+    ],
+    "12": [
+      [
+        "Публичная копия отчёта · Word",
+        "delivery/academic/db/lr12-public.docx"
+      ],
+      [
+        "Запросы Access и SQLite · ZIP",
+        "delivery/academic/db/lr12-queries.zip"
+      ],
+      [
+        "Результаты без персональных полей · Excel",
+        "delivery/academic/db/lr12-results.xlsx"
+      ]
     ]
   },
   "vmip": {
@@ -27,109 +97,121 @@
     "1": [
       [
         "Отчёт · Word",
-        "delivery/iis/AI_SYSTEMS_IIS.docx"
+        "delivery/academic/iis/lr1.docx"
       ],
       [
         "Ноутбук · IPYNB",
         "modules/03-iis/BANKFLOW_LR1.ipynb"
       ],
       [
-        "Очищенные данные · CSV",
-        "modules/03-iis/requests_clean.csv"
+        "Очищенные данные · Excel",
+        "delivery/academic/iis/lr1-clean.xlsx"
       ],
       [
-        "Комплект · ZIP",
-        "delivery/iis/AI_SYSTEMS_IIS.zip"
+        "Очищенные данные · Excel",
+        "delivery/academic/iis/lr1-clean.xlsx"
+      ],
+      [
+        "Очищенные данные · CSV",
+        "modules/03-iis/requests_clean.csv"
       ]
     ]
   },
   "isit": {
     "1": [
       [
-        "Исходник · SQL",
-        "modules/04-isit/lab01_access.sql"
+        "Публичная копия отчёта · Word",
+        "delivery/academic/isit/lr1-public.docx"
       ],
       [
-        "Сеанс 1 · SQL",
-        "modules/04-isit/lab01_step1_root.sql"
-      ],
-      [
-        "Сеанс 2 · SQL",
-        "modules/04-isit/lab01_step2_admin.sql"
-      ],
-      [
-        "Сеанс 3 · SQL",
-        "modules/04-isit/lab01_step3_cleanup_root.sql"
+        "Запросы MySQL · ZIP",
+        "delivery/academic/isit/lr1-mysql.zip"
       ]
     ],
     "2": [
       [
-        "Исходник · SQL",
-        "modules/04-isit/lab02_employees.sql"
+        "Отчёт · Word",
+        "delivery/academic/isit/lr2.docx"
+      ],
+      [
+        "Запросы MySQL · ZIP",
+        "delivery/academic/isit/lr2-mysql.zip"
       ]
     ],
     "3": [
       [
-        "Исходник · SQL",
-        "modules/04-isit/lab03_queries.sql"
+        "Публичная копия отчёта · Word",
+        "delivery/academic/isit/lr3.docx"
+      ],
+      [
+        "Запросы MySQL · ZIP",
+        "delivery/academic/isit/lr3-mysql.zip"
       ]
     ],
     "КР1": [
       [
-        "Исходник · SQL",
-        "modules/04-isit/mysql_bankflow.sql"
+        "Отчёт · Word",
+        "delivery/academic/isit/kr9.docx"
+      ],
+      [
+        "Запросы MySQL · ZIP",
+        "delivery/academic/isit/kr9-mysql.zip"
       ]
     ]
   },
   "design": {
     "1": [
       [
-        "Общий документ ЛР 1–3 · Word",
-        "delivery/PIS-LR1-3.docx"
-      ],
-      [
-        "Исходный документ · Markdown",
-        "modules/05-design/project.md"
+        "Полный отчёт · Word",
+        "delivery/academic/design/project-report.docx"
       ]
     ],
     "2": [
       [
-        "Общий документ ЛР 1–3 · Word",
-        "delivery/PIS-LR1-3.docx"
-      ],
-      [
-        "Исходный документ · Markdown",
-        "modules/05-design/project.md"
+        "Полный отчёт · Word",
+        "delivery/academic/design/project-report.docx"
       ]
     ],
     "3": [
       [
-        "Общий документ ЛР 1–3 · Word",
-        "delivery/PIS-LR1-3.docx"
-      ],
-      [
-        "Исходный документ · Markdown",
-        "modules/05-design/project.md"
+        "Полный отчёт · Word",
+        "delivery/academic/design/project-report.docx"
       ]
     ],
     "4": [
       [
-        "Отчёт с диаграммами · HTML",
-        "modules/05-design/barashko.html"
+        "Полный отчёт · Word",
+        "delivery/academic/design/project-report.docx"
+      ],
+      [
+        "Редактируемая схема · Draw.io",
+        "delivery/academic/design/model-4.drawio"
       ]
     ],
     "5": [
       [
-        "Отчёт с диаграммами · HTML",
-        "modules/05-design/barashko.html"
+        "Полный отчёт · Word",
+        "delivery/academic/design/project-report.docx"
+      ],
+      [
+        "Редактируемая схема · Draw.io",
+        "delivery/academic/design/model-5.drawio"
       ]
     ]
   },
   "server": {
     "1": [
       [
-        "Отчёт · Word",
+        "Раздел отчёта Гончарова · Word",
         "delivery/server/works/sit-1.docx"
+      ],
+      [
+        "Отчёт Горбанёву · PDF",
+        "delivery/academic/server/gorbanev-report.pdf"
+      ],
+      [
+        "Отчёт Горбанёву · PDF",
+        "delivery/academic/server/gorbanev-report.pdf"
       ],
       [
         "Исходники решений · JS",
@@ -142,8 +224,16 @@
     ],
     "2": [
       [
-        "Отчёт · Word",
+        "Раздел отчёта Гончарова · Word",
         "delivery/server/works/sit-2.docx"
+      ],
+      [
+        "Отчёт Горбанёву · PDF",
+        "delivery/academic/server/gorbanev-report.pdf"
+      ],
+      [
+        "Отчёт Горбанёву · PDF",
+        "delivery/academic/server/gorbanev-report.pdf"
       ],
       [
         "Исходники решений · JS",
@@ -156,8 +246,16 @@
     ],
     "3": [
       [
-        "Отчёт · Word",
+        "Раздел отчёта Гончарова · Word",
         "delivery/server/works/sit-3.docx"
+      ],
+      [
+        "Отчёт Горбанёву · PDF",
+        "delivery/academic/server/gorbanev-report.pdf"
+      ],
+      [
+        "Отчёт Горбанёву · PDF",
+        "delivery/academic/server/gorbanev-report.pdf"
       ],
       [
         "Исходники решений · JS",
@@ -170,8 +268,16 @@
     ],
     "4": [
       [
-        "Отчёт · Word",
+        "Раздел отчёта Гончарова · Word",
         "delivery/server/works/sit-4.docx"
+      ],
+      [
+        "Отчёт Горбанёву · PDF",
+        "delivery/academic/server/gorbanev-report.pdf"
+      ],
+      [
+        "Отчёт Горбанёву · PDF",
+        "delivery/academic/server/gorbanev-report.pdf"
       ],
       [
         "Исходники решений · JS",
@@ -184,8 +290,16 @@
     ],
     "5": [
       [
-        "Отчёт · Word",
+        "Раздел отчёта Гончарова · Word",
         "delivery/server/works/sit-5.docx"
+      ],
+      [
+        "Отчёт Горбанёву · PDF",
+        "delivery/academic/server/gorbanev-report.pdf"
+      ],
+      [
+        "Отчёт Горбанёву · PDF",
+        "delivery/academic/server/gorbanev-report.pdf"
       ],
       [
         "Исходники решений · JS",
@@ -198,8 +312,16 @@
     ],
     "6": [
       [
-        "Отчёт · Word",
+        "Раздел отчёта Гончарова · Word",
         "delivery/server/works/sit-6.docx"
+      ],
+      [
+        "Отчёт Горбанёву · PDF",
+        "delivery/academic/server/gorbanev-report.pdf"
+      ],
+      [
+        "Отчёт Горбанёву · PDF",
+        "delivery/academic/server/gorbanev-report.pdf"
       ],
       [
         "Исходники решений · JS",
@@ -212,8 +334,16 @@
     ],
     "8": [
       [
-        "Отчёт · Word",
+        "Раздел отчёта Гончарова · Word",
         "delivery/server/works/sit-8.docx"
+      ],
+      [
+        "Отчёт Горбанёву · PDF",
+        "delivery/academic/server/gorbanev-report.pdf"
+      ],
+      [
+        "Отчёт Горбанёву · PDF",
+        "delivery/academic/server/gorbanev-report.pdf"
       ],
       [
         "Файловый сервер · CJS",
@@ -226,8 +356,16 @@
     ],
     "9": [
       [
-        "Отчёт · Word",
+        "Раздел отчёта Гончарова · Word",
         "delivery/server/works/sit-9.docx"
+      ],
+      [
+        "Отчёт Горбанёву · PDF",
+        "delivery/academic/server/gorbanev-report.pdf"
+      ],
+      [
+        "Отчёт Горбанёву · PDF",
+        "delivery/academic/server/gorbanev-report.pdf"
       ],
       [
         "Сервер Express · JS",
@@ -240,8 +378,16 @@
     ],
     "10": [
       [
-        "Отчёт · Word",
+        "Раздел отчёта Гончарова · Word",
         "delivery/server/works/sit-10.docx"
+      ],
+      [
+        "Отчёт Горбанёву · PDF",
+        "delivery/academic/server/gorbanev-report.pdf"
+      ],
+      [
+        "Отчёт Горбанёву · PDF",
+        "delivery/academic/server/gorbanev-report.pdf"
       ],
       [
         "Сервер · C++",
@@ -260,6 +406,14 @@
         "modules/07-standards/variant-3.docx"
       ],
       [
+        "График · Excel",
+        "delivery/academic/std/schedule.xlsx"
+      ],
+      [
+        "График · Excel",
+        "delivery/academic/std/schedule.xlsx"
+      ],
+      [
         "Календарные данные · CSV",
         "modules/07-standards/schedule17.csv"
       ]
@@ -270,6 +424,14 @@
         "modules/07-standards/variant-3.docx"
       ],
       [
+        "График · Excel",
+        "delivery/academic/std/schedule.xlsx"
+      ],
+      [
+        "График · Excel",
+        "delivery/academic/std/schedule.xlsx"
+      ],
+      [
         "Календарные данные · CSV",
         "modules/07-standards/schedule17.csv"
       ]
@@ -278,6 +440,14 @@
       [
         "Общий отчёт · Word",
         "modules/07-standards/variant-3.docx"
+      ],
+      [
+        "График · Excel",
+        "delivery/academic/std/schedule.xlsx"
+      ],
+      [
+        "График · Excel",
+        "delivery/academic/std/schedule.xlsx"
       ],
       [
         "Календарные данные · CSV",
