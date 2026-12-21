@@ -131,7 +131,7 @@ function documentButtons(files){
 }
 function workDownloads(e){
  const files=workFiles(e);
- return files.length?'<section class="panel work-downloads"><h2>Скачать материалы работы</h2><div class="actions">'+documentButtons(files)+'</div></section>':'';
+ return files.length?'<section class="panel work-downloads" tabindex="-1"><h2>Скачать материалы работы</h2><div class="actions">'+documentButtons(files)+'</div></section>':'';
 }
 function cards(){
  return '<div class="subject-grid">'+allSubjects().map((s,i)=>

@@ -62,4 +62,39 @@ $('#resetWork').onclick=()=>{if(useServer)return;if(!confirm('Удалить и�
 function routeHash(){return '#/'+(subject||'home')+(subject&& !EXTRA.includes(subject)?'/'+tab+'/'+lab:'')}
 function syncRoute(replace=false){if(location.hash===routeHash())return;try{history[replace?'replaceState':'pushState'](null,'',routeHash())}catch{location.hash=routeHash()}}
 function readRoute(){const [s,t,l]=location.hash.replace(/^#\/?/,'').split('/');subject=SUBJECTS.some(x=>x.id===s)||EXTRA.includes(s)?s:null;tab=['demo','labs','code','deliver'].includes(t)?t:'labs';const n=Number(l);lab=Number.isInteger(n)&&n>=0&&n<(SUBJECTS.find(x=>x.id===subject)?.labs.length||1)?n:0}
-async function initOffline(){if(!('serviceWorker' in navigator)||!['https:','http:'].includes(location.protocol))return;const badge=$('#offlineState');try{await navigator.serviceWorker.register('./sw.js');await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('cache timeout')),10000))]);if(badge)badge.textContent='Офлайн-кэш готов';}catch{if(badge)badge.textContent='Офлайн: скачайте HTML'}}
+async function initOffline(){
+ const worker=navigator.serviceWorker;
+ if(!worker||!['https:','http:'].includes(location.protocol))return;
+ const badge=$('#offlineState');
+ const startedAt=Date.now();
+ let controller=worker.controller;
+ let interacted=false;
+ const markInteraction=()=>{interacted=true;};
+ for(const event of ['pointerdown','keydown','input']){
+  document.addEventListener(event,markInteraction,{once:true,capture:true});
+ }
+ worker.addEventListener('controllerchange',()=>{
+  const next=worker.controller;
+  const updated=controller&&next&&controller!==next;
+  controller=next;
+  if(!updated)return;
+  if(!interacted&&Date.now()-startedAt<8000){
+   location.reload();
+   return;
+  }
+  if(badge){
+   const refresh=document.createElement('button');
+   refresh.type='button';
+   refresh.textContent='Обновить страницу';
+   refresh.onclick=()=>location.reload();
+   badge.replaceChildren('Готова новая версия. ',refresh);
+  }
+ });
+ try{
+  await worker.register('./sw.js',{updateViaCache:'none'});
+  await Promise.race([worker.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('cache timeout')),10000))]);
+  if(badge&&!badge.querySelector('button'))badge.textContent='Офлайн-кэш готов';
+ }catch{
+  if(badge)badge.textContent='Офлайн: скачайте HTML';
+ }
+}

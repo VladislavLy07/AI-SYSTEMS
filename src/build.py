@@ -56,8 +56,22 @@ def compact(value):
 (assets / 'catalog.js').write_text(''.join('const '+key+'='+compact(value)+';\n' for key,value in payload.items()))
 scripts = ['assets/catalog.js','modules/06-server/exercises.js','modules/06-server/lab-solutions.js','src/financial.js','src/deposits.js','src/deposit-studio.js','src/liquidity.js','src/liquidity-studio.js','src/paper.js','src/paper-studio.js','src/quant.js','src/business.js','src/brokerage.js','src/knowledge.js','src/data-quality.js','src/financial-studio.js','src/workspace.js','src/standards.js','src/studio.js','src/laboratory.js','src/app.js']
 styles = ['src/style.css','src/studio.css']
-html = (P/'src/template.html').read_text().replace('__JS__',''.join('<script src="./'+f+'"></script>' for f in scripts)).replace('__CSS__',''.join('<link rel="stylesheet" href="./'+f+'">' for f in styles))
+template = (P/'src/template.html').read_text()
+html = template.replace('__JS__', ''.join('<script src="./'+path+'"></script>' for path in scripts))
+html = html.replace('__CSS__', ''.join('<link rel="stylesheet" href="./'+path+'">' for path in styles))
 (P/'index.html').write_text(html)
+
+def inline_app(code, css):
+    # Protect the raw script element when source examples contain </script>.
+    return template.replace('__CSS__', '<style>'+css+'</style>').replace(
+        '__JS__', '<script>'+code.replace('</script', '<\\/script')+'</script>')
+
+bundle_code = '\n'.join((P/path).read_text() for path in scripts)
+bundle_css = '\n'.join((P/path).read_text() for path in styles)
+# A coherent network entry point even if a previous worker still has index.html
+# and individual scripts in its cache. Source documents remain normal downloads.
+(P/'dgtu.html').write_text(inline_app(bundle_code, bundle_css.replace('../assets/fonts/', './assets/fonts/')))
+
 shell = sorted(set(scripts + styles + list(files) + ['index.html','manifest.webmanifest','kanygin.html','practicum.html','study-downloads.html','interview.html','icon.svg','icon-192.png','icon-512.png']))
 # Existing delivery pages have their own relative assets. Keep the published
 # dependency list explicit and exclude local server tools from this group.
@@ -77,7 +91,7 @@ for subject in register['subjects']:
             if artifact not in files:
                 raise ValueError(f"{work['id']}: missing public artifact {artifact}")
 shell += sorted(f.relative_to(P).as_posix() for f in (assets / 'fonts').glob('*.woff2'))
-(assets / 'public-files.json').write_text(compact(shell))
+(assets / 'public-files.json').write_text(compact(sorted(set(shell) | {'dgtu.html'})))
 worker_template = (P/'src/sw.template.js').read_text()
 digest = hashlib.sha256(worker_template.encode())
 for path in shell:
@@ -93,8 +107,7 @@ parser.add_argument('--standalone', type=Path, metavar='HTML')
 standalone = parser.parse_args().standalone
 if standalone:
     binary = {k:base64.b64encode((P/k).read_bytes()).decode() for k,f in files.items() if f['encoding']=='base64'}
-    code = 'const EMBEDDED='+compact(binary)+';\n'+'\n'.join((P/f).read_text() for f in scripts)
-    portable = (P/'src/template.html').read_text().replace('__CSS__','<style>'+'\n'.join((P/f).read_text() for f in styles)+'</style>').replace('__JS__','<script>'+code.replace('</script', '<\\/script')+'</script>')
+    portable = inline_app('const EMBEDDED='+compact(binary)+';\n'+bundle_code, bundle_css)
     for font in (assets/'fonts').glob('*.woff2'):
         portable = portable.replace('../assets/fonts/'+font.name,'data:font/woff2;base64,'+base64.b64encode(font.read_bytes()).decode())
     standalone.write_text(portable)
