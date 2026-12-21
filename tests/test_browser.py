@@ -11,11 +11,11 @@ with sync_playwright() as w:
  browser=w.chromium.launch(headless=True,executable_path='/usr/bin/chromium',args=['--no-sandbox'])
  page=browser.new_page(viewport={'width':1280,'height':850},accept_downloads=True)
  page.on('pageerror',lambda e:errors.append(str(e)))
- page.goto(os.getenv('AI_SYSTEMS_TEST_URL') or (P/'index.html').as_uri()); page.wait_for_selector('.directory-entry');assert page.locator('.directory-entry').count()==3
+ page.goto(os.getenv('AI_SYSTEMS_TEST_URL') or (P/'index.html').as_uri()); page.wait_for_selector('.subject-card');assert page.locator('.subject-card').count()==8
  assert page.locator('html').get_attribute('data-theme')=='dark';assert not page.locator('#nav').is_visible()
- geometry=page.locator('.directory-entry').first.bounding_box()
+ geometry=page.locator('.subject-card').first.bounding_box()
  page.locator('#shellTheme').click();assert page.locator('html').get_attribute('data-theme')=='light'
- assert page.locator('.directory-entry').first.bounding_box()==geometry
+ assert page.locator('.subject-card').first.bounding_box()==geometry
  assert page.locator('.brand-hex').count()==1
  screenshot(page,'workspace-light.png',full_page=True)
  page.locator('#shellTheme').click();screenshot(page,'workspace-dark.png',full_page=True)
@@ -33,12 +33,12 @@ with sync_playwright() as w:
  expect(page.locator('#matches a').first).to_contain_text('IDEF3')
  page.keyboard.press('Escape')
  page.locator('#brand').click()
- page.locator('.directory-entry').filter(has_text='ДГТУ').click();page.wait_for_selector('.subject-card');assert page.locator('.subject-card').count()==7
+ page.wait_for_selector('.subject-card');assert page.locator('.subject-card').count()==8
  page.locator('.subject-card').first.click()
- assert page.locator('.course-works a').count()==1
+ assert page.locator('.course-works a').count()==6
  page.locator('.course-works a').first.click()
- expect(page.get_by_role('button',name='Запросы · SQL')).to_be_visible()
- page.locator('#brand').click();page.locator('.directory-entry').filter(has_text='ДГТУ').click();page.wait_for_selector('.subject-card')
+ expect(page.get_by_role('link',name='Запросы · SQL')).to_be_visible()
+ page.locator('#brand').click();page.wait_for_selector('.subject-card')
  screenshot(page,'preview.png',full_page=False)
  for s in ['db','vmip','iis','isit','design','server','std']:
   page.evaluate("id=>setRoute(id,'demo',0)",s); page.wait_for_selector('#content .panel');
@@ -54,9 +54,14 @@ with sync_playwright() as w:
   if s=='vmip':assert '112' in page.locator('#calcResult').inner_text();page.locator('#months').fill('1');assert '101' in page.locator('#calcResult').inner_text()
   if s=='iis':assert '361' in page.locator('#content').inner_text();page.locator('#datasetMode').select_option('raw');assert 'Пропуск' in page.locator('#dataset').inner_text();
   if s=='isit':
-   page.locator('#role').select_option('operator');assert 'Запрещено' in page.locator('#rights').inner_text();page.locator('#grantToggle').click();assert page.locator('#rights').inner_text().count('Запрещено')==6
-   for i in range(1,4):page.locator('#labSelect').select_option(str(i));page.wait_for_selector('#isitLab h3')
-   page.locator('#labSelect').select_option('2');page.locator('#queryChoice').select_option('4');assert 'Анна Орлова' in page.locator('#queryResult').inner_text()
+   for i in range(4):
+    page.evaluate("i=>setRoute('isit','demo',i)",i)
+    expect(page.locator('#engineering-query')).to_be_visible()
+    page.locator('.engineering-example summary').click()
+    expect(page.locator('#engineering-sql')).not_to_be_empty()
+   page.evaluate("setRoute('isit','demo',1)")
+   page.locator('#engineering-query').select_option('1')
+   expect(page.locator('#engineering-output')).to_contain_text('35000.00')
   if s=='design':
    for i in range(3):page.locator('#labSelect').select_option(str(i));page.wait_for_selector('#designLab h3')
    for i,count in [(3,5),(4,4)]:

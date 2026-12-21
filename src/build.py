@@ -7,7 +7,7 @@ import runpy
 data["schedule"],data["duration"]=runpy.run_path(str(P/"modules/07-standards/schedule.py"))["write_csv"]()
 files={};
 def add(p,subject):
- k=p.relative_to(P).as_posix();mime=mimetypes.guess_type(p.name)[0] or 'application/octet-stream';b=p.read_bytes(); binary=p.suffix in ['.png','.zip','.sqlite3','.docx','.pdf']; files[k]={'name':p.name,'subject':subject,'mime':mime,'encoding':'base64' if binary else 'text','content':base64.b64encode(b).decode() if binary else b.decode('utf-8')}
+ k=p.relative_to(P).as_posix();mime=mimetypes.guess_type(p.name)[0] or 'application/octet-stream';b=p.read_bytes(); binary=p.suffix in ['.png','.zip','.sqlite3','.sqlite','.accdb','.xlsx','.docx','.pdf']; files[k]={'name':p.name,'subject':subject,'mime':mime,'encoding':'base64' if binary else 'text','content':base64.b64encode(b).decode() if binary else b.decode('utf-8')}
 for s in subjects:
  for p in sorted((P/'modules'/s['folder']).rglob('*')):
   if p.is_file() and '__pycache__' not in p.parts:add(p,s['id'])
@@ -49,7 +49,8 @@ for record in files.values():
     if record['encoding'] == 'base64':
         del record['content']
 register = json.loads((P / 'docs/strategy-v2/08_REQUIREMENTS_REGISTER.json').read_text())
-payload = {'SUBJECTS': subjects, 'DATA': data, 'FILES': files, 'REGISTER': register, 'ACADEMIC_FILES': academic_files}
+payload = {'SUBJECTS': subjects, 'DATA': data, 'FILES': files, 'REGISTER': register, 'ACADEMIC_FILES': academic_files,
+           'ACADEMIC_EXAMPLES': json.loads((P/'src/academic-examples.json').read_text(encoding='utf-8'))}
 def compact(value):
     return json.dumps(value, ensure_ascii=False, separators=(',', ':'))
 (assets / 'catalog.js').write_text(''.join('const '+key+'='+compact(value)+';\n' for key,value in payload.items()))
@@ -57,7 +58,7 @@ scripts = ['assets/catalog.js','modules/06-server/exercises.js','modules/06-serv
 styles = ['src/style.css','src/studio.css']
 html = (P/'src/template.html').read_text().replace('__JS__',''.join('<script src="./'+f+'"></script>' for f in scripts)).replace('__CSS__',''.join('<link rel="stylesheet" href="./'+f+'">' for f in styles))
 (P/'index.html').write_text(html)
-shell = sorted(set(scripts + styles + list(files) + ['index.html','manifest.webmanifest','kanygin.html','practicum.html','interview.html','icon.svg','icon-192.png','icon-512.png']))
+shell = sorted(set(scripts + styles + list(files) + ['index.html','manifest.webmanifest','kanygin.html','practicum.html','study-downloads.html','interview.html','icon.svg','icon-192.png','icon-512.png']))
 # Existing delivery pages have their own relative assets. Keep the published
 # dependency list explicit and exclude local server tools from this group.
 delivery = {

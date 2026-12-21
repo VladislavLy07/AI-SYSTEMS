@@ -330,3 +330,7 @@ pre,.code{max-width:100%;overflow-x:auto;overflow-wrap:normal}
  .core-directory .directory-entry-copy{grid-column:2;grid-row:1}
  .core-directory .directory-entry .route-arrow{grid-column:3}
 }
+.academic-guide{margin-top:20px}
+.engineering-example label{display:grid;gap:6px;max-width:38rem}
+.engineering-example #engineering-output{margin-top:12px}
+.engineering-example pre{max-width:100%;overflow:auto}

@@ -46,13 +46,32 @@ function inputs(C){return [...C.querySelectorAll('input[id],select[id]')].filter
 function readResult(C,e){
  const pick=sel=>{const el=C.querySelector(sel);return (el?.innerText||el?.textContent||'').trim()};
  const primary={db:'#count',vmip:'#calcResult',iis:'.metrics',isit:'#queryResult, #rights, #emp',design:'#nodeDetail',server:'#exResult',std:'#modelValue, .stage-info'};
- return [pick('#apiResult'),pick(primary[e.s.id])||pick('#stdLab h4, #designLab h3, #serverLab h3, h2')||e.title].filter(Boolean).join('\n').slice(0,5000)
+ return [pick('#apiResult'),pick('#engineering-output')||pick(primary[e.s.id])||pick('#stdLab h4, #designLab h3, #serverLab h3, h2')||e.title].filter(Boolean).join('\n').slice(0,5000)
+}
+function engineeringExamples(container, exampleSet){
+ container.innerHTML='<section class="panel engineering-example"><h2>Инженерный пример</h2><p>'+
+  esc(exampleSet.mode)+'</p><label>Запрос <select id="engineering-query"></select></label>'+
+  '<details class="source-view"><summary>Показать SQL</summary><pre class="code" id="engineering-sql"></pre></details>'+
+  '<div id="engineering-output"></div></section>';
+ const selector=container.querySelector('#engineering-query');
+ selector.replaceChildren(...exampleSet.examples.map((item,index)=>
+  new Option((item.title===item.n?item.title:item.n+' · '+item.title),index)));
+ const show=()=>{
+  const example=exampleSet.examples[Number(selector.value)];
+  container.querySelector('#engineering-sql').textContent=example.sql;
+  const output=container.querySelector('#engineering-output');
+  output.innerHTML=example.rows?'<h3>Сохранённый результат</h3>'+
+   table(example.cols,example.rows.slice(0,8))+'<p class="muted">Строк в результате: '+example.rows.length+'</p>':
+   example.output?'<h3>Сохранённый вывод</h3><pre>'+esc(example.output)+'</pre>':'';
+ };
+ selector.onchange=show;
+ show();
 }
 function demo(s){
  const C=$('#content'),e=entries().find(x=>x.s.id===s.id&&x.i===lab);if(!C||!e)return;
  const key=stageKey(s,lab),saved=savedLab(e);workingPlan??=originalPlan();
  const durations=readStore('planDurations',null);if(e.s.id==='std'&&e.i<3&&Array.isArray(durations)&&durations.length===workingPlan.length)durations.forEach((v,i)=>{if(Number.isInteger(v)&&v>0&&v<=365)workingPlan[i].dur=v});
- C.innerHTML='<header class="page-heading lab-heading"><h1>'+esc(workTitle(e))+'</h1></header>'+
+ C.innerHTML='<header class="page-heading lab-heading"><h1>'+esc(workTitle(e))+'</h1><p>'+esc(e.detail)+'</p></header>'+
  '<div class="lab-body"><div id="modelPane"></div>'+workDownloads(e)+
  '<details class="panel lab-result"><summary>Заметка о демонстрации</summary><output id="resultText"></output>'+
  '<label>Мой вывод<textarea id="labNote" rows="3"></textarea></label><div class="actions">'+
@@ -60,7 +79,10 @@ function demo(s){
  '<details class="minor-actions"><summary>Дополнительно</summary><button class="tool" data-op="1">Проверить</button> '+
  '<button class="tool" data-op="4">Сбросить</button></details><p id="labMessage" role="status"></p></details></div>';
 
- const pane=$('#modelPane');legacyDemo(s,pane);bindFiles();enhanceModel(pane,e);$('#labNote').value=saved?.note||'';
+ const pane=$('#modelPane'),examples=ACADEMIC_EXAMPLES[s.id+':'+e.n];
+ if(examples)engineeringExamples(pane,examples);
+ else legacyDemo(s,pane);
+ bindFiles();enhanceModel(pane,e);$('#labNote').value=saved?.note||'';
  const restoreInputs=data=>{for(const el of inputs(pane)){if(!Object.hasOwn(data,el.id))continue;el.value=data[el.id];el.dispatchEvent(new Event(el.tagName==='SELECT'?'change':'input',{bubbles:true}))}};
  if(saved)restoreInputs(saved.inputs);
  const refresh=()=>{if(pane.isConnected)$('#resultText').textContent=readResult(pane,e)};refresh();pane.addEventListener('input',refresh);pane.addEventListener('change',refresh);pane.addEventListener('click',()=>queueMicrotask(()=>{if(pane.isConnected)refresh()}));
