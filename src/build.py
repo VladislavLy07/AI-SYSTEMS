@@ -58,7 +58,7 @@ scripts = ['assets/catalog.js','modules/06-server/exercises.js','modules/06-serv
 styles = ['src/style.css','src/studio.css']
 html = (P/'src/template.html').read_text().replace('__JS__',''.join('<script src="./'+f+'"></script>' for f in scripts)).replace('__CSS__',''.join('<link rel="stylesheet" href="./'+f+'">' for f in styles))
 (P/'index.html').write_text(html)
-shell = sorted(set(scripts + styles + list(files) + ['index.html','manifest.webmanifest','kanygin.html','practicum.html','interview.html','icon.svg','icon-192.png','icon-512.png']))
+shell = sorted(set(scripts + styles + list(files) + ['index.html','manifest.webmanifest','kanygin.html','practicum.html','study-downloads.html','interview.html','icon.svg','icon-192.png','icon-512.png']))
 # Existing delivery pages have their own relative assets. Keep the published
 # dependency list explicit and exclude local server tools from this group.
 delivery = {
