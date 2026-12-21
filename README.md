@@ -3,6 +3,7 @@
 Главная открывает восемь предметов ДГТУ. В каждой работе доступны краткое описание, демонстрация и файлы для скачивания. Банкинг и брокерка доступны по отдельным адресам.
 
 - [Открыть ДГТУ](https://vladislavly07.github.io/AI-SYSTEMS/)
+- [Прямой вход ДГТУ](https://vladislavly07.github.io/AI-SYSTEMS/dgtu.html) загружает интерфейс одной страницей при устаревшем кэше.
 - [Пилот для iPhone](https://vladislavly07.github.io/AI-SYSTEMS/#/pilot) и [карта HQV](docs/HQV.txt)
 - [Банкинг](https://vladislavly07.github.io/AI-SYSTEMS/#/module-banking) и [брокерка](https://vladislavly07.github.io/AI-SYSTEMS/#/module-brokerage)
 

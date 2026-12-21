@@ -71,7 +71,8 @@ function demo(s){
  const C=$('#content'),e=entries().find(x=>x.s.id===s.id&&x.i===lab);if(!C||!e)return;
  const key=stageKey(s,lab),saved=savedLab(e);workingPlan??=originalPlan();
  const durations=readStore('planDurations',null);if(e.s.id==='std'&&e.i<3&&Array.isArray(durations)&&durations.length===workingPlan.length)durations.forEach((v,i)=>{if(Number.isInteger(v)&&v>0&&v<=365)workingPlan[i].dur=v});
- C.innerHTML='<header class="page-heading lab-heading"><h1>'+esc(workTitle(e))+'</h1><p>'+esc(e.detail)+'</p></header>'+
+ C.innerHTML='<header class="page-heading lab-heading"><h1>'+esc(workTitle(e))+'</h1><p>'+esc(e.detail)+'</p>'+
+ (workFiles(e).length?'<button type="button" class="tool jump-to-files">К скачиванию</button>':'')+'</header>'+
  '<div class="lab-body"><div id="modelPane"></div>'+workDownloads(e)+
  '<details class="panel lab-result"><summary>Заметка о демонстрации</summary><output id="resultText"></output>'+
  '<label>Мой вывод<textarea id="labNote" rows="3"></textarea></label><div class="actions">'+
@@ -82,7 +83,14 @@ function demo(s){
  const pane=$('#modelPane'),examples=ACADEMIC_EXAMPLES[s.id+':'+e.n];
  if(examples)engineeringExamples(pane,examples);
  else legacyDemo(s,pane);
- bindFiles();enhanceModel(pane,e);$('#labNote').value=saved?.note||'';
+ bindFiles();
+ const jump=C.querySelector('.jump-to-files');
+ if(jump)jump.onclick=()=>{
+  const files=C.querySelector('.work-downloads');
+  files.focus({preventScroll:true});
+  files.scrollIntoView({block:'start',behavior:'instant'});
+ };
+ enhanceModel(pane,e);$('#labNote').value=saved?.note||'';
  const restoreInputs=data=>{for(const el of inputs(pane)){if(!Object.hasOwn(data,el.id))continue;el.value=data[el.id];el.dispatchEvent(new Event(el.tagName==='SELECT'?'change':'input',{bubbles:true}))}};
  if(saved)restoreInputs(saved.inputs);
  const refresh=()=>{if(pane.isConnected)$('#resultText').textContent=readResult(pane,e)};refresh();pane.addEventListener('input',refresh);pane.addEventListener('change',refresh);pane.addEventListener('click',()=>queueMicrotask(()=>{if(pane.isConnected)refresh()}));
