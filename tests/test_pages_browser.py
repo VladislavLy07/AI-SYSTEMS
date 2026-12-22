@@ -104,7 +104,7 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
             page.locator('.work-downloads [data-file$="lr9-public.docx"]').click()
         assert downloaded.value.path().read_bytes() == (root / 'delivery/academic/db/lr9-public.docx').read_bytes()
         page.locator('#engineering-query').select_option('1')
-        expect(page.locator('#engineering-output')).to_contain_text('Строк в результате')
+        expect(page.locator('#engineering-output')).to_contain_text('Строк: 0')
         page.goto(base + '#/isit/demo/1')
         page.locator('#engineering-query').select_option('1')
         expect(page.locator('#engineering-output')).to_contain_text('35000.00')
