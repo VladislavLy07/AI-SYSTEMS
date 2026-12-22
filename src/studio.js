@@ -131,7 +131,7 @@ function documentButtons(files){
 }
 function workDownloads(e){
  const files=workFiles(e);
- return '<section class="panel work-downloads" tabindex="-1"><h2>Готовые файлы работы</h2><p>Исходные отчёты и материалы сохранены без изменения. Новый результат вычисления выгружается отдельно.</p><div class="actions">'+(files.length?documentButtons(files):'<p class="muted">Готовый исходный файл отсутствует или задание не подтверждено.</p>')+'<button type="button" class="tool" data-live-export>Скачать текущий результат · JSON</button></div></section>';
+ return '<section class="panel work-downloads" tabindex="-1"><h2>Готовые файлы работы</h2><p>Исходные отчёты и материалы сохранены без изменения. Новый результат вычисления выгружается отдельно.</p><div class="actions">'+(files.length?documentButtons(files):'<p class="muted">Готовый исходный файл отсутствует или задание не подтверждено.</p>')+'</div></section>';
 }
 function cards(){
  return '<div class="subject-grid">'+allSubjects().map((s,i)=>

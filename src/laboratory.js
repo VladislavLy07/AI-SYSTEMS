@@ -97,16 +97,77 @@ function academicLive(C,e){
  if(e.s.id==='server'&&['8','9','10'].includes(e.n))C.insertAdjacentHTML('beforeend','<section class="panel"><h3>Тип результата: серверный запуск</h3><p>Браузер не выполняет Node.js, Express или Winsock как локальный сервер. Используйте исходник и протокол ниже; демонстрационный HTTP не считается фактическим запуском.</p></section>');
 }
 
-function engineeringExamples(container, exampleSet,e){
- container.innerHTML='<section class="panel engineering-example"><h2>SQL · задания и результаты</h2><p>'+esc(exampleSet.mode)+'</p><label>Запрос <select id="engineering-query"></select></label><details class="source-view"><summary>Показать SQL</summary><pre class="code" id="engineering-sql"></pre></details><div class="actions"><button class="tool" id="engineering-run">Выполнить в локальной SQLite</button><button class="tool" id="engineering-export">Скачать CSV / TXT</button></div><p id="engineering-status" role="status"></p><div id="engineering-output"></div></section>';
- const selector=container.querySelector('#engineering-query'),output=container.querySelector('#engineering-output'),status=container.querySelector('#engineering-status'),run=container.querySelector('#engineering-run'),exp=container.querySelector('#engineering-export');
- selector.replaceChildren(...exampleSet.examples.map((item,index)=>new Option((item.title===item.n?item.title:item.n+' · '+item.title),index)));
+let academicQuerySupport={};
+function engineeringExamples(container, exampleSet, e){
+ const dialect=e.s.id==='isit'?'MySQL':e.n==='Курсовая'?'SQLite':'Access';
+ container.innerHTML='<section class="panel engineering-example"><h2>Запросы и результаты</h2>'+
+  '<label>Запрос <select id="engineering-query"></select></label>'+
+  '<details class="source-view"><summary>Показать SQL · '+dialect+'</summary><pre class="code" id="engineering-sql"></pre></details>'+
+  '<div class="actions"><button type="button" class="tool" id="engineering-run" hidden>Выполнить в SQLite</button>'+
+  '<button type="button" class="tool" id="engineering-download-sql">Скачать SQL · '+dialect+'</button>'+
+  '<button type="button" class="tool" id="engineering-export">Скачать результат</button></div>'+
+  '<p id="engineering-status" role="status"></p><div id="engineering-output"></div></section>';
+ const selector=container.querySelector('#engineering-query');
+ const output=container.querySelector('#engineering-output');
+ const status=container.querySelector('#engineering-status');
+ const run=container.querySelector('#engineering-run');
+ const exp=container.querySelector('#engineering-export');
+ selector.replaceChildren(...exampleSet.examples.map((item,index)=>
+  new Option(item.title===item.n?item.title:item.n+' · '+item.title,index)));
+ const selected=()=>exampleSet.examples[Number(selector.value)];
+ const filename=()=>[e.s.id,e.n,selected().n].join('-').replace(/[^a-zA-Z0-9._Ѐ-ӿ-]/g,'-');
+ const canRun=()=>e.s.id==='db'&&Boolean(academicQuerySupport[e.n==='Курсовая'?'coursework':'labs']);
  let current,revision=0;
- const paint=(item,label)=>{current=item;status.textContent=label;output.innerHTML=Array.isArray(item.rows)?'<h3>'+esc(label)+'</h3>'+table(item.cols,item.rows)+'<p class="muted">Строк: '+item.rows.length+'</p>':item.output?'<h3>'+esc(label)+'</h3><pre>'+esc(item.output)+'</pre>':'<p>Результат отсутствует</p>';exp.disabled=!Array.isArray(item.rows)&&!item.output};
- const show=()=>{revision++;const item=exampleSet.examples[Number(selector.value)];container.querySelector('#engineering-sql').textContent=item.sql;paint(item,'Сохранённый результат · не новый запуск');run.disabled=e.s.id!=='db'||!server;if(e.s.id==='isit')status.textContent='Сохранённый вывод · для фактического запуска требуется MySQL';else if(!server)status.textContent='Сохранённый результат · запустите backend/server.py для выполнения SQL'};
- const execute=async()=>{if(!server||e.s.id!=='db')return;const token=++revision,index=Number(selector.value);run.disabled=true;status.textContent='Выполнение SQL…';try{const url='/api/academic-query?work='+encodeURIComponent(e.n)+'&index='+index;const response=await fetch(url,{signal:AbortSignal.timeout(10000)});const result=await response.json();if(!response.ok)throw Error(result.error||('HTTP '+response.status));if(token!==revision)return;paint(result,'Выполнено в SQLite · '+result.source)}catch(err){if(token===revision)status.textContent='Новый запуск недоступен: '+err.message+'. Сохранённый результат не изменён.'}finally{if(token===revision)run.disabled=false}};
- selector.onchange=()=>{show();if(server&&e.s.id==='db')execute()};run.onclick=execute;exp.onclick=()=>{const name=e.s.id+'-'+e.n+'-'+selector.value;if(Array.isArray(current.rows))download(name+'.csv',academicCSV(current.cols,current.rows),'text/csv;charset=utf-8');else if(current.output)download(name+'.txt',current.output)};
- show();if(server&&e.s.id==='db')execute();
+ function paint(item,live){
+  current=item;
+  const label=live?'Результат SQLite':'Сохранённый результат';
+  output.innerHTML=Array.isArray(item.rows)
+   ? '<h3>'+label+'</h3>'+table(item.cols,item.rows)+'<p class="muted">Строк: '+item.rows.length+'</p>'
+   : item.output?'<h3>'+label+'</h3><pre>'+esc(item.output)+'</pre>':'<p>Для этого запроса вывод не сохранён.</p>';
+  exp.disabled=!Array.isArray(item.rows)&&!item.output;
+  exp.textContent=Array.isArray(item.rows)?'Скачать CSV':'Скачать вывод · TXT';
+ }
+ function updateRunMode(){
+  run.hidden=!canRun();
+  run.disabled=!canRun();
+  if(e.s.id==='isit')status.textContent='Для выполнения SQL используйте MySQL.';
+  else if(!canRun())status.textContent=e.n==='Курсовая'
+   ? 'Для выполнения запроса запустите локальный сервер.'
+   : 'Для выполнения запроса подключите локальную SQLite-копию через --academic-db.';
+  else status.textContent=dialect==='Access'?'При запуске запрос адаптируется для SQLite.':'';
+ }
+ function show(){
+  revision++;
+  container.querySelector('#engineering-sql').textContent=selected().sql;
+  paint(selected(),false);
+  updateRunMode();
+ }
+ run.onclick=async()=>{
+  if(!canRun())return;
+  const token=++revision;
+  const params=new URLSearchParams({work:e.n,index:selector.value});
+  run.disabled=true;
+  status.textContent='Выполнение SQL…';
+  try{
+   const response=await fetch('./api/academic-query?'+params,{signal:AbortSignal.timeout(10000)});
+   const result=await response.json();
+   if(!response.ok)throw Error(result.error||('HTTP '+response.status));
+   if(token!==revision||!container.isConnected)return;
+   paint(result,true);
+   status.textContent='Источник: '+result.source;
+  }catch(error){
+   if(token===revision)status.textContent='Выполнить SQL не удалось. '+error.message;
+  }finally{if(token===revision)run.disabled=false;}
+ };
+ container.querySelector('#engineering-download-sql').onclick=()=>
+  download(filename()+'-'+dialect.toLowerCase()+'.sql',selected().sql,'text/plain;charset=utf-8');
+ exp.onclick=()=>{
+  if(Array.isArray(current.rows))download(filename()+'.csv',academicCSV(current.cols,current.rows),'text/csv;charset=utf-8');
+  else if(current.output)download(filename()+'.txt',current.output);
+ };
+ selector.onchange=show;
+ container.addEventListener('academic-server-ready',updateRunMode);
+ show();
 }
 function demo(s){
  const C=$('#content'),e=entries().find(x=>x.s.id===s.id&&x.i===lab);if(!C||!e)return;
@@ -125,7 +186,6 @@ function demo(s){
  if(examples)engineeringExamples(pane,examples,e);
  else legacyDemo(s,pane);
  bindFiles();
- const exportResult=C.querySelector('[data-live-export]');if(exportResult)exportResult.onclick=()=>download(s.id+'-'+e.n+'-result.json',JSON.stringify(snapshot(),null,2),'application/json');
  const jump=C.querySelector('.jump-to-files');
  if(jump)jump.onclick=()=>{
   const files=C.querySelector('.work-downloads');

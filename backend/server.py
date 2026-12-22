@@ -103,13 +103,22 @@ class Handler(BaseHTTPRequestHandler):
         if isinstance(body,str):body=body.encode('utf-8')
         self.send_response(code);self.send_header('Content-Type',typ);self.send_header('Content-Length',str(len(body)));self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.end_headers();self.wfile.write(body)
     def json(self,data,code=200):self.send(json.dumps(data,ensure_ascii=False),'application/json; charset=utf-8',code)
+    def academic_capabilities(self):
+        local = self.client_address[0] in ('127.0.0.1','::1')
+        return {
+            'coursework': local and (ROOT/'delivery/academic/db/coursework.sqlite').is_file(),
+            'labs': local and ACADEMIC_DB is not None and ACADEMIC_DB.is_file(),
+        }
     def do_GET(self):
         p=urlparse(self.path)
         try:
             if p.path in STATIC:
                 f=ROOT/STATIC[p.path]
                 if f.is_file():self.send(f.read_bytes(),MIME.get(f.suffix) or mimetypes.guess_type(f.name)[0] or 'application/octet-stream');return
-            elif p.path=='/api/health':self.json({'status':'ok','database':'SQLite','version':'1.2'});return
+            elif p.path=='/api/health':
+                academic = self.academic_capabilities()
+                self.json({'status':'ok','database':'SQLite','version':'1.2','academic':academic})
+                return
             elif p.path=='/api/clients':self.json(get_clients(parse_qs(p.query).get('q',[''])[0]));return
             elif p.path=='/api/requests':self.json(get_requests());return
             elif p.path=='/api/academic-query':
