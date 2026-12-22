@@ -99,11 +99,12 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
             assert page.evaluate("document.querySelector('.layout').scrollWidth <= innerWidth")
         page.goto(base + '#/db/demo/2')
         expect(page.locator('#engineering-output')).to_contain_text('Сохранённый результат')
+        expect(page.get_by_role('button', name='Выполнить в SQLite')).to_be_hidden()
         with page.expect_download() as downloaded:
             page.locator('.work-downloads [data-file$="lr9-public.docx"]').click()
         assert downloaded.value.path().read_bytes() == (root / 'delivery/academic/db/lr9-public.docx').read_bytes()
         page.locator('#engineering-query').select_option('1')
-        expect(page.locator('#engineering-output')).to_contain_text('Строк в результате')
+        expect(page.locator('#engineering-output')).to_contain_text('Строк: 0')
         page.goto(base + '#/isit/demo/1')
         page.locator('#engineering-query').select_option('1')
         expect(page.locator('#engineering-output')).to_contain_text('35000.00')

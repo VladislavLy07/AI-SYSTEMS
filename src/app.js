@@ -65,4 +65,14 @@ $('.skip').onclick=event=>{
 };
 $('#brand').onclick=()=>setRoute(null);$('#brand').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setRoute(null)}};$('#print').onclick=()=>window.print();
 // Do not make any network requests when opening the standalone file.
-initStudio();readRoute();syncRoute(true);render();window.addEventListener('popstate',()=>{readRoute();render()});window.addEventListener('hashchange',()=>{readRoute();render()});if(location.protocol==='http:'||location.protocol==='https:'){if(navigator.onLine&&!location.hostname.endsWith('github.io'))fetch('/api/health',{signal:AbortSignal.timeout(1500)}).then(r=>r.ok?r.json():null).then(r=>{if(r?.database==='SQLite'){server=true;$('#mode').innerHTML='<span class="status-dot"></span> SQLite · локальный сервер';if(subject==='db'&&tab==='demo')demo(SUBJECTS[0]);if(subject==='workspace')workspace()}}).catch(()=>{});initOffline()}
+initStudio();readRoute();syncRoute(true);render();window.addEventListener('popstate',()=>{readRoute();render()});window.addEventListener('hashchange',()=>{readRoute();render()});if(location.protocol==='http:'||location.protocol==='https:'){if(navigator.onLine&&!location.hostname.endsWith('github.io'))fetch('/api/health',{signal:AbortSignal.timeout(1500)}).then(r=>r.ok?r.json():null).then(r=>{if(r?.database==='SQLite'){
+ server=true;
+ academicQuerySupport=r.academic??{};
+ $('#mode').innerHTML='<span class="status-dot"></span> SQLite · локальный сервер';
+ if(subject==='db'&&tab==='demo'){
+  const pane=$('#modelPane');
+  if(pane?.querySelector('#engineering-run'))pane.dispatchEvent(new Event('academic-server-ready'));
+  else demo(SUBJECTS[0]);
+ }
+ if(subject==='workspace')workspace()
+}}).catch(()=>{});initOffline()}
