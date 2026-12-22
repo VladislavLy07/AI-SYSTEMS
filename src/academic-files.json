@@ -192,6 +192,10 @@
       [
         "Описание проекта · Markdown",
         "modules/05-design/project.md"
+      ],
+      [
+        "Полное содержание ЛР № 1 · HTML",
+        "delivery/academic/design/design-lr1.html"
       ]
     ],
     "2": [
@@ -206,6 +210,10 @@
       [
         "Карта обеспечения · SVG",
         "modules/05-design/support-map.svg"
+      ],
+      [
+        "Полное содержание ЛР № 2 · HTML",
+        "delivery/academic/design/design-lr2.html"
       ]
     ],
     "3": [
@@ -216,6 +224,10 @@
       [
         "Техническое задание · Markdown",
         "modules/05-design/project.md"
+      ],
+      [
+        "Полное содержание ЛР № 3 · HTML",
+        "delivery/academic/design/design-lr3.html"
       ]
     ],
     "4": [

@@ -89,7 +89,7 @@ function academicLive(C,e){
   const out=C.querySelector('#academic-live-output'),fields=['academic-base','academic-hazard','academic-extra','academic-tax'].map(k=>C.querySelector('#'+k));fields[3].max=100;
   const run=()=>{if(fields.some(f=>!f.checkValidity()||!Number.isFinite(f.valueAsNumber))){out.textContent='Проверьте параметры';return}const [base,hazard,extra,tax]=fields.map(f=>f.valueAsNumber),gross=base*(100+hazard+extra)/100,withheld=Math.round(gross*tax)/100;out.innerHTML=metrics([['Начислено',money(gross)],['Условный налог',money(withheld)],['К выдаче',money(gross-withheld)]])};fields.forEach(f=>f.addEventListener('input',run));run();
  }
- if(e.s.id==='design')C.insertAdjacentHTML('beforeend','<section class="panel"><h3>Тип результата: проектная документация</h3><p>Для этой работы результат — документ или модель, а не численный расчёт. Исходники и готовый отчёт находятся непосредственно ниже.</p></section>');
+
  if(e.s.id==='server'&&['8','9','10'].includes(e.n))C.insertAdjacentHTML('beforeend','<section class="panel"><h3>Тип результата: серверный запуск</h3><p>Браузер не выполняет Node.js, Express или Winsock как локальный сервер. Используйте исходник и протокол ниже; демонстрационный HTTP не считается фактическим запуском.</p></section>');
 }
 

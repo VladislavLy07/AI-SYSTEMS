@@ -340,3 +340,7 @@ pre,.code{max-width:100%;overflow-x:auto;overflow-wrap:normal}
 .lab-navigation{margin:12px 0 16px}.lab-navigation label{display:block;font-weight:600}.lab-navigation select{display:block;width:100%;margin-top:5px}
 .lab-execution{margin:0 0 16px}.execution-mode{display:block;margin:8px 0;color:var(--ink)}.lab-report{padding:14px;border:1px solid var(--surface-edge);border-radius:8px;margin:12px 0 18px}.lab-report .actions{margin:8px 0}.lab-report .tool{font-weight:650}.course-works li{padding-bottom:10px}.course-works li small{display:block;color:var(--muted)}
 .lab-body{grid-template-columns:minmax(0,1fr)}.lab-body .work-downloads{grid-column:1/-1}.lab-body .lab-result{grid-column:1/-1}.lab-execution pre{max-height:420px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* The work switcher at the top is the only lab selector. */
+#modelPane .control-row:has(> .field > #labSelect){display:none}
+.design-preview{line-height:1.55}.design-preview h2,.design-preview h3,.design-preview h4,.design-preview h5{margin:22px 0 10px}.design-preview p{margin:8px 0}.design-preview figure{margin:18px 0}.design-preview img{display:block;width:auto;max-width:100%;height:auto;margin:auto;background:#fff}.design-preview .table-wrap{margin:14px 0}.design-preview td,.design-preview th{white-space:normal;vertical-align:top}.design-preview th{font-weight:650}.design-preview p{overflow-wrap:anywhere}
