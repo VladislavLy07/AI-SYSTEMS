@@ -115,7 +115,7 @@ function assignmentFor(e){
 function official(e){
  return ['original_laboratory_file','assignment_variant_unknown'].includes(assignmentFor(e)?.assignment_state);
 }
-function workTitle(e){return (/^\d/.test(e.n)?'ЛР '+e.n+' · ':'')+e.title}
+function workTitle(e){return (/^\d/.test(e.n)?'Лабораторная работа № '+e.n+' — ':'')+e.title}
 function listedWorks(s){
  return entries().filter(e=>e.s.id===s.id&&workFiles(e).length);
 }
@@ -130,8 +130,10 @@ function documentButtons(files){
  }).join('');
 }
 function workDownloads(e){
- const files=workFiles(e);
- return '<section class="panel work-downloads" tabindex="-1"><h2>Готовые файлы работы</h2><p>Исходные отчёты и материалы сохранены без изменения. Новый результат вычисления выгружается отдельно.</p><div class="actions">'+(files.length?documentButtons(files):'<p class="muted">Готовый исходный файл отсутствует или задание не подтверждено.</p>')+'</div></section>';
+ const files=workFiles(e),report=files.filter(f=>f[1].endsWith('.docx')),materials=files.filter(f=>!f[1].endsWith('.docx'));
+ return '<section class="panel work-downloads" tabindex="-1"><h2>Отчёт и материалы: '+esc(workTitle(e))+'</h2>'+
+ (report.length?'<div class="lab-report"><strong>Отдельный отчёт этой работы</strong><div class="actions">'+documentButtons(report)+'</div><p class="muted">Готовый документ исходного выполнения. Изменения в расчёте на странице не переписывают этот отчёт.</p></div>':'<p class="muted">Отдельный отчёт Word пока отсутствует.</p>')+
+ (materials.length?'<h3>Исходники и дополнительные материалы</h3><div class="actions">'+documentButtons(materials)+'</div>':'')+'</section>';
 }
 function cards(){
  return '<div class="subject-grid">'+allSubjects().map((s,i)=>
@@ -162,14 +164,14 @@ function workRows(items,editable=false){
 function subjectPage(s){
  const works=listedWorks(s);
  const archive=['server','std','vmip'].includes(s.id)?(s.id==='server'?'delivery/server/AI_SYSTEMS_SIT.zip':'exports/'+s.folder+'.zip'):null;
- const shared=s.id==='server'?[['Общий отчёт · Word','delivery/server/AI_SYSTEMS_SIT.docx']]:[];
+ const shared=s.id==='server'?[['Сводный отчёт Гончарову · Word','delivery/server/AI_SYSTEMS_SIT.docx'],['Сводный отчёт Горбанёву · PDF','delivery/academic/server/gorbanev-report.pdf']]:s.id==='design'?[['Сводный проект · Word','delivery/academic/design/project-report.docx']]:s.id==='std'?[['Методичка и полный вариант · Word','modules/07-standards/variant-3.docx']]:[];
  if(archive)shared.push(['Комплект предмета · ZIP',archive]);
  if(s.id==='pe')shared.push(['Справка ОФП / СМГ','docs/08-physical-education.md']);
  return actionLink('← ДГТУ','#/study','text-link')+
   '<div class="page-heading"><h1>'+esc(s.title)+'</h1><p>'+esc(s.id==='pe'?s.form:s.teacher)+'</p></div>'+
   (works.length?'<ul class="course-works">'+works.map(e=>'<li>'+
-   actionLink(workTitle(e),e.route,'work-description')+'</li>').join('')+'</ul>':'')+
-  '<div class="actions">'+documentButtons(shared)+'</div>';
+   actionLink(workTitle(e),e.route,'work-description')+'<small>'+esc(e.detail)+'</small></li>').join('')+'</ul>':'')+
+  (shared.length?(s.id==='pe'?'<div class="actions">'+documentButtons(shared)+'</div>':'<details class="panel resources"><summary>Общий архив предмета</summary><div class="actions">'+documentButtons(shared)+'</div></details>'):'');
 }
 function submissionPlan(){
  const items=entries(),required=items.filter(official),extra=items.filter(e=>!official(e));

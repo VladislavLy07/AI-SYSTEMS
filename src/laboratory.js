@@ -35,12 +35,8 @@ function enhanceModel(C,e){
  }
  if(e.s.id==='db'&&e.i===0){C.insertAdjacentHTML('beforeend','<section class="panel"><h3>CRUD · локальная учебная таблица</h3><p>Отдельный набор тестовых записей в этом браузере.</p><form id="sampleForm"><label>Название записи<input required maxlength="100" id="sampleName"></label><button class="tool">Сохранить запись</button></form><div id="sampleRows"></div></section>');let editing=null;
  const draw=()=>{const rows=readStore('specimens',[]);$('#sampleRows').innerHTML=rows.map(r=>'<div class="list-item"><span>'+esc(r.name)+'</span><button class="tool" data-edit="'+r.id+'">Изменить</button><button class="tool" data-remove="'+r.id+'">Удалить</button></div>').join('')||'<p class="empty">Добавьте первую запись.</p>';$('#sampleRows').onclick=event=>{const b=event.target;if(b.dataset.edit){editing=+b.dataset.edit;$('#sampleName').value=rows.find(r=>r.id===editing).name}if(b.dataset.remove){writeStore('specimens',rows.filter(r=>r.id!==+b.dataset.remove));editing=null;$('#sampleName').value='';draw()}}};$('#sampleForm').onsubmit=ev=>{ev.preventDefault();const rows=readStore('specimens',[]),name=$('#sampleName').value.trim();if(!name)return;const id=editing??Math.max(0,...rows.map(r=>r.id))+1;writeStore('specimens',[...rows.filter(r=>r.id!==id),{id,name}]);editing=null;ev.target.reset();draw()};draw()}
- if(e.s.id==='server'){C.insertAdjacentHTML('beforeend','<section class="panel"><h3>HTTP / API</h3><div class="model-fields"><label>Режим<select id="apiMode"><option value="demo">Демонстрационный ответ</option><option value="live">Реальный сервер текущего сайта</option></select></label><label>GET<select id="endpoint"><option>/api/health</option><option>/api/clients?q=Орлова</option></select></label></div><button class="tool" id="sendApi">Отправить GET</button><pre class="code" id="apiResult" aria-live="polite"></pre></section>');$('#sendApi').onclick=async()=>{const out=$('#apiResult'),path=$('#endpoint').value;if($('#apiMode').value==='demo'){out.textContent='Демо · 200\n'+JSON.stringify(path.endsWith('health')?{database:'демонстрационный снимок'}:DATA.clients.filter(c=>c.name.includes('Орлова')),null,2);return}out.textContent='Отправка запроса…';try{const r=await fetch(path,{signal:AbortSignal.timeout(6000)});if(!r.ok)throw Error('HTTP '+r.status);out.textContent='HTTP '+r.status+'\n'+JSON.stringify(await r.json(),null,2)}catch(err){out.textContent='Запрос завершился ошибкой: '+err.message+'. Для API запустите backend/server.py.'}}}
- if(e.s.id==='design'&&e.i<3){
- const diagrams={'UML · классы':[['Клиент','Обращение','Исполнитель'],['1 → 0..*','0..* → 1'],['Карточка клиента и поиск','Продукт, приоритет и статус','Назначение сотрудника']],
- 'BPMN · обработка обращения':[['Регистрация','Назначение','Закрытие'],['→','→'],['Оператор создаёт обращение','Менеджер выбирает исполнителя','Исполнитель завершает работу']]};
- C.insertAdjacentHTML('beforeend','<section class="panel"><h3>Схемы BANKFLOW · учебный прототип</h3><select aria-label="Тип схемы" id="diagramType">'+Object.keys(diagrams).map(n=>'<option>'+n+'</option>').join('')+'</select><div id="diagramNodes"></div><p id="nodeDetail"></p>'+actionLink('Открыть реестр обращений','#/workspace','text-link')+'</section>');
- const draw=()=>{const [nodes,edges,details]=diagrams[$('#diagramType').value];$('#diagramNodes').innerHTML=nodes.map((n,i)=>(i?'<small>'+edges[i-1]+'</small>':'')+'<button class="node tool" data-node="'+i+'">'+n+'</button>').join('');$('#nodeDetail').textContent=details[0];$('#diagramNodes').onclick=ev=>{if(ev.target.dataset.node)$('#nodeDetail').textContent=details[+ev.target.dataset.node]}};$('#diagramType').onchange=draw;draw()}
+ if(e.s.id==='server'&&['8','9','10'].includes(e.n)){C.insertAdjacentHTML('beforeend','<section class="panel"><h3>HTTP / API</h3><div class="model-fields"><label>Режим<select id="apiMode"><option value="demo">Демонстрационный ответ</option><option value="live">Реальный сервер текущего сайта</option></select></label><label>GET<select id="endpoint"><option>/api/health</option><option>/api/clients?q=Орлова</option></select></label></div><button class="tool" id="sendApi">Отправить GET</button><pre class="code" id="apiResult" aria-live="polite"></pre></section>');$('#sendApi').onclick=async()=>{const out=$('#apiResult'),path=$('#endpoint').value;if($('#apiMode').value==='demo'){out.textContent='Демо · 200\n'+JSON.stringify(path.endsWith('health')?{database:'демонстрационный снимок'}:DATA.clients.filter(c=>c.name.includes('Орлова')),null,2);return}out.textContent='Отправка запроса…';try{const r=await fetch(path,{signal:AbortSignal.timeout(6000)});if(!r.ok)throw Error('HTTP '+r.status);out.textContent='HTTP '+r.status+'\n'+JSON.stringify(await r.json(),null,2)}catch(err){out.textContent='Запрос завершился ошибкой: '+err.message+'. Для API запустите backend/server.py.'}}}
+
 }
 function inputs(C){return [...C.querySelectorAll('input[id],select[id]')].filter(el=>!['labSelect','stageDays','sampleName'].includes(el.id)&&el.type!=='file')}
 function readResult(C,e){
@@ -102,8 +98,8 @@ function engineeringExamples(container, exampleSet, e){
  const dialect=e.s.id==='isit'?'MySQL':e.n==='Курсовая'?'SQLite':'Access';
  container.innerHTML='<section class="panel engineering-example"><h2>Запросы и результаты</h2>'+
   '<label>Запрос <select id="engineering-query"></select></label>'+
-  '<details class="source-view"><summary>Показать SQL · '+dialect+'</summary><pre class="code" id="engineering-sql"></pre></details>'+
-  '<div class="actions"><button type="button" class="tool" id="engineering-run" hidden>Выполнить в SQLite</button>'+
+  '<details class="source-view" open><summary>Исходный SQL · '+dialect+'</summary><pre class="code" id="engineering-sql"></pre></details>'+
+  '<div class="actions"><button type="button" class="tool" id="engineering-run" disabled>Выполнить в SQLite</button>'+
   '<button type="button" class="tool" id="engineering-download-sql">Скачать SQL · '+dialect+'</button>'+
   '<button type="button" class="tool" id="engineering-export">Скачать результат</button></div>'+
   '<p id="engineering-status" role="status"></p><div id="engineering-output"></div></section>';
@@ -120,7 +116,7 @@ function engineeringExamples(container, exampleSet, e){
  let current,revision=0;
  function paint(item,live){
   current=item;
-  const label=live?'Результат SQLite':'Сохранённый результат';
+  const label=live?'Результат SQLite (новое выполнение)':'Сохранённый результат (не новый запуск)';
   output.innerHTML=Array.isArray(item.rows)
    ? '<h3>'+label+'</h3>'+table(item.cols,item.rows)+'<p class="muted">Строк: '+item.rows.length+'</p>'
    : item.output?'<h3>'+label+'</h3><pre>'+esc(item.output)+'</pre>':'<p>Для этого запроса вывод не сохранён.</p>';
@@ -128,9 +124,9 @@ function engineeringExamples(container, exampleSet, e){
   exp.textContent=Array.isArray(item.rows)?'Скачать CSV':'Скачать вывод · TXT';
  }
  function updateRunMode(){
-  run.hidden=!canRun();
+  run.hidden=e.s.id!=='db';
   run.disabled=!canRun();
-  if(e.s.id==='isit')status.textContent='Для выполнения SQL используйте MySQL.';
+  if(e.s.id==='isit')status.textContent='В браузере показан сохранённый результат. Для фактического выполнения скачайте SQL и запустите в MySQL 8.';
   else if(!canRun())status.textContent=e.n==='Курсовая'
    ? 'Для выполнения запроса запустите локальный сервер.'
    : 'Для выполнения запроса подключите локальную SQLite-копию через --academic-db.';
@@ -169,20 +165,49 @@ function engineeringExamples(container, exampleSet, e){
  container.addEventListener('academic-server-ready',updateRunMode);
  show();
 }
+function labExecution(e,examples){
+ const subject=e.s.id,n=e.n;
+ let mode='Учебная демонстрация',steps='Измените входные данные, если доступны поля, и изучите результат.',code='',source='';
+ if(examples){
+  mode=subject==='isit'?'Сохранённый вывод MySQL · запуск отдельно':'SQL · сохранённый вывод / локальный SQLite';
+  steps=subject==='isit'?'Выберите точный запрос, прочитайте SQL, сравните сохранённый результат. Для фактического выполнения необходим MySQL.':'Выберите запрос. SQL виден сразу. На GitHub Pages результат сохранённый; локальный backend выполняет запрос с подключённой базой.';
+ }else if(subject==='iis'&&n==='1'){
+  mode='Выполняется JavaScript в браузере';steps='Исходные строки → удалить дубли → нормализовать категории → проверить длительность → заполнить медианой → сгруппировать. Измените максимум часов и сравните итог.';code=academicClean.toString();source='modules/03-iis/analysis.py';
+ }else if(subject==='server'&&/^[1-6]$/.test(n)){
+  mode='Выполняется JavaScript в браузере';steps='Введите параметры в редактируемый пример. Ниже доступны все пункты выбранной ЛР: запуск, исходный код и отдельный результат. Автоматический прогон выполняет тот же набор функций.';source='modules/06-server/lab-solutions.js';
+ }else if(subject==='server'){
+  mode='Требуется локальная среда';steps=n==='8'?'Node.js: запустите скачанный lab8.cjs и откройте указанный в исходнике адрес.':n==='9'?'В каталоге modules/06-server выполните npm install и npm start, затем откройте http://127.0.0.1:3000.':'Соберите исходник C++ / Winsock на Windows, затем запустите и проверьте HTTP. Статическая страница не запускает этот сервер.';
+  source=n==='8'?'delivery/server/works/lab8.cjs':n==='9'?'modules/06-server/server.js':'delivery/server/works/lab10.cpp';
+ }else if(subject==='std'&&e.i<3){
+  mode='Выполняется JavaScript в браузере';steps='Выберите этап и измените длительность. Прямой проход рассчитывает ранние даты, обратный — поздние даты и резерв. Таблица и диаграмма обновляются.';code=calculatePlan.toString();source='modules/07-standards/schedule.py';
+ }else if(subject==='std'&&[4,5,6].includes(e.i)){
+  mode='Выполняется JavaScript в браузере';steps='Меняйте параметры в полях. Используются формулы исходного варианта; допущения и постоянные показаны вместе с результатом.';source='modules/07-standards/engineering.md';
+ }else if(subject==='design'||subject==='std'){
+  mode='Проектный документ / модель';steps='Результат — схема, спецификация или техническая документация. Изучите материалы выбранной работы и скачайте её отдельный отчёт. Численный пересчёт здесь не предусмотрен.';
+ }else if(subject==='vmip'&&n==='Демо'){
+  mode='Выполняется JavaScript в браузере';steps='Измените сумму, годовую ставку и срок. Сумма вычисляется по формуле S = P × (1 + r / 1200)^n. Это учебная демонстрация, не подтверждённая ЛР.';source='modules/02-vmip/calculation.py';
+ }else if(subject==='db'&&n==='Демо'){
+  mode='Поиск по снимку / локальный SQLite';steps='Введите запрос и сегмент. На GitHub Pages фильтруются встроенные учебные данные; с backend — выполняется запрос к локальному SQLite.';source='modules/01-databases/queries.sql';
+ }else {mode='Задание требует уточнения';steps='Нет подтверждённого полного задания для этой работы.'}
+ if(source&&!code&&FILES[source]?.encoding==='text')code=FILES[source].content;
+ return '<section class="panel lab-execution"><h2>Как выполняется работа</h2><strong class="execution-mode">'+esc(mode)+'</strong><p>'+esc(steps)+'</p>'+
+ (code?'<details class="source-view"><summary>'+esc(source?'Исходный код и формулы':'Алгоритм выполнения')+'</summary><pre class="code">'+esc(code)+'</pre></details>':'')+'</section>';
+}
 function demo(s){
  const C=$('#content'),e=entries().find(x=>x.s.id===s.id&&x.i===lab);if(!C||!e)return;
- const key=stageKey(s,lab),saved=savedLab(e);workingPlan??=originalPlan();
+ const key=stageKey(s,lab),saved=savedLab(e),examples=ACADEMIC_EXAMPLES[s.id+':'+e.n];workingPlan??=originalPlan();
  const durations=readStore('planDurations',null);if(e.s.id==='std'&&e.i<3&&Array.isArray(durations)&&durations.length===workingPlan.length)durations.forEach((v,i)=>{if(Number.isInteger(v)&&v>0&&v<=365)workingPlan[i].dur=v});
  C.innerHTML='<header class="page-heading lab-heading"><h1>'+esc(workTitle(e))+'</h1><p>'+esc(e.detail)+'</p>'+
  (workFiles(e).length?'<button type="button" class="tool jump-to-files">К скачиванию</button>':'')+'</header>'+
- '<div class="lab-body"><div id="modelPane"></div>'+workDownloads(e)+
+ '<nav class="lab-navigation" aria-label="Выбор лабораторной"><label>Открытая работа <select id="work-nav">'+entries().filter(x=>x.s.id===s.id).map(x=>'<option value="'+esc(x.route)+'" '+(x.i===e.i?'selected':'')+'>'+esc(workTitle(x))+'</option>').join('')+'</select></label></nav>'+labExecution(e,examples)+'<div class="lab-body"><div id="modelPane"></div>'+workDownloads(e)+
  '<details class="panel lab-result"><summary>Заметка о демонстрации</summary><output id="resultText"></output>'+
  '<label>Мой вывод<textarea id="labNote" rows="3"></textarea></label><div class="actions">'+
  '<button class="btn" data-op="2">Сохранить</button><button class="tool" data-op="3">Скачать заметку · JSON</button></div>'+
  '<details class="minor-actions"><summary>Дополнительно</summary><button class="tool" data-op="1">Проверить</button> '+
  '<button class="tool" data-op="4">Сбросить</button></details><p id="labMessage" role="status"></p></details></div>';
 
- const pane=$('#modelPane'),examples=ACADEMIC_EXAMPLES[s.id+':'+e.n];
+ const pane=$('#modelPane');
+ C.querySelector('#work-nav').onchange=ev=>{location.hash=ev.target.value.slice(1)};
  if(examples)engineeringExamples(pane,examples,e);
  else legacyDemo(s,pane);
  bindFiles();

@@ -16,6 +16,9 @@ for p in sorted((P/'database').glob('*.sql')):add(p,'db')
 for name in ['08-physical-education.md', 'HQV.txt', 'ARCHITECTURE.md', 'AUDIT.md']:
  add(P/'docs'/name,'all')
 add(P/'backend/server.py','db')
+# Shared source documents remain available only in the subject archive.
+for path, subject_id in [('delivery/academic/design/project-report.docx','design'),('delivery/academic/server/gorbanev-report.pdf','server')]:
+ if path not in files: add(P/path,subject_id)
 academic_files = json.loads((P/'src/academic-files.json').read_text(encoding='utf-8'))
 for subject_id, works in academic_files.items():
  for artifacts in works.values():

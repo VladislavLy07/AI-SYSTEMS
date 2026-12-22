@@ -91,6 +91,7 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
             expect(links).to_have_count(count)
             subject_files = page.locator('#main [data-file]')
             if subject_files.count():
+                page.locator('#main details.resources summary').click()
                 downloads += check_downloads(subject_files)
             routes = links.evaluate_all('links=>links.map(link=>link.hash)')
             for route in routes:
@@ -99,7 +100,7 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
             assert page.evaluate("document.querySelector('.layout').scrollWidth <= innerWidth")
         page.goto(base + '#/db/demo/2')
         expect(page.locator('#engineering-output')).to_contain_text('Сохранённый результат')
-        expect(page.get_by_role('button', name='Выполнить в SQLite')).to_be_hidden()
+        expect(page.get_by_role('button', name='Выполнить в SQLite')).to_be_disabled()
         with page.expect_download() as downloaded:
             page.locator('.work-downloads [data-file$="lr9-public.docx"]').click()
         assert downloaded.value.path().read_bytes() == (root / 'delivery/academic/db/lr9-public.docx').read_bytes()
@@ -110,14 +111,14 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
         expect(page.locator('#engineering-output')).to_contain_text('35000.00')
         page.goto(base + '#/server/labs/0')
         page.locator('.course-works a').first.click()
-        expect(page.get_by_role('heading', name='ЛР 1 · Условия, строки', exact=True)).to_be_visible()
+        expect(page.get_by_role('heading', name='Лабораторная работа № 1 — Условия, строки', exact=True)).to_be_visible()
         page.get_by_role('button', name='К скачиванию').click()
         expect(page.locator('.work-downloads')).to_be_focused()
         expect(page.locator('.work-downloads a[data-file$="sit-1.docx"]')).to_be_visible()
         assert page.url.endswith('#/server/demo/0')
         page.wait_for_function('window.scrollY > 0 || document.querySelector(".layout").scrollTop > 0')
         page.evaluate("location.hash='#/server/demo/5'")
-        expect(page.get_by_role('heading', name='ЛР 6 · Коллекции', exact=True)).to_be_visible()
+        expect(page.get_by_role('heading', name='Лабораторная работа № 6 — Коллекции', exact=True)).to_be_visible()
         page.wait_for_function('window.scrollY === 0 && document.querySelector(".layout").scrollTop === 0')
         page.locator('.skip').evaluate('link=>link.click()')
         assert page.url.endswith('#/server/demo/5')

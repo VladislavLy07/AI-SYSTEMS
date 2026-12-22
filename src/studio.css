@@ -335,3 +335,8 @@ pre,.code{max-width:100%;overflow-x:auto;overflow-wrap:normal}
 .engineering-example #engineering-output{margin-top:12px}
 .engineering-example pre{max-width:100%;overflow:auto}
 .work-downloads{scroll-margin-top:100px}
+
+/* Each work has its own report and execution disclosure. */
+.lab-navigation{margin:12px 0 16px}.lab-navigation label{display:block;font-weight:600}.lab-navigation select{display:block;width:100%;margin-top:5px}
+.lab-execution{margin:0 0 16px}.execution-mode{display:block;margin:8px 0;color:var(--ink)}.lab-report{padding:14px;border:1px solid var(--surface-edge);border-radius:8px;margin:12px 0 18px}.lab-report .actions{margin:8px 0}.lab-report .tool{font-weight:650}.course-works li{padding-bottom:10px}.course-works li small{display:block;color:var(--muted)}
+.lab-body{grid-template-columns:minmax(0,1fr)}.lab-body .work-downloads{grid-column:1/-1}.lab-body .lab-result{grid-column:1/-1}.lab-execution pre{max-height:420px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
