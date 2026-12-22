@@ -120,7 +120,7 @@ function listedWorks(s){
  return entries().filter(e=>e.s.id===s.id&&workFiles(e).length);
 }
 function workFiles(e){
- return ACADEMIC_FILES[e.s.id]?.[e.n]||[];
+ return (ACADEMIC_FILES[e.s.id]?.[e.n]||[]).filter((x,i,a)=>Object.hasOwn(FILES,x[1])&&a.findIndex(y=>y[1]===x[1])===i);
 }
 function documentButtons(files){
  return files.map(([label,path])=>{
@@ -131,7 +131,7 @@ function documentButtons(files){
 }
 function workDownloads(e){
  const files=workFiles(e);
- return files.length?'<section class="panel work-downloads" tabindex="-1"><h2>Скачать материалы работы</h2><div class="actions">'+documentButtons(files)+'</div></section>':'';
+ return '<section class="panel work-downloads" tabindex="-1"><h2>Готовые файлы работы</h2><p>Исходные отчёты и материалы сохранены без изменения. Новый результат вычисления выгружается отдельно.</p><div class="actions">'+(files.length?documentButtons(files):'<p class="muted">Готовый исходный файл отсутствует или задание не подтверждено.</p>')+'<button type="button" class="tool" data-live-export>Скачать текущий результат · JSON</button></div></section>';
 }
 function cards(){
  return '<div class="subject-grid">'+allSubjects().map((s,i)=>

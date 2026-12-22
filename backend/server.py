@@ -58,6 +58,46 @@ manifest = ROOT/'assets/public-files.json'
 if manifest.is_file():
     STATIC.update({'/'+name:name for name in json.loads(manifest.read_text())})
 MIME={'.html':'text/html; charset=utf-8','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png','.js':'text/javascript; charset=utf-8'}
+
+# Read-only academic query runner: only server-side allowlisted SQL is accepted.
+ACADEMIC_DB=None
+def academic_query(work,index):
+    from datetime import date
+    import re
+    if work not in {'Курсовая','9','10','11','12'}:
+        raise ValueError('Неизвестная лабораторная')
+    examples=json.loads((ROOT/'src/academic-examples.json').read_text(encoding='utf-8'))['db:'+work]['examples']
+    if not 0<=index<len(examples):
+        raise ValueError('Неизвестный запрос')
+    if work=='Курсовая':
+        source=ROOT/'delivery/academic/db/coursework.sqlite'
+        label='штатное расписание'
+    else:
+        if ACADEMIC_DB is None:
+            raise ValueError('Для ЛР 9–12 укажите локальную SQLite-копию учебной базы через --academic-db')
+        source=ACADEMIC_DB
+        label='локальная учебная база; адаптация Access SQL'
+    sql=examples[index]['sql']
+    if work!='Курсовая':
+        sql=sql.replace("LIKE 'И*'","LIKE 'И%'").replace(' & ',' || ')
+        sql=re.sub(r'\bIsNull\s*\(', 'is_missing(',sql,flags=re.I)
+    if not sql.lstrip().upper().startswith('SELECT '):
+        raise ValueError('Разрешены только SELECT из каталога')
+    with sqlite3.connect(source.resolve().as_uri()+'?mode=ro',uri=True,timeout=3) as c:
+        c.execute('PRAGMA query_only=ON')
+        c.create_function('DateSerial',3,lambda y,m,d:date(y,m,d).isoformat())
+        c.create_function('Len',1,lambda s:None if s is None else len(str(s)))
+        c.create_function('UCase',1,lambda s:None if s is None else str(s).upper())
+        c.create_function('Year',1,lambda s:None if s is None else int(str(s)[:4]))
+        c.create_function('Chr',1,chr)
+        c.create_function('is_missing',1,lambda s:int(s is None))
+        c.create_function('IIf',3,lambda cond,a,b:a if cond else b)
+        cur=c.execute(sql)
+        cols=[d[0] for d in cur.description]
+        rows=cur.fetchmany(10001)
+        if len(rows)>10000:raise ValueError('Результат превышает 10000 строк')
+        return {'cols':cols,'rows':rows,'source':label}
+
 class Handler(BaseHTTPRequestHandler):
     def send(self,body,typ,code=200):
         if isinstance(body,str):body=body.encode('utf-8')
@@ -72,6 +112,13 @@ class Handler(BaseHTTPRequestHandler):
             elif p.path=='/api/health':self.json({'status':'ok','database':'SQLite','version':'1.2'});return
             elif p.path=='/api/clients':self.json(get_clients(parse_qs(p.query).get('q',[''])[0]));return
             elif p.path=='/api/requests':self.json(get_requests());return
+            elif p.path=='/api/academic-query':
+                if self.client_address[0] not in ('127.0.0.1','::1'):
+                    self.json({'error':'Локальный доступ только с этого компьютера'},403);return
+                args=parse_qs(p.query)
+                try:self.json(academic_query(args.get('work',[''])[0],int(args.get('index',['-1'])[0])))
+                except (ValueError,sqlite3.Error,OSError) as exc:self.json({'error':str(exc)},400)
+                return
             self.json({'error':'Not found'},404)
         except (OSError,sqlite3.Error):self.json({'error':'Local server error'},500)
     def read_json(self):
@@ -97,14 +144,16 @@ class Handler(BaseHTTPRequestHandler):
         except LookupError:self.json({'error':'Request not found'},404)
         except sqlite3.Error:self.json({'error':'Local database error'},500)
 def main():
-    global DB
+    global DB, ACADEMIC_DB
     parser = argparse.ArgumentParser(description="Start AI SYSTEMS with local SQLite.")
     parser.add_argument('--host', default='127.0.0.1')
     parser.add_argument('--port', type=int, default=8000)
     parser.add_argument('--db', type=Path, default=DB, help='Use a separate SQLite file')
+    parser.add_argument('--academic-db', type=Path, help='Локальная SQLite-копия учебной базы ЛР 9–12 (ISO-даты)')
     parser.add_argument('--open', action='store_true', help='Open the site in the default browser')
     args = parser.parse_args()
     DB = args.db.resolve()
+    ACADEMIC_DB = args.academic_db.resolve() if args.academic_db else None
     try:
         # Bind before touching SQLite or opening the browser.
         with ThreadingHTTPServer((args.host, args.port), Handler) as server:
