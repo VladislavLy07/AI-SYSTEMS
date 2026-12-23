@@ -19,6 +19,9 @@ add(P/'backend/server.py','db')
 # Shared source documents remain available only in the subject archive.
 for path, subject_id in [('delivery/academic/design/project-report.docx','design'),('delivery/academic/server/gorbanev-report.pdf','server')]:
  if path not in files: add(P/path,subject_id)
+# Keep the earlier server sources available separately from the report edition.
+for name in ['delivery/server/works/http.txt','delivery/server/works/lab10.cpp','delivery/server/defense/server.js']:
+ add(P/name,'server')
 academic_files = json.loads((P/'src/academic-files.json').read_text(encoding='utf-8'))
 for subject_id, works in academic_files.items():
  for artifacts in works.values():

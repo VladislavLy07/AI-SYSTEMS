@@ -52,4 +52,17 @@ el('get').onclick=()=>request('GET','/api/requests');el('xml').onclick=()=>reque
 for(const k of ['backend','cpp','n8','net'])el(k).textContent=sources[k];
 el('task9').textContent=originals[6];el('proof').textContent=proof;
 if(typeof privateKit!=='undefined')for(const ext of ['pdf','docx']){let a=document.createElement('a');a.textContent='Отчёт '+ext.toUpperCase();a.href='Report.'+ext;el('docslinks').append(a)}
-select(1);tab(location.hash==='#api'?'api':'js');
+function openSection(){
+ const link=location.hash.slice(1),task=link.match(/^lab-([1-6])-(\d+)$/);
+ if(task){
+  const n=Number(task[1]),i=JS_LABS[n-1].tasks.findIndex(t=>String(t[0])===task[2]);
+  select(n,Math.max(0,i));tab('js');return;
+ }
+ select(1);
+ if(link==='node8'||link==='cpp10'){
+  tab('more');
+  el(link==='node8'?'n8':'cpp').closest('details').open=true;
+ }else tab(['api','docs','more'].includes(link)?link:'js');
+}
+window.addEventListener('hashchange',openSection);
+openSection();

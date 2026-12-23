@@ -1,0 +1,17 @@
+Сохранённые проверки HTTP · ЛР № 9 · 19.12.2026
+3000 / 200 3616 bytes
+3000 /logo.svg 200 734 bytes
+3000 /api/health 200 45 bytes
+3000 /api/requests 201 39 bytes
+3000 /api/requests 200 41 bytes
+3000 /api/requests 400 29 bytes
+3000 /api/requests 400 61 bytes
+3000 /api/requests 400 61 bytes
+3000 /api/requests 400 61 bytes
+3000 /missing 404 35 bytes
+3000 /health.xml 200 38 bytes
+3000 /api/requests/1 200 39 bytes
+3000 /api/requests/99999 404 44 bytes
+3000 /api/requests 413 48 bytes
+3000 /api/requests 400 61 bytes
+3000 /api/requests 415 {"error":"Нужен application/json"}

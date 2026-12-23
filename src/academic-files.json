@@ -266,6 +266,10 @@
         "delivery/server/works/sit-1.docx"
       ],
       [
+        "Горбанёв · ЛР № 1 · PDF",
+        "delivery/academic/server/gorbanev-lr1.pdf"
+      ],
+      [
         "Исходники решений · JS",
         "modules/06-server/lab-solutions.js"
       ],
@@ -278,6 +282,10 @@
       [
         "Скачать отчёт Word — ЛР № 2",
         "delivery/server/works/sit-2.docx"
+      ],
+      [
+        "Горбанёв · ЛР № 2 · PDF",
+        "delivery/academic/server/gorbanev-lr2.pdf"
       ],
       [
         "Исходники решений · JS",
@@ -294,6 +302,10 @@
         "delivery/server/works/sit-3.docx"
       ],
       [
+        "Горбанёв · ЛР № 3 · PDF",
+        "delivery/academic/server/gorbanev-lr3.pdf"
+      ],
+      [
         "Исходники решений · JS",
         "modules/06-server/lab-solutions.js"
       ],
@@ -306,6 +318,10 @@
       [
         "Скачать отчёт Word — ЛР № 4",
         "delivery/server/works/sit-4.docx"
+      ],
+      [
+        "Горбанёв · ЛР № 4 · PDF",
+        "delivery/academic/server/gorbanev-lr4.pdf"
       ],
       [
         "Исходники решений · JS",
@@ -322,6 +338,10 @@
         "delivery/server/works/sit-5.docx"
       ],
       [
+        "Горбанёв · ЛР № 5 · PDF",
+        "delivery/academic/server/gorbanev-lr5.pdf"
+      ],
+      [
         "Исходники решений · JS",
         "modules/06-server/lab-solutions.js"
       ],
@@ -334,6 +354,10 @@
       [
         "Скачать отчёт Word — ЛР № 6",
         "delivery/server/works/sit-6.docx"
+      ],
+      [
+        "Горбанёв · ЛР № 6 · PDF",
+        "delivery/academic/server/gorbanev-lr6.pdf"
       ],
       [
         "Исходники решений · JS",
@@ -350,12 +374,16 @@
         "delivery/server/works/sit-8.docx"
       ],
       [
+        "Горбанёв · ЛР № 8 · PDF",
+        "delivery/academic/server/gorbanev-lr8.pdf"
+      ],
+      [
         "Файловый сервер · CJS",
         "delivery/server/works/lab8.cjs"
       ],
       [
-        "Протокол запуска · TXT",
-        "delivery/server/works/http.txt"
+        "Протокол HTTP · ЛР № 8",
+        "delivery/academic/server/http-8.txt"
       ]
     ],
     "9": [
@@ -364,12 +392,16 @@
         "delivery/server/works/sit-9.docx"
       ],
       [
-        "Сервер Express · JS",
-        "modules/06-server/server.js"
+        "Горбанёв · ЛР № 9 · PDF",
+        "delivery/academic/server/gorbanev-lr9.pdf"
       ],
       [
-        "Протокол запуска · TXT",
-        "delivery/server/works/http.txt"
+        "Проект Express и API · ZIP",
+        "delivery/academic/server/express-lr9.zip"
+      ],
+      [
+        "Протокол HTTP · ЛР № 9",
+        "delivery/academic/server/http-9.txt"
       ]
     ],
     "10": [
@@ -378,12 +410,16 @@
         "delivery/server/works/sit-10.docx"
       ],
       [
-        "Сервер · C++",
-        "delivery/server/works/lab10.cpp"
+        "Горбанёв · ЛР № 10 · PDF",
+        "delivery/academic/server/gorbanev-lr10.pdf"
       ],
       [
-        "Протокол запуска · TXT",
-        "delivery/server/works/http.txt"
+        "Сервер C++17 · исходный код",
+        "delivery/academic/server/socket10.cpp"
+      ],
+      [
+        "Протокол HTTP · ЛР № 10",
+        "delivery/academic/server/http-10.txt"
       ]
     ]
   },

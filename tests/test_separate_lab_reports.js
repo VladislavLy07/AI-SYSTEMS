@@ -6,6 +6,25 @@ const ctx=vm.createContext({console,structuredClone,assert,exists:p=>fs.existsSy
 for(const p of ['assets/catalog.js','modules/06-server/exercises.js','modules/06-server/lab-solutions.js','src/workspace.js','src/studio.js','src/standards.js','src/laboratory.js'])vm.runInContext(source(p),ctx,{filename:p});
 vm.runInContext(source('src/app.js').split("$('.skip').onclick")[0],ctx,{filename:'src/app.js'});
 vm.runInContext(`
+const course=SUBJECTS.find(s=>s.id==='server');
+const page=subjectPage(course);
+assert.ok(page.includes('А. Н. Горбанёв · материалы для защиты'));
+assert.ok(page.includes('Гончаров Денис Сергеевич'));
+const serverLabs=entries().filter(e=>e.s.id==='server');
+assert.equal(serverLabs.length,9);
+for(const e of serverLabs){
+ const paths=workFiles(e).map(x=>x[1]);
+ assert.ok(paths.every(exists));
+ assert.ok(serverCase(e).includes('gorbanev-lr'+e.n+'.pdf'));
+ assert.ok(workDownloads(e).includes('gorbanev-lr'+e.n+'.pdf'));
+ assert.ok(workDownloads(e).includes('sit-'+e.n+'.docx'));
+ assert.ok(!workDownloads(e).includes('gorbanev-report.pdf'));
+ if(Number(e.n)>6){
+  const count=({8:6,9:16,10:3})[e.n];
+  assert.ok(serverEvidence(e.n).includes('проверок — '+count));
+  assert.ok(!serverEvidence(e.n).includes('Орлова'));
+ }
+}
 const reports=new Set();
 for(const e of entries().filter(e=>['design','std'].includes(e.s.id))){
  const report=workFiles(e).filter(x=>x[1].endsWith('.docx'));

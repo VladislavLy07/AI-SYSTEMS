@@ -1,0 +1,7 @@
+Сохранённые проверки HTTP · ЛР № 8 · 19.12.2026
+8088 / 200 575 bytes
+8088 /1.1.html 200 466 bytes
+8088 /1.2.html 200 575 bytes
+8088 /images/drink.jpg 200 914 bytes
+8088 /images/sushi.jpg 200 8544 bytes
+8088 /missing 404 9 bytes

@@ -129,8 +129,9 @@ function documentButtons(files){
  }).join('');
 }
 function workDownloads(e){
- const files=workFiles(e),report=files.filter(f=>f[1].endsWith('.docx')),materials=files.filter(f=>!f[1].endsWith('.docx'));
+ const files=workFiles(e),report=files.filter(f=>f[1].endsWith('.docx')),materials=files.filter(f=>!f[1].endsWith('.docx')&&!(e.s.id==='server'&&f[1].endsWith('.pdf')));
  return '<section class="panel work-downloads" tabindex="-1"><h2>Отчёт и материалы: '+esc(workTitle(e))+'</h2>'+
+ (e.s.id==='server'?'<div class="actions">'+documentButtons(files.filter(f=>f[1].endsWith('.pdf')))+'</div>':'')+
  (report.length?'<div class="lab-report"><strong>Отдельный отчёт этой работы</strong><div class="actions">'+documentButtons(report)+'</div><p class="muted">Готовый документ исходного выполнения. Изменения в расчёте на странице не переписывают этот отчёт.</p></div>':'<p class="muted">Отдельный отчёт Word пока отсутствует.</p>')+
  (materials.length?'<h3>Исходники и дополнительные материалы</h3><div class="actions">'+documentButtons(materials)+'</div>':'')+'</section>';
 }
@@ -185,14 +186,50 @@ function bindWorkMark(C,e){
  };
  accepted.onchange=()=>feedback(put('teacherMarks',{...readStore('teacherMarks',{}),[key]:accepted.checked}));
 }
+const serverCases={
+ '1':['Площадь треугольника по трём сторонам','lab-1-6','3'],
+ '2':['Простые числа от 1 до 100','lab-2-5','4'],
+ '3':['Синус, косинус и тангенс для семи углов','lab-3-2','5'],
+ '4':['Проверка независимости глубокой копии','lab-4-8','6'],
+ '5':['Калькулятор и методы объекта','lab-5-2','7'],
+ '6':['Пять самых популярных языков','lab-6-4','8'],
+ '8':['Статический сервер на порту 8088','node8','9'],
+ '9':['Страница Express и API заявок','api','10–11'],
+ '10':['Обработка HTTP-запроса через TCP','cpp10','12']
+};
+function defenseLink(label,path){
+ if(typeof EMBEDDED!=='undefined')return '';
+ return '<a class="tool" href="./delivery/server/defense/'+esc(path)+'">'+esc(label)+'</a>';
+}
+function serverIntro(){
+ return '<section class="panel server-intro"><h2>А. Н. Горбанёв · материалы для защиты</h2>'+
+ '<p>В ЛР № 1–6 можно запустить 45 основных упражнений и два дополнительных. Для № 8–10 доступны исходники и протоколы 25 HTTP-проверок от 19 декабря 2026 года.</p>'+
+ '<div class="actions">'+defenseLink('Открыть практикум','labs.html')+defenseLink('25 вопросов и сценарий защиты','guide.html')+defenseLink('Результаты испытаний','labs.html#docs')+(typeof EMBEDDED==='undefined'?'<a class="tool" href="./delivery/academic/server/gorbanev-report.pdf" target="_blank" rel="noopener">Открыть полный отчёт · 13 стр.</a>':'')+'</div>'+
+ '<p class="muted">В отчёте нет отдельного условия № 7. Работы № 8 и 10 подготовлены по учебным примерам.</p></section>';
+}
+function serverCase(e){
+ const item=e.s.id==='server'&&serverCases[e.n];if(!item)return '';
+ const [name,anchor,page]=item;
+ const pdf=workFiles(e).find(x=>x[1].endsWith('.pdf'));
+ return '<section class="panel server-example"><h2>А. Н. Горбанёв · ЛР № '+esc(e.n)+'</h2><p>'+esc(name)+' · стр. '+page+' исходного отчёта</p>'+
+ '<div class="actions">'+defenseLink(anchor.startsWith('lab-')?'Открыть задание '+anchor.split('-')[2]+' в практикуме':anchor==='api'?'Открыть страницу Express':'Открыть исходный код','labs.html#'+anchor)+(pdf&&typeof EMBEDDED==='undefined'?'<a class="tool" target="_blank" rel="noopener" href="./'+esc(pdf[1])+'">Посмотреть ЛР № '+esc(e.n)+' · PDF</a>':'')+'</div></section>';
+}
+function serverEvidence(n){
+ const log=FILES['delivery/academic/server/http-'+n+'.txt'].content.trim().split('\n').slice(1);
+ const rows=log.map(line=>{const [port,path,status,...info]=line.split(' ');return [port,path,status,info.join(' ')]});
+ return '<h3>ЛР № '+esc(n)+' · сохранённые результаты HTTP</h3><p>Испытания от 19 декабря 2026 года. Число проверок — '+rows.length+'. Ответы 4xx показывают реакцию на ошибочные запросы.</p>'+
+ table(['Порт','Путь','HTTP','Ответ'],rows)+(n==='9'?'<p>При создании заявки сервер возвращает 201 и адрес ресурса. GET возвращает список заявок. Данные хранятся до перезапуска сервера.</p>':'');
+}
 function subjectPage(s){
+
  const works=listedWorks(s),missing=entries().filter(e=>e.s.id===s.id&&!works.some(w=>w.i===e.i));
  const archive=s.id==='server'?'delivery/server/AI_SYSTEMS_SIT.zip':s.folder?'exports/'+s.folder+'.zip':null;
- const shared=s.id==='server'?[['Сводный отчёт Гончарову · Word','delivery/server/AI_SYSTEMS_SIT.docx'],['Сводный отчёт Горбанёву · PDF','delivery/academic/server/gorbanev-report.pdf']]:s.id==='design'?[['Сводный проект · Word','delivery/academic/design/project-report.docx']]:s.id==='std'?[['Методичка и полный вариант · Word','modules/07-standards/variant-3.docx']]:[];
- if(archive&&Object.hasOwn(FILES,archive))shared.push(['Комплект предмета · ZIP',archive]);
+ const shared=s.id==='server'?[['А. Н. Горбанёв · полный отчёт · 13 стр. · PDF','delivery/academic/server/gorbanev-report.pdf'],['Д. С. Гончаров · сводный отчёт · Word','delivery/server/AI_SYSTEMS_SIT.docx'],['Архивная версия · C++','delivery/server/works/lab10.cpp'],['Архивная версия · HTTP','delivery/server/works/http.txt']]:s.id==='design'?[['Сводный проект · Word','delivery/academic/design/project-report.docx']]:s.id==='std'?[['Методичка и полный вариант · Word','modules/07-standards/variant-3.docx']]:[];
+ if(archive&&Object.hasOwn(FILES,archive))shared.push([s.id==='server'?'Комплект с отчётом Д. С. Гончарову · ZIP':'Комплект предмета · ZIP',archive]);
  if(s.id==='pe')shared.push(['Справка ОФП / СМГ','docs/08-physical-education.md']);
  return actionLink('← ДГТУ','#/study','text-link')+
   '<div class="page-heading"><h1>'+esc(s.title)+'</h1><p>'+esc(s.id==='pe'?s.form:s.teacher)+'</p></div>'+
+  (s.id==='server'?serverIntro():'')+
   (works.length?'<ul class="course-works">'+works.map(e=>'<li>'+
    actionLink(workTitle(e),e.route,'work-description')+'<small>'+esc(e.detail)+'</small><small class="course-status">'+esc(signed(e)?'Принято (личная отметка)':planLabels[mark(e)]||'Не проверено')+'</small></li>').join('')+'</ul>':'')+
   (missing.length?'<details class="panel resources"><summary>Работы и требования к уточнению ('+missing.length+')</summary><ul class="course-works">'+missing.map(e=>'<li>'+actionLink(workTitle(e),e.route,'work-description')+'<small>'+esc(e.detail)+'</small></li>').join('')+'</ul></details>':'')+
@@ -319,12 +356,13 @@ function setupFinder(){
  const dialog=$('#finder'), input=$('#findText'), results=$('#matches');
  const normalize=normalizeFinder;
  const sections=aiDirectory.map(m=>({title:m.name,meta:m.description,href:'#/'+m.id}));
+ sections.push({title:'Горбанёв А. Н. · практикум и отчёты',meta:'СИТ · Серверные интернет-технологии',href:'#/server/labs/0'});
  sections.push({title:'Все модули AI SYSTEMS',meta:'Рабочие разделы системы',href:'#/workspace-directory'},{title:'План сдачи',meta:'Личные статусы и резервная копия данных',href:'#/audit'},{title:'Режим защиты',meta:'Презентация лабораторной',href:'#/defense'});
  for(const module of aiDirectory)for(const item of module.items||[]){const [title,href,meta]=item;if(href)sections.push({title,meta,href})}
  sections.push({title:'Пилот для iPhone',meta:'Быстрый старт и HQV',href:'#/pilot'});
  sections.push({title:'Мои материалы',meta:'Сохранённые сценарии и недавние работы',href:'#/library'});
  const subjects=allSubjects().map(s=>({title:s.title,meta:s.id==='pe'?'Справка · '+s.form:s.teacher+' · '+s.form,href:routeFor(s)}));
- const works=entries().map(e=>({title:workTitle(e),meta:e.s.title,href:e.route,detail:e.detail,labNumber:e.n,alias:[e.s.short,subjectInitials[SUBJECTS.indexOf(e.s)],e.s.teacher,e.s.id].join(" ")}));
+ const works=entries().map(e=>({title:workTitle(e),meta:e.s.title,href:e.route,detail:e.detail,labNumber:e.n,alias:[e.s.short,e.s.id==='server'?'СИТ '+serverCases[e.n]?.[0]:'',subjectInitials[SUBJECTS.indexOf(e.s)],e.s.teacher,e.s.id].join(" ")}));
  const files=Object.keys(FILES).filter(file=>file.startsWith('modules/')||file.startsWith('delivery/')||file.startsWith('exports/')).map(file=>({title:FILES[file].name,meta:'Скачать · '+file,file}));
 
  sections.push({title:'Экономика брокерского бизнеса',meta:'TRADEFLOW · приток, отток и комиссии',href:'#/brokerage'});
