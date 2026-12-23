@@ -298,9 +298,16 @@ function openLibraryCase(id){
  selectedLiquidityCase=id;
  setRoute('liquidity');
 }
+function normalizeFinder(text){return String(text??'').toLocaleLowerCase('ru').replaceAll('ё','е').replace(/лабораторная\s+работа/g,'лр').replace(/лр(?=\d)/g,'лр ').replace(/№/g,' ').replace(/\s+/g,' ').trim()}
+function finderMatches(query,text){
+ const words=normalizeFinder(query).split(/\s+/),haystack=normalizeFinder(text);
+ return words.every(word=>/^\d+(?:\.\d+)*$/.test(word)
+  ?new RegExp('(^|[^0-9])'+word.replaceAll('.','\\.')+'(?![0-9])').test(haystack)
+  :haystack.includes(word));
+}
 function setupFinder(){
  const dialog=$('#finder'), input=$('#findText'), results=$('#matches');
- const normalize=text=>String(text??'').toLocaleLowerCase('ru').replaceAll('ё','е').replace(/лабораторная\s+работа/g,'лр').replace(/лр(?=\d)/g,'лр ').replace(/№/g,' ').replace(/\s+/g,' ').trim();
+ const normalize=normalizeFinder;
  const sections=aiDirectory.map(m=>({title:m.name,meta:m.description,href:'#/'+m.id}));
  sections.push({title:'Все модули AI SYSTEMS',meta:'Рабочие разделы системы',href:'#/workspace-directory'},{title:'План сдачи',meta:'Личные статусы и резервная копия данных',href:'#/audit'},{title:'Режим защиты',meta:'Презентация лабораторной',href:'#/defense'});
  for(const module of aiDirectory)for(const item of module.items||[]){const [title,href,meta]=item;if(href)sections.push({title,meta,href})}
@@ -332,12 +339,8 @@ function setupFinder(){
   const available=catalog;
   const cases=liquidityCases().map(entry=>({title:entry.record.title,meta:'Сохранённый сценарий · Календарь денег',caseId:entry.id}));
   if(query){
-   const words=query.split(/\s+/);
-   const found=[...cases,...available].filter(item=>{
-    const text=normalize([item.title,item.meta,item.detail].join(' '));
-    return words.every(word=>text.includes(word));
-   });
-   found.sort((a,b)=>Number(normalize(b.title).includes(query))-Number(normalize(a.title).includes(query)));
+   const found=[...cases,...available].filter(item=>finderMatches(query,[item.title,item.meta,item.detail].join(' ')));
+   found.sort((a,b)=>Number(finderMatches(query,b.title))-Number(finderMatches(query,a.title)));
    results.innerHTML=group('Найдено · '+found.length+(found.length>60?' (первые 60)':''),found.slice(0,60))||'<p class="empty">Нет совпадений. Попробуйте название предмета или номер работы.</p>';
   }else{
    const activity=activityHistory();

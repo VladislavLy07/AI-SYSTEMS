@@ -45,6 +45,10 @@ vm.runInContext(read('src/app.js').split("$('.skip').onclick")[0],ctx,{filename:
   await ensureFileContent('modules/07-standards/solutions.json');
   assert.equal(stdBook(),stdBook());
   assert.ok(['1.1','1.2','1.3','1.4','2.1','2.2','2.3','3'].every(n=>Object.hasOwn(stdBook(),n)));
+  assert.ok(finderMatches('ЛР № 1','Лабораторная работа № 1 — Предметная область'));
+  assert.ok(finderMatches('ЛР 1','Лабораторная работа № 1.1 — Диаграмма Ганта'));
+  assert.ok(!finderMatches('ЛР 1','Лабораторная работа № 10 — C++'));
+  assert.ok(!finderMatches('ЛР 1.1','Лабораторная работа № 1.12'));
   assert.ok(workspaceDirectory().includes('Psychometric Intelligence'));
   assert.ok(workspaceDirectory().includes('CRM Intelligence'));
   const e=entries().find(e=>e.s.id==='design');
