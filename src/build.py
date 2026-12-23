@@ -56,7 +56,28 @@ payload = {'SUBJECTS': subjects, 'DATA': data, 'FILES': files, 'REGISTER': regis
            'ACADEMIC_EXAMPLES': json.loads((P/'src/academic-examples.json').read_text(encoding='utf-8'))}
 def compact(value):
     return json.dumps(value, ensure_ascii=False, separators=(',', ':'))
-(assets / 'catalog.js').write_text(''.join('const '+key+'='+compact(value)+';\n' for key,value in payload.items()))
+def catalog_text(records):
+    return ''.join('const '+key+'='+compact(value)+';\n' for key,value in records.items())
+
+# The self-contained export retains every text asset. The web entry points
+# initially carry metadata and small snippets only; heavy source material is
+# loaded as a versioned script on demand (works on file:// as well as HTTPS).
+full_catalog = catalog_text(payload)
+deferred_paths = []
+content_dir = assets / 'content'
+content_dir.mkdir(exist_ok=True)
+for path, record in files.items():
+    text = record.get('content')
+    if record['encoding'] != 'text' or text is None or len(text.encode('utf-8')) < 40000:
+        continue
+    digest = hashlib.sha256((path+'\0'+text).encode('utf-8')).hexdigest()[:16]
+    chunk = content_dir / (record['subject']+'-'+digest+'.js')
+    relative = chunk.relative_to(P).as_posix()
+    chunk.write_text('Object.assign(FILES['+compact(path)+'],{content:'+compact(text)+'});\n',encoding='utf-8')
+    record.pop('content')
+    record['deferred'] = relative
+    deferred_paths.append(relative)
+(assets / 'catalog.js').write_text(catalog_text(payload),encoding='utf-8')
 scripts = ['assets/catalog.js','modules/06-server/exercises.js','modules/06-server/lab-solutions.js','src/financial.js','src/deposits.js','src/deposit-studio.js','src/liquidity.js','src/liquidity-studio.js','src/paper.js','src/paper-studio.js','src/quant.js','src/business.js','src/brokerage.js','src/knowledge.js','src/data-quality.js','src/financial-studio.js','src/workspace.js','src/standards.js','src/studio.js','src/laboratory.js','src/app.js']
 styles = ['src/style.css','src/studio.css']
 template = (P/'src/template.html').read_text()
@@ -75,7 +96,7 @@ bundle_css = '\n'.join((P/path).read_text() for path in styles)
 # and individual scripts in its cache. Source documents remain normal downloads.
 (P/'dgtu.html').write_text(inline_app(bundle_code, bundle_css.replace('../assets/fonts/', './assets/fonts/')))
 
-shell = sorted(set(scripts + styles + list(files) + ['index.html','manifest.webmanifest','kanygin.html','practicum.html','study-downloads.html','interview.html','icon.svg','icon-192.png','icon-512.png']))
+shell = sorted(set(scripts + styles + list(files) + deferred_paths + ['index.html','manifest.webmanifest','kanygin.html','practicum.html','study-downloads.html','interview.html','icon.svg','icon-192.png','icon-512.png']))
 # Existing delivery pages have their own relative assets. Keep the published
 # dependency list explicit and exclude local server tools from this group.
 delivery = {
@@ -110,7 +131,8 @@ parser.add_argument('--standalone', type=Path, metavar='HTML')
 standalone = parser.parse_args().standalone
 if standalone:
     binary = {k:base64.b64encode((P/k).read_bytes()).decode() for k,f in files.items() if f['encoding']=='base64'}
-    portable = inline_app('const EMBEDDED='+compact(binary)+';\n'+bundle_code, bundle_css)
+    full_code = full_catalog+'\n'+'\n'.join((P/path).read_text() for path in scripts[1:])
+    portable = inline_app('const EMBEDDED='+compact(binary)+';\n'+full_code, bundle_css)
     for font in (assets/'fonts').glob('*.woff2'):
         portable = portable.replace('../assets/fonts/'+font.name,'data:font/woff2;base64,'+base64.b64encode(font.read_bytes()).decode())
     standalone.write_text(portable)

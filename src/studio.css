@@ -344,3 +344,19 @@ pre,.code{max-width:100%;overflow-x:auto;overflow-wrap:normal}
 /* The work switcher at the top is the only lab selector. */
 #modelPane .control-row:has(> .field > #labSelect){display:none}
 .design-preview{line-height:1.55}.design-preview h2,.design-preview h3,.design-preview h4,.design-preview h5{margin:22px 0 10px}.design-preview p{margin:8px 0}.design-preview figure{margin:18px 0}.design-preview img{display:block;width:auto;max-width:100%;height:auto;margin:auto;background:#fff}.design-preview .table-wrap{margin:14px 0}.design-preview td,.design-preview th{white-space:normal;vertical-align:top}.design-preview th{font-weight:650}.design-preview p{overflow-wrap:anywhere}
+
+/* Unified navigation remains reachable from any academic or business screen. */
+.simple-head #nav{display:flex;gap:clamp(10px,2vw,24px);align-items:center}
+.directory-view .simple-head #nav{display:flex}
+.simple-head #nav .rail-link{white-space:nowrap;min-width:0}
+.study-dashboard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0 24px}
+.study-dashboard .panel{margin:0;padding:16px}.study-quick p{margin:8px 0 12px;color:var(--muted)}
+.course-works .course-status{font-size:12px;margin:6px 0 0;font-weight:600}
+.lab-navigation{display:flex;align-items:end;gap:12px}.lab-navigation>label{flex:1;min-width:0}
+.lab-neighbours{display:flex;gap:6px;flex-wrap:wrap}.lab-neighbours .tool{white-space:nowrap}
+.lab-progress{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 0;margin:0 0 16px;border-bottom:1px solid var(--surface-edge)}
+.lab-progress>label:first-child{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.lab-progress select{min-width:130px}.lab-progress-message{color:var(--muted)}
+.lab-result[hidden]{display:none!important}
+@media(max-width:760px){.simple-head>div,.directory-view .simple-head>div{flex-wrap:wrap;gap:8px}.simple-head #nav,.directory-view .simple-head #nav{order:3;flex:0 0 100%;justify-content:space-between;gap:5px}.simple-head #nav .rail-link{min-height:38px;padding:8px 0;font-size:13px}.study-dashboard{grid-template-columns:1fr;gap:8px}.lab-navigation{align-items:stretch;flex-direction:column;gap:8px}.lab-neighbours{justify-content:space-between}.lab-progress{align-items:flex-start}}
+@media print{.lab-navigation,.lab-progress,.study-dashboard{display:none!important}}

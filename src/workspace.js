@@ -1,8 +1,14 @@
 // BANKFLOW v1.1: shared operational workspace and personal submission tracking.
 const STORE='bankflow:v1.1:';
-let volatileStore={};
-function readStore(key,fallback){try{let v=localStorage.getItem(STORE+key);return v===null?(volatileStore[key]??fallback):JSON.parse(v)}catch{return volatileStore[key]??fallback}}
-function writeStore(key,value){volatileStore[key]=value;try{localStorage.setItem(STORE+key,JSON.stringify(value));return true}catch{return false}}
+const volatileStore=Object.create(null),pendingWrites=new Set();
+function readStore(key,fallback){
+ if(pendingWrites.has(key))return volatileStore[key];
+ try{const raw=localStorage.getItem(STORE+key);if(raw===null){delete volatileStore[key];return fallback}const value=JSON.parse(raw);volatileStore[key]=value;return value}catch{return Object.hasOwn(volatileStore,key)?volatileStore[key]:fallback}
+}
+function writeStore(key,value){
+ volatileStore[key]=value;
+ try{localStorage.setItem(STORE+key,JSON.stringify(value));pendingWrites.delete(key);return true}catch{pendingWrites.add(key);return false}
+}
 const STAGES=['Не проверено','В работе','Готово к показу','Передано','Принято'];
 const progress=()=>readStore('progress',{});
 const stageKey=(s,i)=>s.id+':'+s.labs[i][0]+':'+i;
@@ -92,9 +98,10 @@ async function initOffline(){
  });
  try{
   await worker.register('./sw.js',{updateViaCache:'none'});
-  await Promise.race([worker.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('cache timeout')),10000))]);
+  if(badge&&!worker.controller)badge.textContent='Подготовка офлайн-кэша…';
+  await worker.ready;
   if(badge&&!badge.querySelector('button'))badge.textContent='Офлайн-кэш готов';
  }catch{
-  if(badge)badge.textContent='Офлайн: скачайте HTML';
+  if(badge)badge.textContent='Офлайн-кэш недоступен';
  }
 }

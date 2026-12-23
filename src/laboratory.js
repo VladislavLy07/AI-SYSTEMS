@@ -3,7 +3,7 @@ const stagesOfDefense=['Цель работы','Постановка задач�
 const savedLab=e=>readStore('experiments',{})[stageKey(e.s,e.i)];
 function description(e){
  const work=assignmentFor(e);
- const book=e.s.id==='std'?stdBook()[e.n]:null;
+ const book=e.s.id==='std'&&sourceReady('modules/07-standards/solutions.json')?stdBook()[e.n]:null;
  return {
   source:work?.source||e.s.source, input:e.s.lead, goal:book?.[0]?.text||e.title, task:e.detail,
   variant:e.s.id==='std'?'В примере используется вариант № 3.':'См. исходное задание'
@@ -193,13 +193,18 @@ function labExecution(e,examples){
  return '<section class="panel lab-execution"><h2>Как выполняется работа</h2><strong class="execution-mode">'+esc(mode)+'</strong><p>'+esc(steps)+'</p>'+
  (code?'<details class="source-view"><summary>'+esc(source?'Исходный код и формулы':'Алгоритм выполнения')+'</summary><pre class="code">'+esc(code)+'</pre></details>':'')+'</section>';
 }
+let labObserver=null;
+function disposeLabObserver(){if(labObserver){labObserver.disconnect();labObserver=null}}
 function demo(s){
+ disposeLabObserver();
  const C=$('#content'),e=entries().find(x=>x.s.id===s.id&&x.i===lab);if(!C||!e)return;
  const key=stageKey(s,lab),saved=savedLab(e),examples=ACADEMIC_EXAMPLES[s.id+':'+e.n];workingPlan??=originalPlan();
+ const related=entries().filter(x=>x.s.id===s.id),at=related.findIndex(x=>x.i===e.i);
+ const needed=s.id==='std'?'modules/07-standards/solutions.json':s.id==='design'&&e.i<3?'delivery/academic/design/design-lr'+e.n+'.html':null;
  const durations=readStore('planDurations',null);if(e.s.id==='std'&&e.i<3&&Array.isArray(durations)&&durations.length===workingPlan.length)durations.forEach((v,i)=>{if(Number.isInteger(v)&&v>0&&v<=365)workingPlan[i].dur=v});
  C.innerHTML='<header class="page-heading lab-heading"><h1>'+esc(workTitle(e))+'</h1><p>'+esc(e.detail)+'</p>'+
  (workFiles(e).length?'<button type="button" class="tool jump-to-files">К скачиванию</button>':'')+'</header>'+
- '<nav class="lab-navigation" aria-label="Выбор лабораторной"><label>Открытая работа <select id="work-nav">'+entries().filter(x=>x.s.id===s.id).map(x=>'<option value="'+esc(x.route)+'" '+(x.i===e.i?'selected':'')+'>'+esc(workTitle(x))+'</option>').join('')+'</select></label></nav>'+labExecution(e,examples)+'<div class="lab-body"><div id="modelPane"></div>'+workDownloads(e)+
+ '<nav class="lab-navigation" aria-label="Выбор лабораторной"><label>Открытая работа <select id="work-nav">'+related.map(x=>'<option value="'+esc(x.route)+'" '+(x.i===e.i?'selected':'')+'>'+esc(workTitle(x))+'</option>').join('')+'</select></label><div class="lab-neighbours">'+(at>0?actionLink('← Предыдущая',related[at-1].route,'tool'):'')+(at+1<related.length?actionLink('Следующая →',related[at+1].route,'tool'):'')+'</div></nav>'+workMarkControls(e)+labExecution(e,examples)+'<div class="lab-body"><div id="modelPane"></div>'+workDownloads(e)+
  '<details class="panel lab-result"><summary>Заметка о демонстрации</summary><output id="resultText"></output>'+
  '<label>Мой вывод<textarea id="labNote" rows="3"></textarea></label><div class="actions">'+
  '<button class="btn" data-op="2">Сохранить</button><button class="tool" data-op="3">Скачать заметку · JSON</button></div>'+
@@ -208,20 +213,32 @@ function demo(s){
 
  const pane=$('#modelPane');
  C.querySelector('#work-nav').onchange=ev=>{location.hash=ev.target.value.slice(1)};
- if(examples)engineeringExamples(pane,examples,e);
- else legacyDemo(s,pane);
- bindFiles();
+ bindWorkMark(C,e);bindFiles();
  const jump=C.querySelector('.jump-to-files');
  if(jump)jump.onclick=()=>{
   const files=C.querySelector('.work-downloads');
   files.focus({preventScroll:true});
   files.scrollIntoView({block:'start',behavior:'instant'});
  };
+ if(needed&&FILES[needed]?.deferred&&!sourceReady(needed)){
+  // All downloads and navigation stay usable while the material is loaded.
+  const note=C.querySelector('.lab-result');note.hidden=true;
+  const alive=()=>C.isConnected&&C.querySelector('#modelPane')===pane;
+  function showError(error){if(!alive())return;pane.innerHTML='<section class="panel"><h2>Материал не загрузился</h2><p>'+esc(error.message)+'</p><button class="tool" id="retryContent">Повторить загрузку</button></section>';pane.querySelector('#retryContent').onclick=load}
+  function load(){
+   pane.innerHTML='<section class="panel" role="status" aria-busy="true"><h2>Загрузка материалов выбранной работы…</h2><p>Отчёт и файлы доступны ниже.</p></section>';
+   ensureFileContent(needed).then(()=>{if(alive()){try{demo(s)}catch(error){const current=C.querySelector('#modelPane');if(current)current.innerHTML='<section class="panel"><h2>Не удалось открыть модель</h2><p>'+esc(error.message)+'</p></section>'}}},showError);
+  }
+  load();return;
+ }
+ if(examples)engineeringExamples(pane,examples,e);
+ else legacyDemo(s,pane);
+ bindFiles();
  enhanceModel(pane,e);academicLive(pane,e);$('#labNote').value=saved?.note||'';
  const restoreInputs=data=>{for(const el of inputs(pane)){if(!Object.hasOwn(data,el.id))continue;el.value=data[el.id];el.dispatchEvent(new Event(el.tagName==='SELECT'?'change':'input',{bubbles:true}))}};
- if(saved)restoreInputs(saved.inputs);
+ if(saved){restoreInputs(saved.inputs||{});pane.querySelector('#runExercise')?.click()}
  const refresh=()=>{if(pane.isConnected)$('#resultText').textContent=readResult(pane,e)};refresh();pane.addEventListener('input',refresh);pane.addEventListener('change',refresh);pane.addEventListener('click',()=>queueMicrotask(()=>{if(pane.isConnected)refresh()}));
- const observer=new MutationObserver(()=>{if(pane.isConnected)refresh();else observer.disconnect()});observer.observe(pane,{childList:true,subtree:true,characterData:true});
+ labObserver=new MutationObserver(()=>{if(pane.isConnected)refresh();else disposeLabObserver()});labObserver.observe(pane,{childList:true,subtree:true,characterData:true});
  function snapshot(){return {route:e.route,title:e.title,inputs:Object.fromEntries(inputs(pane).map(el=>[el.id,el.value])),durations:e.s.id==='std'&&e.i<3?workingPlan.map(r=>r.dur):undefined,result:readResult(pane,e),provenance:pane.querySelector('#engineering-status')?.textContent||'Демонстрация / текущий вывод',note:$('#labNote').value,time:new Date().toISOString()}}
  C.querySelectorAll('[data-zone].tool').forEach(b=>b.onclick=()=>C.querySelector('.lab-grid').dataset.zone=b.dataset.zone);
  C.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{
@@ -242,6 +259,7 @@ function demo(s){
  if(subject!=='defense')logActivity('Лабораторная',e.title,e.route);
 }
 function showDefense(){
+ disposeLabObserver();
  const all=entries(),e=all.find(x=>x.route===defenseRoute)||lastLab(),d=description(e),saved=savedLab(e);
  const body=[d.goal,d.task,d.variant+' · '+d.input+' · '+d.source,null,saved?.result||'Запустите демонстрацию и сохраните результат.',saved?.note||'Добавьте свой вывод в результатах лабораторной.',null];
  $('#main').innerHTML='<div class="defense-head"><small>Режим защиты · '+esc(e.s.short)+'</small>'+actionLink('В рабочую область',e.route,'tool')+'</div><div class="panel slide"><label>Работа<select id="defLab">'+all.map(x=>'<option value="'+x.route+'" '+(x.route===e.route?'selected':'')+'>'+esc(x.s.short+' · '+x.title)+'</option>').join('')+'</select></label><small>Этап '+(defenseStep+1)+' / 7</small><h1>'+esc(stagesOfDefense[defenseStep])+'</h1><h2>'+esc(e.title)+'</h2><div id="slideBody">'+(body[defenseStep]?'<p>'+esc(body[defenseStep])+'</p>':'')+'</div><div class="actions"><button class="tool" id="prevSlide" '+(defenseStep===0?'disabled':'')+'>← Назад</button><button class="btn" id="nextSlide" '+(defenseStep===6?'disabled':'')+'>Далее →</button><button class="tool" id="full">Полный экран</button></div></div>';

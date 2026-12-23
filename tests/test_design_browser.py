@@ -27,7 +27,8 @@ with sync_playwright() as pw:
             page.keyboard.press('Escape')
             cards = page.locator('.subject-card')
             expect(cards).to_have_count(8)
-            expect(page.locator('.directory-entry, #nav a')).to_have_count(0)
+            expect(page.locator('.directory-entry')).to_have_count(0)
+            expect(page.locator('#nav a')).to_have_count(4)
             for i in range(8):
                 card = cards.nth(i)
                 route = card.get_attribute('href')

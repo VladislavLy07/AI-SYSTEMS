@@ -1,6 +1,7 @@
 const stdPath='modules/07-standards/';
 let selectedStage=8;
-const stdBook=()=>JSON.parse(FILES[stdPath+'solutions.json'].content);
+let parsedStdBook;
+const stdBook=()=>parsedStdBook??=JSON.parse(FILES[stdPath+'solutions.json'].content);
 function stdList(C,s){
  C.innerHTML='<section class="panel studies"><h2>Лабораторные работы</h2><a href="kanygin.html">Оглавление варианта № 3 и Word-отчёт</a>'+s.labs.map(([id,name,detail],i)=>`<a class="study-link" href="#/std/demo/${i}"><b>${id}</b><span><strong>${esc(name)}</strong><small>${esc(detail)}</small></span> →</a>`).join('')+questions(stdBook())+'</section>';
  bindQuestions(C);

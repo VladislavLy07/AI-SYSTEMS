@@ -3,7 +3,7 @@ const path=require('node:path');
 process.chdir(path.join(__dirname,'..'));
 const source=p=>fs.readFileSync(p,'utf8');
 const ctx=vm.createContext({console,structuredClone,assert,exists:p=>fs.existsSync(p)});
-for(const p of ['assets/catalog.js','modules/06-server/exercises.js','modules/06-server/lab-solutions.js','src/studio.js','src/standards.js','src/laboratory.js'])vm.runInContext(source(p),ctx,{filename:p});
+for(const p of ['assets/catalog.js','modules/06-server/exercises.js','modules/06-server/lab-solutions.js','src/workspace.js','src/studio.js','src/standards.js','src/laboratory.js'])vm.runInContext(source(p),ctx,{filename:p});
 vm.runInContext(source('src/app.js').split("$('.skip').onclick")[0],ctx,{filename:'src/app.js'});
 vm.runInContext(`
 const reports=new Set();

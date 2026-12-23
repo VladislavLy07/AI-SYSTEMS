@@ -91,7 +91,7 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
             expect(links).to_have_count(count)
             subject_files = page.locator('#main [data-file]')
             if subject_files.count():
-                page.locator('#main details.resources summary').click()
+                page.get_by_text('Общий архив предмета', exact=True).click()
                 downloads += check_downloads(subject_files)
             routes = links.evaluate_all('links=>links.map(link=>link.hash)')
             for route in routes:

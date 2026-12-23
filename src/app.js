@@ -27,19 +27,45 @@ const footer=()=>'<div class="footer">AI SYSTEMS · BANKFLOW 2.1 · Учебна
 function download(name,content,mime='text/plain;charset=utf-8'){const a=document.createElement('a');const blob=new Blob([content],{type:mime});a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 function assetURL(path){return typeof EMBEDDED!=='undefined'&&EMBEDDED[path]?'data:'+FILES[path].mime+';base64,'+EMBEDDED[path]:'./'+path}
 function dlFile(key){if(!Object.hasOwn(FILES,key))return;const a=document.createElement('a');if(typeof EMBEDDED!=='undefined' && FILES[key].encoding==='base64'){download(FILES[key].name,Uint8Array.from(atob(EMBEDDED[key]),c=>c.charCodeAt(0)),FILES[key].mime);return}if(typeof EMBEDDED!=='undefined'){download(FILES[key].name,FILES[key].content,FILES[key].mime);return}a.href='./'+key;a.download=FILES[key].name;document.body.append(a);a.click();a.remove();logActivity('Документ',FILES[key].name,'#/docs',key)}
+const pendingContent=new Map();
+function sourceReady(path){return typeof FILES[path]?.content==='string'}
+function ensureFileContent(path){
+ if(sourceReady(path))return Promise.resolve(FILES[path].content);
+ const record=FILES[path];
+ if(!record?.deferred)return Promise.reject(Error('Материал отсутствует'));
+ if(pendingContent.has(path))return pendingContent.get(path);
+ const request=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src='./'+record.deferred;script.async=true;
+  const fail=()=>{script.remove();reject(Error('Материал не загрузился. Проверьте соединение или обновите офлайн-кэш.'))};
+  script.onerror=fail;
+  script.onload=()=>{script.remove();sourceReady(path)?resolve(record.content):fail()};
+  document.head.append(script);
+ }).finally(()=>pendingContent.delete(path));
+ pendingContent.set(path,request);
+ return request;
+}
 function filesFor(s){return Object.keys(FILES).filter(k=>FILES[k].subject===s.id||FILES[k].subject==='all');}
 function setRoute(s,t='labs',l=0){subject=s;tab=t;lab=l;syncRoute();render();window.scrollTo({top:0,behavior:'instant'})}
 function audit(){return `<div class="module-header"><div class="eyebrow">Контроль качества</div><h1>План сдачи и сверка</h1><p>Состояние по сохранённым материалам 7–8 ноября. Не утверждённый график сессии.</p></div><div class="panel" style="margin-top:14px"><h3>8 дисциплин</h3>${table(['Предмет','Форма','Что известно','Следующий шаг'],[...SUBJECTS.map(s=>[s.short,s.form,s.status,s.next]),['ОФП/СМГ','Зачёт','Требования не найдены','Уточнить группу, преподавателя, нормативы и посещаемость.']])}${notice('Физическая культура исключена из программных разделов, но не из учебного плана. Точный перечень работ и даты сдачи необходимо подтвердить.')}</div><div class="panel"><h2>Готовность каждой работы</h2><p class="muted">Отмечай статус вручную после выполнения и сдачи. Состояние сохраняется в браузере; для другого устройства используй экспорт и импорт.</p><div class="row"><button class="btn ghost small" id="exportProgress">Экспорт JSON</button><label class="import-label">Импорт JSON <input id="importProgress" type="file" accept="application/json,.json"></label></div><p id="progressMessage" role="status" class="muted"></p>${progressRows()}</div><div class="panel"><h3>Перед сдачей</h3><p>Отметки хранятся в этом браузере, если доступно локальное хранилище. Это личный чек-лист, не отметки преподавателя.</p><div class="checklist">${['Открыть оригинальные задания по БД и ВМИП','Подтвердить вариант ИСиТ и стандартизации','Согласовать тему ПИС и датасет ИИС','Запустить требуемые среды и сделать реальные скриншоты','Сверить все пункты ЛР и оформить отчёты','Проверить офлайн-версию на планшете'].map((x,i)=>`<label><input type="checkbox" data-check="${i}">${esc(x)}</label>`).join('')}</div></div><div class="panel"><h3>Аудит источников</h3><div class="doc">${esc(FILES['docs/AUDIT.md'].content)}</div></div>${footer()}`}
 function render(){
+ disposeLabObserver();
  window.scrollTo({top:0,behavior:'instant'});
  $('.layout').scrollTop=0;
- nav();if(renderStudio())return;
- const s=SUBJECTS.find(x=>x.id===subject),C=$('#main');
- if(tab==='labs'){C.innerHTML=subjectPage(s);bindFiles();return}
- C.innerHTML=actionLink('← '+s.short,routeFor(s),'text-link')+'<div id="content"></div>';
- try{if(tab==='demo')demo(s);else if(tab==='code')code(s);else deliver(s);}catch(error){console.error('BANKFLOW module',error);C.innerHTML=actionLink('← Предметы','#/subjects','text-link')+'<section class="panel"><h2>Не удалось открыть этот раздел</h2><p>'+esc(s.title)+'</p><p>Попробуйте обновить страницу. Остальные разделы доступны.</p>'+actionLink('Вернуться к работам',routeFor(s),'btn')+(s.id==='design'?actionLink('Открыть IDEF0 и IDEF3 напрямую','./modules/05-design/barashko.html'):'')+'</section>';}
+ const C=$('#main'),s=SUBJECTS.find(x=>x.id===subject);
+ try{
+  nav();if(renderStudio())return;
+  if(!s){setRoute(null);return}
+  if(tab==='labs'){C.innerHTML=subjectPage(s);bindFiles();return}
+  C.innerHTML=actionLink('← '+s.short,routeFor(s),'text-link')+'<div id="content"></div>';
+  if(tab==='demo')demo(s);else if(tab==='code')code(s);else deliver(s);
+ }catch(error){
+  console.error('AI SYSTEMS module',error);
+  C.innerHTML=actionLink('← ДГТУ','#/study','text-link')+'<section class="panel"><h2>Не удалось открыть раздел</h2><p>'+esc(s?.title||subject||'Рабочая область')+'</p><p>Остальные разделы доступны. Можно повторить загрузку, не сбрасывая данные.</p><div class="actions"><button class="tool" id="retryRoute">Повторить</button>'+actionLink('Все модули','#/workspace-directory','btn')+'</div></section>';
+  $('#retryRoute').onclick=render;
+ }
 }
-function code(s){const f=filesFor(s);$('#content').innerHTML=`<div class="panel"><h2>Исходный код и файлы</h2><p class="muted">Скачивание работает из автономной страницы. Код настоящих сред запускается по README.</p>${f.map(k=>`<div class="file-row"><span>${esc(FILES[k].name)}<br><small>${esc(k)}</small></span><button class="btn ghost small" data-preview="${esc(k)}" ${FILES[k].encoding==='base64'?'disabled':''}>Смотреть</button><button class="btn secondary small" data-file="${esc(k)}">Скачать</button></div>`).join('')}<div id="preview"></div></div>`;bindFiles();$('#content').querySelectorAll('[data-preview]').forEach(b=>b.onclick=()=>{const f=FILES[b.dataset.preview];$('#preview').innerHTML=`<h3 style="margin-top:15px">${esc(f.name)}</h3><pre class="code">${esc(f.content)}</pre>`;$('#preview').scrollIntoView({behavior:'smooth',block:'nearest'})})}
+function code(s){const f=filesFor(s);$('#content').innerHTML=`<div class="panel"><h2>Исходный код и файлы</h2><p class="muted">Скачивание работает из автономной страницы. Код настоящих сред запускается по README.</p>${f.map(k=>`<div class="file-row"><span>${esc(FILES[k].name)}<br><small>${esc(k)}</small></span><button class="btn ghost small" data-preview="${esc(k)}" ${FILES[k].encoding==='base64'?'disabled':''}>Смотреть</button><button class="btn secondary small" data-file="${esc(k)}">Скачать</button></div>`).join('')}<div id="preview"></div></div>`;bindFiles();let revision=0;$('#content').querySelectorAll('[data-preview]').forEach(b=>b.onclick=async()=>{const path=b.dataset.preview,f=FILES[path],panel=$('#preview'),token=++revision;panel.innerHTML='<p role="status">Загрузка файла…</p>';try{const text=await ensureFileContent(path);if(!panel.isConnected||token!==revision)return;panel.innerHTML=`<h3>${esc(f.name)}</h3><pre class="code">${esc(text)}</pre>`;panel.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(error){if(panel.isConnected&&token===revision)panel.textContent=error.message}})}
 function bindFiles(){document.querySelectorAll('[data-file]:not(a[download])').forEach(b=>b.onclick=()=>dlFile(b.dataset.file))}
 function deliver(s){let k=Object.keys(FILES).find(k=>k.startsWith('exports/'+s.folder+'.zip'));$('#content').innerHTML=`<div class="panel"><div class="eyebrow">Комплект преподавателя</div><h2>${esc(s.short)}</h2><p>${esc(s.teacher)} · ${esc(s.form)}</p>${notice('Комплект содержит реально созданные материалы и явный список незавершённых требований. Это не подтверждение сдачи.')}${k?`<button class="btn" data-file="${k}">Скачать комплект ZIP ↓</button>`:''} <button class="btn secondary" id="printModule">Печать страницы</button></div><div class="panel"><h3>Перед передачей</h3><p>${esc(s.next)}</p><p><b>Источник:</b> ${esc(s.source)}</p><h3 style="margin-top:17px">Что внутри</h3>${filesFor(s).filter(k=>!k.startsWith('exports/')).map(k=>`<div class="file-row"><span>${esc(FILES[k].name)}</span><button class="btn ghost small" data-file="${esc(k)}">Скачать</button></div>`).join('')}</div>`;bindFiles();$('#printModule').onclick=()=>window.print()}
 function legacyDemo(s,C){if(['db','vmip','iis'].includes(s.id)&&lab>0){C.innerHTML=`<div class="panel"><h2>${esc(s.labs[lab]?.[1]||'Уточнить ТЗ')}</h2><p>${esc(s.labs[lab]?.[2]||s.next)}</p>${notice(s.next)}<button class="btn" id="backDemo">К рабочей демонстрации</button></div>`;$('#backDemo').onclick=()=>{setRoute(s.id,'demo',0)};return;}if(s.id==='db')db(C);else if(s.id==='vmip')vmip(C);else if(s.id==='iis')iis(C);else if(s.id==='isit')isit(C);else if(s.id==='design')design(C);else if(s.id==='server')serverDemo(C);else std(C);bindFiles()}
@@ -76,7 +102,7 @@ $('.skip').onclick=event=>{
 };
 $('#brand').onclick=()=>setRoute(null);$('#brand').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setRoute(null)}};$('#print').onclick=()=>window.print();
 // Do not make any network requests when opening the standalone file.
-initStudio();readRoute();syncRoute(true);render();window.addEventListener('popstate',()=>{readRoute();render()});window.addEventListener('hashchange',()=>{readRoute();render()});if(location.protocol==='http:'||location.protocol==='https:'){if(navigator.onLine&&!location.hostname.endsWith('github.io'))fetch('/api/health',{signal:AbortSignal.timeout(1500)}).then(r=>r.ok?r.json():null).then(r=>{if(r?.database==='SQLite'){
+initStudio();readRoute();syncRoute(true);render();let routeEventPending=false;function handleRouteEvent(){if(routeEventPending)return;routeEventPending=true;requestAnimationFrame(()=>{routeEventPending=false;readRoute();render()})}window.addEventListener('popstate',handleRouteEvent);window.addEventListener('hashchange',handleRouteEvent);if(location.protocol==='http:'||location.protocol==='https:'){if(navigator.onLine&&!location.hostname.endsWith('github.io'))fetch('/api/health',{signal:AbortSignal.timeout(1500)}).then(r=>r.ok?r.json():null).then(r=>{if(r?.database==='SQLite'){
  server=true;
  academicQuerySupport=r.academic??{};
  $('#mode').innerHTML='<span class="status-dot"></span> SQLite · локальный сервер';

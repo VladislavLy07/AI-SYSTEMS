@@ -1,4 +1,4 @@
-const menu=[['study','ДГТУ'],['module-brokerage','Брокерка'],['module-banking','Банкинг']];
+const menu=[['study','ДГТУ'],['module-banking','Банкинг'],['module-brokerage','Брокерка'],['workspace-directory','Модули']];
 const EXTRA=['home','workspace-directory','pilot','library','finance','liquidity','deposits','paper','automation','knowledge','quant','data-quality','research','brokerage','study','subjects','pe','audit','workspace','catalog','projects','docs','defense','settings','module-brokerage','module-ai','module-business','module-banking','module-crm','module-psychometric','module-engineering','module-projects'];
 const pe = {id:'pe',short:'Физическая культура',title:'Физическая культура (ОФП/СМГ)',teacher:'Преподаватель уточняется',form:'Зачёт',status:'Требования уточняются',labs:[]};
 const allSubjects = ()=>[...SUBJECTS,pe];
@@ -31,10 +31,9 @@ const directoryPaths={
  folder:'M3 5h7l2 3h8a2 2 0 0 1 2 2l-2 9H4a2 2 0 0 1-2-2V7a2 2 0 0 1 1-2Zm0 7h18'
 };
 function directoryIcon(id){return '<svg class="directory-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+directoryPaths[id]+'"/></svg>'}
-const mainSections=menu.map(([id])=>aiDirectory.find(section=>section.id===id));
 function workspaceDirectory(){
  return '<section class="workspace-directory"><div class="page-heading"><h1>AI SYSTEMS</h1></div><div class="directory-grid core-directory">'+
-  mainSections.map(section=>'<a class="directory-entry" href="#/'+section.id+'">'+directoryIcon(section.icon)+
+  aiDirectory.map(section=>'<a class="directory-entry" href="#/'+section.id+'">'+directoryIcon(section.icon)+
    '<div class="directory-entry-copy"><span>'+esc(section.name)+'</span><p>'+esc(section.description)+'</p></div>'+
    '<span class="route-arrow" aria-hidden="true"></span></a>').join('')+
   '</div><footer class="directory-footer"><span id="connectionStatus" hidden></span><button type="button" class="tool" data-file="docs/HQV.txt">Скачать HQV</button></footer></section>';
@@ -45,7 +44,7 @@ function moduleDirectory(module){
  const items=(entries)=>entries.map(([label,route,detail])=>route?
   '<a class="directory-item" href="'+esc(route)+'"><span><strong>'+esc(label)+'</strong><small>'+esc(detail)+'</small></span><span class="route-arrow" aria-hidden="true"></span></a>':
   '<div class="directory-item unavailable"><span><strong>'+esc(label)+'</strong><small>'+esc(detail)+'</small></span></div>').join('');
- return '<section class="module-directory">'+actionLink('← Рабочее пространство','#/home','section-back')+
+ return '<section class="module-directory">'+actionLink('← Все модули','#/workspace-directory','section-back')+
   '<header class="module-intro">'+directoryIcon(module.icon)+'<div><h1>'+esc(module.name)+'</h1><p>'+esc(module.description)+'</p></div></header>'+
   (available.length?'<div class="directory-list">'+items(available)+'</div>':'<p class="panel">Рабочие инструменты пока не опубликованы.</p>')+
   (planned.length?'<details class="panel module-planned" '+(available.length?'':'open')+'><summary>В разработке · '+planned.length+'</summary>'+items(planned)+'</details>':'')+
@@ -73,14 +72,14 @@ function libraryPage(){
   '<p>Открытые лабораторные появятся здесь.</p>')+actionLink('Открыть дисциплины','#/subjects','text-link')+'</section></div>';
 }
 function academicRoute(){
- return !subject||['home','study','subjects','catalog','docs','pilot'].includes(subject)||
+ return !subject||['home','study','subjects','catalog','docs','pilot','audit','defense','settings'].includes(subject)||
   allSubjects().some(item=>item.id===subject);
 }
 function nav(){
- const academic=academicRoute();
- const active=subject;
- const navigation=academic?[]:menu.filter(([id])=>id!=='study');
- $('#nav').innerHTML=navigation.map(([id,name])=>'<a class="rail-link" '+(id===active?'aria-current="page"':'')+' href="#/'+id+'">'+name+'</a>').join('');
+ const active=academicRoute()?'study':
+  ['module-banking','finance','liquidity','deposits'].includes(subject)?'module-banking':
+  ['module-brokerage','paper','quant','brokerage'].includes(subject)?'module-brokerage':'workspace-directory';
+ $('#nav').innerHTML=menu.map(([id,name])=>'<a class="rail-link" '+(id===active?'aria-current="page"':'')+' href="#/'+id+'">'+name+'</a>').join('');
  document.body.classList.toggle('directory-view',subject==='workspace-directory');queueMicrotask(()=>{
   updateConnection();
   const heading=$('#main h1')?.textContent;
@@ -94,7 +93,7 @@ function logActivity(kind,label,route,file){
 }
 function lastLab(){const r=activityHistory().find(x=>x.kind==='Лабораторная');return entries().find(e=>e.route===r?.route)||entries().find(e=>e.s.id==='std')}
 function notify(message){const box=$('#toast');box.textContent=message;box.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>box.classList.remove('show'),3200)}
-const planLabels=['','В работе','Готово','Сдано'];
+const planLabels=['Не проверено','В работе','Готово','Сдано'];
 function workKey(e){return stageKey(e.s,e.i)}
 function mark(e){return Math.max(0,Math.min(3,STAGES.indexOf(progress()[workKey(e)])))}
 function signed(e){
@@ -144,7 +143,15 @@ function cards(){
  ).join('')+'</div>';
 }
 function overview(){
- return '<div class="page-heading"><h1>ДГТУ</h1></div>'+cards()+
+ const known=entries().filter(official),done=known.filter(e=>signed(e)).length;
+ const recent=activityHistory().find(a=>a.kind==='Лабораторная'&&entries().some(e=>e.route===a.route));
+ const last=recent&&entries().find(e=>e.route===recent.route);
+ return '<div class="page-heading"><h1>ДГТУ</h1><p>Учебная рабочая область: восемь дисциплин, демонстрации, отчёты и личный контроль сдачи.</p></div>'+
+  '<div class="study-dashboard"><section class="study-quick panel"><h2>План сдачи</h2><p><strong>'+done+' из '+known.length+'</strong> известных работ отмечены как принятые преподавателем. Отметки личные.</p>'+
+  actionLink('Открыть план','#/audit','tool')+' '+actionLink('Режим защиты','#/defense','tool')+'</section>'+
+  '<section class="study-quick panel"><h2>'+ (last?'Продолжить работу':'Мои материалы')+'</h2>'+
+  (last?'<p>'+esc(last.s.short)+' — '+esc(workTitle(last))+'</p>'+actionLink('Продолжить',last.route,'tool'):'<p>Недавние лабораторные и сохранённые сценарии.</p>')+
+  ' '+actionLink('Мои материалы','#/library','tool')+'</section></div>'+cards()+
   '<p class="academic-guide"><button type="button" class="tool" data-file="docs/HQV.txt">Скачать HQV</button></p>';
 }
 function pilotPage(){
@@ -161,16 +168,34 @@ function workRows(items,editable=false){
   return '<div class="work-row"><a class="work-description" href="'+e.route+'">'+title+(editable?'':'<small>'+esc(e.detail)+'</small>')+'</a>'+tools+'</div>';
  }).join('');
 }
+function workMarkControls(e){
+ const key=esc(workKey(e));
+ return '<div class="lab-progress" aria-label="Личный статус работы"><label>Мой статус <select data-lab-progress="'+key+'">'+planLabels.map((v,i)=>'<option value="'+i+'" '+(mark(e)===i?'selected':'')+'>'+esc(v||'Не проверено')+'</option>').join('')+'</select></label>'+
+ '<label class="teacher"><input type="checkbox" data-lab-teacher="'+key+'" '+(signed(e)?'checked':'')+'> Принято преподавателем (моя отметка)</label><small role="status" class="lab-progress-message"></small></div>';
+}
+function bindWorkMark(C,e){
+ const key=workKey(e),status=C.querySelector('[data-lab-progress]'),accepted=C.querySelector('[data-lab-teacher]'),message=C.querySelector('.lab-progress-message');
+ if(!status||!accepted)return;
+ function put(name,value){return writeStore(name,value)}
+ function feedback(ok){message.textContent=ok?'Сохранено в этом браузере':'Доступно только до закрытия страницы'}
+ status.onchange=()=>{
+  const flags=put('teacherMarks',{...readStore('teacherMarks',{}),[key]:accepted.checked});
+  const result=put('progress',{...progress(),[key]:STAGES[+status.value]});
+  feedback(flags&&result);
+ };
+ accepted.onchange=()=>feedback(put('teacherMarks',{...readStore('teacherMarks',{}),[key]:accepted.checked}));
+}
 function subjectPage(s){
- const works=listedWorks(s);
- const archive=['server','std','vmip'].includes(s.id)?(s.id==='server'?'delivery/server/AI_SYSTEMS_SIT.zip':'exports/'+s.folder+'.zip'):null;
+ const works=listedWorks(s),missing=entries().filter(e=>e.s.id===s.id&&!works.some(w=>w.i===e.i));
+ const archive=s.id==='server'?'delivery/server/AI_SYSTEMS_SIT.zip':s.folder?'exports/'+s.folder+'.zip':null;
  const shared=s.id==='server'?[['Сводный отчёт Гончарову · Word','delivery/server/AI_SYSTEMS_SIT.docx'],['Сводный отчёт Горбанёву · PDF','delivery/academic/server/gorbanev-report.pdf']]:s.id==='design'?[['Сводный проект · Word','delivery/academic/design/project-report.docx']]:s.id==='std'?[['Методичка и полный вариант · Word','modules/07-standards/variant-3.docx']]:[];
- if(archive)shared.push(['Комплект предмета · ZIP',archive]);
+ if(archive&&Object.hasOwn(FILES,archive))shared.push(['Комплект предмета · ZIP',archive]);
  if(s.id==='pe')shared.push(['Справка ОФП / СМГ','docs/08-physical-education.md']);
  return actionLink('← ДГТУ','#/study','text-link')+
   '<div class="page-heading"><h1>'+esc(s.title)+'</h1><p>'+esc(s.id==='pe'?s.form:s.teacher)+'</p></div>'+
   (works.length?'<ul class="course-works">'+works.map(e=>'<li>'+
-   actionLink(workTitle(e),e.route,'work-description')+'<small>'+esc(e.detail)+'</small></li>').join('')+'</ul>':'')+
+   actionLink(workTitle(e),e.route,'work-description')+'<small>'+esc(e.detail)+'</small><small class="course-status">'+esc(signed(e)?'Принято (личная отметка)':planLabels[mark(e)]||'Не проверено')+'</small></li>').join('')+'</ul>':'')+
+  (missing.length?'<details class="panel resources"><summary>Работы и требования к уточнению ('+missing.length+')</summary><ul class="course-works">'+missing.map(e=>'<li>'+actionLink(workTitle(e),e.route,'work-description')+'<small>'+esc(e.detail)+'</small></li>').join('')+'</ul></details>':'')+
   (shared.length?(s.id==='pe'?'<div class="actions">'+documentButtons(shared)+'</div>':'<details class="panel resources"><summary>Общий архив предмета</summary><div class="actions">'+documentButtons(shared)+'</div></details>'):'');
 }
 function submissionPlan(){
@@ -206,7 +231,8 @@ function bindPlan(){
 function settings(){return '<div class="actions"><button class="tool" id="exportAll">Экспорт JSON</button><label class="tool">Импорт JSON <input type="file" id="importAll" accept=".json"></label><button class="tool" id="setTheme">Переключить тему</button></div>'}
 function applyTheme(toggle=false){let dark=readStore('theme','dark')==='dark';if(toggle){dark=!dark;writeStore('theme',dark?'dark':'light')}document.documentElement.dataset.theme=dark?'dark':'light';const button=document.getElementById('shellTheme');if(button){button.setAttribute('aria-label',dark?'Светлая тема':'Тёмная тема');button.title=button.getAttribute('aria-label');button.innerHTML=dark?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 15.1A8.5 8.5 0 0 1 8.9 4 8.5 8.5 0 1 0 20 15.1Z"/></svg>'}}
 function backup(){
- const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(STORE)||/^bf-check-\d+$/.test(k))data[k]=localStorage.getItem(k)}
+ const data=Object.create(null);let storageReadable=true;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(k.startsWith(STORE)||/^bf-check-\d+$/.test(k)))data[k]=localStorage.getItem(k)}}catch{storageReadable=false}
+ for(const [key,value] of Object.entries(volatileStore))if(!storageReadable||pendingWrites.has(key))data[STORE+key]=JSON.stringify(value);
  return {application:'BANKFLOW',version:2,data};
 }
 function restore(copy){
@@ -225,7 +251,8 @@ function restore(copy){
    specimens:()=>Array.isArray(v)&&v.every(x=>object(x)&&typeof x.name==='string'&&Number.isInteger(x.id))};
   if(!Object.hasOwn(valid,k)||!valid[k]())throw Error('Некорректная запись: '+k);
  }
- const before=rows.map(([k])=>[k,localStorage.getItem(k)]);try{for(const [k,v] of rows)localStorage.setItem(k,v)}catch(e){for(const [k,v] of before){if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}throw e}
+ const before=rows.map(([k])=>[k,localStorage.getItem(k)]);try{for(const [k,v] of rows)localStorage.setItem(k,v)}catch(e){for(const [k,v] of before){try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch{}}throw e}
+ for(const [k,v] of rows)if(k.startsWith(STORE)){const key=k.slice(STORE.length);volatileStore[key]=JSON.parse(v);pendingWrites.delete(key)}
 }
 function renderStudio(){
  const C=$('#main');C.onchange=null;
@@ -250,7 +277,7 @@ function renderStudio(){
  else if(subject==='pe'){C.innerHTML=subjectPage(pe);bindSubjectTools()}
  else if(tab==='labs' && SUBJECTS.some(s=>s.id===subject)){C.innerHTML=subjectPage(SUBJECTS.find(s=>s.id===subject));bindSubjectTools()}
  else if(subject==='defense')showDefense();
- else if(['projects','workspace'].includes(subject)){workspace();C.insertAdjacentHTML('afterbegin',actionLink('← Рабочее пространство','#/home','text-link'))}
+ else if(['projects','workspace'].includes(subject)){workspace();C.insertAdjacentHTML('afterbegin',actionLink('← Все модули','#/workspace-directory','text-link'))}
  else return false;
  const launch=C.querySelector('#workspace-search');
  if(launch) launch.onclick=()=>$('#globalSearch').click();
@@ -273,12 +300,14 @@ function openLibraryCase(id){
 }
 function setupFinder(){
  const dialog=$('#finder'), input=$('#findText'), results=$('#matches');
- const normalize=text=>text.toLocaleLowerCase('ru').replaceAll('ё','е').trim();
- const sections=mainSections.map(m=>({title:m.name,meta:m.description,href:'#/'+m.id}));
+ const normalize=text=>String(text??'').toLocaleLowerCase('ru').replaceAll('ё','е').replace(/лабораторная\s+работа/g,'лр').replace(/лр(?=\d)/g,'лр ').replace(/№/g,' ').replace(/\s+/g,' ').trim();
+ const sections=aiDirectory.map(m=>({title:m.name,meta:m.description,href:'#/'+m.id}));
+ sections.push({title:'Все модули AI SYSTEMS',meta:'Рабочие разделы системы',href:'#/workspace-directory'},{title:'План сдачи',meta:'Личные статусы и резервная копия данных',href:'#/audit'},{title:'Режим защиты',meta:'Презентация лабораторной',href:'#/defense'});
+ for(const module of aiDirectory)for(const item of module.items||[]){const [title,href,meta]=item;if(href)sections.push({title,meta,href})}
  sections.push({title:'Пилот для iPhone',meta:'Быстрый старт и HQV',href:'#/pilot'});
  sections.push({title:'Мои материалы',meta:'Сохранённые сценарии и недавние работы',href:'#/library'});
  const subjects=allSubjects().map(s=>({title:s.title,meta:s.id==='pe'?'Справка · '+s.form:s.teacher+' · '+s.form,href:routeFor(s)}));
- const works=SUBJECTS.flatMap(listedWorks).map(e=>({title:workTitle(e),meta:e.s.title,href:e.route,detail:e.detail}));
+ const works=entries().map(e=>({title:workTitle(e),meta:e.s.title,href:e.route,detail:e.detail}));
  const files=Object.keys(FILES).filter(file=>file.startsWith('modules/')||file.startsWith('delivery/')||file.startsWith('exports/')).map(file=>({title:FILES[file].name,meta:'Скачать · '+file,file}));
 
  sections.push({title:'Экономика брокерского бизнеса',meta:'TRADEFLOW · приток, отток и комиссии',href:'#/brokerage'});
@@ -288,10 +317,7 @@ function setupFinder(){
  sections.push({title:'Календарь денег',meta:'BANKFLOW · вклад, облигация, ликвидность',href:'#/liquidity'});
  sections.push({title:'Календарь вкладов',meta:'BANKFLOW · ACT/365 · досрочное закрытие',href:'#/deposits'});
  sections.push({title:'Вклад и облигация',meta:'BANKFLOW · TRADEFLOW · YTM · сравнение вкладов',href:'#/finance'});
- const academicFiles=[...new Set(Object.values(ACADEMIC_FILES).flatMap(subjectFiles=>
-  Object.values(subjectFiles).flatMap(items=>items.map(([,path])=>path))))];
- const academicFileSet=new Set(academicFiles);
- const catalog=[...sections,...subjects,...works,...files];
+ const catalog=[...new Map([...sections,...subjects,...works,...files].map(item=>[(item.href||item.file)+'|'+item.title,item])).values()];
  function group(label,items){
   if(!items.length)return '';
   return '<h3>'+esc(label)+'</h3>'+items.map(item=>{
@@ -303,9 +329,8 @@ function setupFinder(){
  }
  function search(){
   const query=normalize(input.value);
-  const academic=academicRoute();
-  const available=academic?[...subjects,...works,...files.filter(item=>academicFileSet.has(item.file))]:catalog;
-  const cases=(academic?[]:liquidityCases()).map(entry=>({title:entry.record.title,meta:'Сохранённый сценарий · Календарь денег',caseId:entry.id}));
+  const available=catalog;
+  const cases=liquidityCases().map(entry=>({title:entry.record.title,meta:'Сохранённый сценарий · Календарь денег',caseId:entry.id}));
   if(query){
    const words=query.split(/\s+/);
    const found=[...cases,...available].filter(item=>{
@@ -313,11 +338,11 @@ function setupFinder(){
     return words.every(word=>text.includes(word));
    });
    found.sort((a,b)=>Number(normalize(b.title).includes(query))-Number(normalize(a.title).includes(query)));
-   results.innerHTML=group('Найдено · '+found.length,found)||'<p class="empty">Нет совпадений. Попробуйте название предмета или номер работы.</p>';
+   results.innerHTML=group('Найдено · '+found.length+(found.length>60?' (первые 60)':''),found.slice(0,60))||'<p class="empty">Нет совпадений. Попробуйте название предмета или номер работы.</p>';
   }else{
    const activity=activityHistory();
    const recent=activity.map(record=>works.find(w=>w.href===record?.route)).filter(Boolean).slice(0,4);
-   results.innerHTML=group('Сценарии',cases.slice(0,4))+group('Недавние работы',recent)+group('Разделы',academic?[]:sections)+group('Дисциплины',subjects);
+   results.innerHTML=group('Сценарии',cases.slice(0,4))+group('Недавние работы',recent)+group('Разделы',sections.slice(0,12))+group('Дисциплины',subjects);
   }
   results.scrollTop=0;
  }
