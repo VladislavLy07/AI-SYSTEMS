@@ -29,6 +29,33 @@ for(const file of ['assets/catalog.js','src/workspace.js','src/standards.js','sr
 vm.runInContext(read('src/app.js').split("$('.skip').onclick")[0],ctx,{filename:'src/app.js'});
 (async()=> {
  await vm.runInContext(`(async()=>{
+  const works=entries().map(e=>({title:workTitle(e),labNumber:e.n,meta:e.s.title,alias:e.s.short,detail:e.detail}));
+  const firstResults=searchCatalog('ЛР №1',works);
+  assert.equal(firstResults.length,8);
+  assert.ok(firstResults.slice(0,4).every(r=>r.labNumber==='1'));
+  assert.ok(firstResults.slice(4).every(r=>r.labNumber.startsWith('1.')));
+  assert.equal(searchCatalog('ЛР1 ИИС',works).length,1);
+  assert.equal(searchCatalog('ЛР 2,2',works)[0].labNumber,'2.2');
+  assert.equal(searchCatalog('ЛР 1',[{title:'ЛР 3',detail:'пункт 1',labNumber:'3'}]).length,0);
+  assert.equal(searchCatalog('ЛР 10',works).length,2);
+  assert.equal(searchCatalog('Базы данных ЛР 11',works).length,1);
+  const original=JSON.stringify(DATA.raw),base=academicClean(DATA.raw,72),altered=academicClean(DATA.raw,10);
+  assert.equal(base.rows.length,360);
+  assert.equal(base.changes.filter(c=>c[1]==='Точный дубль').length,1);
+  assert.equal(base.changes.filter(c=>c[1].endsWith(', ч')).length,base.missing+base.invalid);
+  assert.ok(altered.changes.length>base.changes.length);
+  assert.ok(altered.rows.every(r=>r.hours>=0&&r.hours<=10));
+  assert.equal(JSON.stringify(DATA.raw),original);
+  assert.throws(()=>academicClean(DATA.raw,0));
+  assert.equal(reliabilityAt(0).reliability,1);
+  assert.equal(estimateDefects(13,15,5).remaining,16);
+  assert.equal(estimateDefects(20,15,5).total,60);
+  assert.throws(()=>estimateDefects(20,15,17));
+  assert.throws(()=>estimateDefects(20,15,0));
+  assert.equal(explainStandard(5,[20,15,5]).steps[0][1],'20 × 15 / 5');
+  const risk=testReliability(16,40,6,70,4,1400);
+  assert.ok(risk.failure>0&&Math.abs(risk.reliability+risk.failure-1)<1e-14);
+  console.log('Search, three models, audit rows:',base.changes.length,altered.changes.length,base.median,altered.median);
   const lazy=Object.entries(FILES).filter(([,r])=>r.deferred);
   assert.ok(lazy.length>=7);
   for(const [path,r] of lazy){assert.equal(r.content,undefined);assert.ok(publicFiles.includes(r.deferred));assert.ok(read('sw.js').includes('./'+r.deferred))}

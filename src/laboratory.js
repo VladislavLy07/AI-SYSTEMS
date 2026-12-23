@@ -19,6 +19,40 @@ function calculatePlan(rows){
  for(const row of [...rows].reverse()){const children=rows.filter(r=>r.deps.includes(row.id));row.lf=children.length?Math.min(...children.map(c=>c.ls)):days;row.ls=row.lf-row.dur;row.slack=row.ls-row.es}
  return days;
 }
+// Each function returns its own intermediate values for the displayed calculation.
+function reliabilityAt(t){
+ const rate=11/2.4;
+ return {rate,exponent:-rate*t,reliability:Math.exp(-rate*t)};
+}
+function estimateDefects(a,b,c){
+ if(c>Math.min(a,b))throw Error('Общих ошибок больше, чем нашла одна из групп');
+ if(![a,b,c].every(x=>Number.isSafeInteger(x)&&x>0)||!Number.isSafeInteger(a*b))throw Error('Введите положительные целые количества ошибок в пределах точности расчёта');
+ const total=a*b/c,seen=a+b-c;
+ return {total,seen,remaining:total-seen};
+}
+function testReliability(t,n,c,n0,m,p){
+ const v=3e-7,T0=p/(v*v*n0),exponent=c*t/(n0*m/n*T0),T=T0*Math.exp(exponent);
+ const failure=-Math.expm1(-t/T);
+ return {T0,exponent,T,failure,reliability:Math.exp(-t/T)};
+}
+const standardModels={4:reliabilityAt,5:estimateDefects,6:testReliability};
+function explainStandard(i,values){
+ const result=standardModels[i](...values);
+ if(!Object.values(result).every(Number.isFinite))throw Error('Значения выходят за пределы точности расчёта');
+ if(i===4){
+  const {rate,exponent,reliability}=result;
+  return {summary:'Условная интенсивность λ = '+fmt(rate)+' ч⁻¹. R(t) = '+reliability.toFixed(6),
+   steps:[['Интенсивность λ','11 / 2,4',rate.toFixed(6)+' ч⁻¹'],['Показатель степени','−λ × '+fmt(values[0]),exponent.toFixed(6)],['Вероятность безотказной работы','exp(−λ × t)',reliability.toFixed(6)]]};
+ }
+ if(i===5){
+  const [a,b,c]=values,{total,seen,remaining}=result;
+  return {summary:'Оценка всего: '+fmt(total)+' · найдено: '+seen+' · осталось: '+fmt(remaining),
+   steps:[['Оценка числа ошибок',a+' × '+b+' / '+c,fmt(total)],['Найдено без повторов',a+' + '+b+' − '+c,seen],['Осталось по оценке',fmt(total)+' − '+seen,fmt(remaining)]]};
+ }
+ const [t,n,c,n0,m,p]=values,{T0,exponent,T,failure,reliability}=result;
+ return {summary:'При допущении V = 3 × 10⁻⁷: R(t) = '+reliability.toPrecision(16)+' · вероятность отказа ≈ '+failure.toExponential(3),
+  steps:[['Начальная наработка T₀',p+' / ((3 × 10⁻⁷)² × '+n0+')',T0.toExponential(6)+' ч'],['Показатель степени',c+' × '+t+' / ('+n0+' × '+m+' / '+n+' × T₀)',exponent.toExponential(6)],['Наработка T','T₀ × exp('+exponent.toExponential(4)+')',T.toExponential(6)+' ч'],['Вероятность отказа','1 − exp(−'+t+' / T)',failure.toExponential(6)]]};
+}
 function enhanceModel(C,e){
  if(e.s.id==='std'&&e.i<3){
   const duration=C.querySelector('#stageDays');if(duration)duration.onchange=()=>{if(!duration.reportValidity())return;workingPlan[selectedStage-1].dur=duration.valueAsNumber;writeStore('planDurations',workingPlan.map(r=>r.dur));std(C);enhanceModel(C,e)};
@@ -27,11 +61,23 @@ function enhanceModel(C,e){
   const box=C.querySelector('#modelControls');if(!box)return;
   const fields=e.i===4?[['exposure','Время наблюдения, ч',.1]]:e.i===5?[['groupA','Первая группа',13,1,1],['groupB','Вторая группа',15,1,1],['common','Общие ошибки',5,1,1]]:[['hours','Время испытаний, ч',16],['bugs','Выявлено ошибок',40,1,1],['compression','Коэффициент сжатия',6,0.001],['initial','Первоначальные ошибки',70,1,1],['target','Заданная наработка',4,.001],['operators','Операторы',1400,1,1]];
   box.innerHTML='<div class="model-fields">'+fields.map(f=>numberField(...f)).join('')+'</div><output id="modelValue"></output>';
-  function calc(){const values=fields.map(([k])=>$('#'+k).valueAsNumber),out=$('#modelValue');if(box.querySelector(':invalid')){out.textContent='Проверьте границы параметров';return}
-   if(e.i===4){const rate=11/2.4;out.textContent='Условная интенсивность λ = '+fmt(rate)+' ч⁻¹. R(t) = '+Math.exp(-rate*values[0]).toFixed(6)}
-   if(e.i===5){const [a,b,c]=values;if(c>Math.min(a,b)){out.textContent='Общих ошибок больше, чем нашла одна из групп';return}const total=a*b/c,seen=a+b-c;out.textContent='Оценка всего: '+fmt(total)+' · найдено: '+seen+' · осталось: '+fmt(total-seen)}
-   if(e.i===6){const [t,n,c,n0,m,p]=values,v=3e-7,T0=p/(v*v*n0),T=T0*Math.exp(c*t/(n0*m/n*T0));out.textContent='При допущении V = 3 × 10⁻⁷: R(t) = '+Math.exp(-t/T).toPrecision(16)+' · вероятность отказа ≈ '+(-Math.expm1(-t/T)).toExponential(3)}
-  }box.oninput=calc;calc();
+  box.insertAdjacentHTML('beforeend','<section id="calculationSteps"></section><div class="actions"><button type="button" class="tool" id="resetModel">Вернуть исходные значения</button><button type="button" class="tool" id="exportSteps">Скачать ход расчёта · CSV</button></div>');
+  const trace=box.querySelector('#calculationSteps'),save=box.querySelector('#exportSteps'),out=box.querySelector('#modelValue');
+  const controls=fields.map(([id])=>box.querySelector('#'+id));
+  out.setAttribute('aria-live','polite');
+  box.querySelector('#resetModel').onclick=()=>{controls.forEach((field,i)=>field.value=fields[i][2]);calc()};
+  function calc(){
+   trace.replaceChildren();save.disabled=true;save.onclick=null;out.removeAttribute('data-invalid');
+   try{
+    if(controls.some(f=>!f.checkValidity()||!Number.isFinite(f.valueAsNumber)))throw Error('Проверьте границы параметров');
+    const values=controls.map(f=>f.valueAsNumber),current=explainStandard(e.i,values);
+    const changed=fields.some((f,i)=>f[2]!==values[i]);
+    out.textContent=current.summary;
+    trace.innerHTML='<h4>Ход расчёта</h4>'+table(['Шаг','Подстановка','Результат'],current.steps)+(changed?'<p>Исходный расчёт — '+esc(explainStandard(e.i,fields.map(f=>f[2])).summary)+'</p>':'');
+    save.onclick=()=>download('std-'+e.n+'-steps.csv',academicCSV(['ЛР '+e.n,'Параметр или выражение','Значение'],[...fields.map((f,i)=>['Ввод',f[1],values[i]]),...current.steps,['Итог','',current.summary]]),'text/csv;charset=utf-8');
+    save.disabled=false;
+   }catch(error){out.textContent=error.message;out.dataset.invalid='true'}
+   }box.oninput=calc;calc();
  }
  if(e.s.id==='db'&&e.i===0){C.insertAdjacentHTML('beforeend','<section class="panel"><h3>CRUD · локальная учебная таблица</h3><p>Отдельный набор тестовых записей в этом браузере.</p><form id="sampleForm"><label>Название записи<input required maxlength="100" id="sampleName"></label><button class="tool">Сохранить запись</button></form><div id="sampleRows"></div></section>');let editing=null;
  const draw=()=>{const rows=readStore('specimens',[]);$('#sampleRows').innerHTML=rows.map(r=>'<div class="list-item"><span>'+esc(r.name)+'</span><button class="tool" data-edit="'+r.id+'">Изменить</button><button class="tool" data-remove="'+r.id+'">Удалить</button></div>').join('')||'<p class="empty">Добавьте первую запись.</p>';$('#sampleRows').onclick=event=>{const b=event.target;if(b.dataset.edit){editing=+b.dataset.edit;$('#sampleName').value=rows.find(r=>r.id===editing).name}if(b.dataset.remove){writeStore('specimens',rows.filter(r=>r.id!==+b.dataset.remove));editing=null;$('#sampleName').value='';draw()}}};$('#sampleForm').onsubmit=ev=>{ev.preventDefault();const rows=readStore('specimens',[]),name=$('#sampleName').value.trim();if(!name)return;const id=editing??Math.max(0,...rows.map(r=>r.id))+1;writeStore('specimens',[...rows.filter(r=>r.id!==id),{id,name}]);editing=null;ev.target.reset();draw()};draw()}
@@ -52,9 +98,9 @@ function academicCSV(cols,rows){
 }
 function academicClean(raw,limit){
  if(!Number.isFinite(limit)||limit<=0)throw Error('Введите положительную границу времени');
- const seen=new Set(),rows=[];let duplicates=0,invalid=0,missing=0;
+ const seen=new Set(),rows=[],changes=[],originals=[];let duplicates=0,invalid=0,missing=0;
  for(const r of raw){
-  const key=JSON.stringify(r);if(seen.has(key)){duplicates++;continue}seen.add(key);
+  const key=JSON.stringify(r);if(seen.has(key)){duplicates++;changes.push([r.id,'Точный дубль',r.hours,'Строка удалена']);continue}seen.add(key);originals.push(r);
   const c=String(r.category??'').trim().toLowerCase();
   const blank=r.hours===null||r.hours===undefined||String(r.hours).trim()==='';
   const value=blank?null:Number(r.hours);
@@ -64,17 +110,37 @@ function academicClean(raw,limit){
  const valid=rows.map(r=>r.hours).filter(v=>v!==null).sort((a,b)=>a-b);
  if(!valid.length)throw Error('Нет допустимых значений для вычисления медианы');
  const mid=Math.floor(valid.length/2),median=valid.length%2?valid[mid]:(valid[mid-1]+valid[mid])/2;
- for(const row of rows)if(row.hours===null)row.hours=median;
+ let j=0;
+ for(const row of rows){
+  const original=originals[j++];
+  if(original.category!==row.category)changes.push([row.id,'Категория',original.category,row.category]);
+  if(row.hours===null){
+   const blank=original.hours==null||String(original.hours).trim()==='';
+   changes.push([row.id,blank?'Пропуск, ч':'Вне диапазона, ч',blank?'Пусто':original.hours,median]);
+   row.hours=median;
+  }
+ }
  const groups=new Map();for(const r of rows){const a=groups.get(r.category)||[];a.push(r.hours);groups.set(r.category,a)}
  const summary=[...groups].map(([k,a])=>[k,a.length,a.reduce((s,v)=>s+v,0)/a.length,Math.min(...a),Math.max(...a)]);
- return {rows,duplicates,invalid,missing,median,summary,unique:new Set(rows.map(r=>r.id)).size===rows.length};
+ return {rows,duplicates,invalid,missing,median,summary,changes,unique:new Set(rows.map(r=>r.id)).size===rows.length};
 }
 function academicLive(C,e){
  const name=e.s.id+'-'+e.n;
  if(e.s.id==='iis'&&e.n==='1'){
-  C.insertAdjacentHTML('beforeend','<section class="panel"><h2>Автоматический пересчёт исходного датасета</h2><p>Исходные 361 синтетическая запись; удаление точных дублей, нормализация категорий, заполнение медианой. Граница 72 ч соответствует Python-отчёту.</p><div class="model-fields">'+numberField('academic-limit','Максимум часов',72,.01)+'</div><div id="academic-live-output" aria-live="polite"></div><button class="tool" id="academic-csv">Скачать пересчитанный CSV</button></section>');
+  const reference=C.querySelector('h2');
+  if(reference)reference.textContent='Исходный результат Python при пороге 72 ч';
+  C.insertAdjacentHTML('afterbegin','<section class="panel"><h2>Автоматический пересчёт исходного датасета</h2><p>Исходные 361 синтетическая запись; удаление точных дублей, нормализация категорий, заполнение медианой. Граница 72 ч соответствует Python-отчёту.</p><div class="model-fields">'+numberField('academic-limit','Максимум часов',72,.01)+'</div><div id="academic-live-output" aria-live="polite"></div><div id="cleanTrace"></div><div class="actions"><button class="tool" id="academic-csv">Скачать пересчитанный CSV</button><button class="tool" id="changesCSV">Скачать журнал изменений · CSV</button><button class="tool" id="resetLimit">Вернуть 72 ч</button></div></section>');
   const input=C.querySelector('#academic-limit'),out=C.querySelector('#academic-live-output'),button=C.querySelector('#academic-csv');let result;
-  const recalc=()=>{try{result=academicClean(DATA.raw,input.valueAsNumber);out.innerHTML=metrics([['До очистки',DATA.raw.length],['После',result.rows.length],['Дубли',result.duplicates],['Медиана',fmt(result.median)],['Пропуски',result.missing],['Вне диапазона',result.invalid]])+notice(result.unique?'ID уникальны; длительности проверены':'Внимание: остались повторяющиеся ID')+table(['Категория','N','Среднее, ч','Мин.','Макс.'],result.summary.map(r=>[r[0],r[1],...r.slice(2).map(fmt)]));button.disabled=false}catch(err){result=null;out.textContent=err.message;button.disabled=true}};
+  const trace=C.querySelector('#cleanTrace'),changesCSV=C.querySelector('#changesCSV'),headers=['ID','Причина','Было','Стало'];
+  C.querySelector('#resetLimit').onclick=()=>{input.value=72;input.dispatchEvent(new Event('input',{bubbles:true}))};
+  changesCSV.onclick=()=>{if(result)download(name+'-changes.csv',academicCSV(headers,result.changes),'text/csv;charset=utf-8')};
+  const recalc=()=>{try{
+   if(!input.checkValidity())throw Error('Укажите границу от 0,01 ч');
+   result=academicClean(DATA.raw,input.valueAsNumber);
+   const replaced=result.missing+result.invalid,valid=result.rows.length-replaced;
+   trace.innerHTML='<h3>Как изменились строки</h3><p>Медиана рассчитана по '+valid+' допустимым значениям. Заменено длительностей — '+replaced+'. Удалено дублей — '+result.duplicates+'.</p>'+table(headers,result.changes.slice(0,8))+(result.changes.length>8?'<details><summary>Остальные изменения ('+(result.changes.length-8)+')</summary>'+table(headers,result.changes.slice(8))+'</details>':'');
+   changesCSV.disabled=false;out.removeAttribute('data-invalid');
+   out.innerHTML=metrics([['До очистки',DATA.raw.length],['После',result.rows.length],['Дубли',result.duplicates],['Медиана',fmt(result.median)],['Пропуски',result.missing],['Вне диапазона',result.invalid]])+notice(result.unique?'ID уникальны; длительности проверены':'Внимание: остались повторяющиеся ID')+table(['Категория','N','Среднее, ч','Мин.','Макс.'],result.summary.map(r=>[r[0],r[1],...r.slice(2).map(fmt)]));button.disabled=false}catch(err){result=null;trace.replaceChildren();changesCSV.disabled=true;out.dataset.invalid="true";out.textContent=err.message;button.disabled=true}};
   input.addEventListener('input',recalc);button.onclick=()=>{if(!result)return;const cols=Object.keys(result.rows[0]);download(name+'-live.csv',academicCSV(cols,result.rows.map(r=>cols.map(k=>r[k]))),'text/csv;charset=utf-8')};recalc();
  }
  if(e.s.id==='server'&&/^[1-6]$/.test(e.n)){
@@ -181,7 +247,7 @@ function labExecution(e,examples){
  }else if(subject==='std'&&e.i<3){
   mode='Выполняется JavaScript в браузере';steps='Выберите этап и измените длительность. Прямой проход рассчитывает ранние даты, обратный — поздние даты и резерв. Таблица и диаграмма обновляются.';code=calculatePlan.toString();source='modules/07-standards/schedule.py';
  }else if(subject==='std'&&[4,5,6].includes(e.i)){
-  mode='Выполняется JavaScript в браузере';steps='Меняйте параметры в полях. Используются формулы исходного варианта; допущения и постоянные показаны вместе с результатом.';source='modules/07-standards/engineering.md';
+  mode='Выполняется JavaScript в браузере';steps='Меняйте параметры в полях. Используются формулы исходного варианта; допущения и постоянные показаны вместе с результатом.';source='modules/07-standards/engineering.md';code=standardModels[e.i].toString();
  }else if(subject==='design'||subject==='std'){
   mode='Проектный документ / модель';steps='Результат — схема, спецификация или техническая документация. Изучите материалы выбранной работы и скачайте её отдельный отчёт. Численный пересчёт здесь не предусмотрен.';
  }else if(subject==='vmip'&&n==='Демо'){
@@ -191,7 +257,7 @@ function labExecution(e,examples){
  }else {mode='Задание требует уточнения';steps='Нет подтверждённого полного задания для этой работы.'}
  if(source&&!code&&FILES[source]?.encoding==='text')code=FILES[source].content;
  return '<section class="panel lab-execution"><h2>Как выполняется работа</h2><strong class="execution-mode">'+esc(mode)+'</strong><p>'+esc(steps)+'</p>'+
- (code?'<details class="source-view"><summary>'+esc(source?'Исходный код и формулы':'Алгоритм выполнения')+'</summary><pre class="code">'+esc(code)+'</pre></details>':'')+'</section>';
+ (code?'<details class="source-view"><summary>'+esc(code&&code.startsWith('function ')?'Исполняемый код JavaScript':source?'Исходный код и формулы':'Алгоритм выполнения')+'</summary><pre class="code">'+esc(code)+'</pre></details>':'')+'</section>';
 }
 let labObserver=null;
 function disposeLabObserver(){if(labObserver){labObserver.disconnect();labObserver=null}}
@@ -243,7 +309,7 @@ function demo(s){
  C.querySelectorAll('[data-zone].tool').forEach(b=>b.onclick=()=>C.querySelector('.lab-grid').dataset.zone=b.dataset.zone);
  C.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{
  const msg=$('#labMessage');if(b.dataset.op==='4'){const all=readStore('experiments',{});delete all[key];if(e.s.id==='std'&&e.i<3){workingPlan=originalPlan();writeStore('planDurations',workingPlan.map(r=>r.dur))}writeStore('experiments',all);demo(s);return}
- const invalid=pane.querySelector('input:invalid:not(#sampleName)');if(invalid||pane.querySelector('#modelValue')?.textContent.includes('больше, чем')){msg.textContent='Проверьте входные параметры';invalid?.reportValidity();return}
+ const invalid=pane.querySelector('input:invalid:not(#sampleName)');if(invalid||pane.querySelector('[data-invalid=true]')){msg.textContent='Проверьте входные параметры';invalid?.reportValidity();return}
  if(b.dataset.op==='0'){pane.querySelector('#runExercise')?.click();for(const el of inputs(pane))el.dispatchEvent(new Event('input',{bubbles:true}));refresh();msg.textContent='Модель обновлена'}
  if(b.dataset.op==='1'){
   refresh();let verdict='Проверены входные поля и наличие результата. Содержательный вывод сверьте с заданием.';

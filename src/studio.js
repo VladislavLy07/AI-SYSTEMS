@@ -305,6 +305,16 @@ function finderMatches(query,text){
   ?new RegExp('(^|[^0-9])'+word.replaceAll('.','\\.')+'(?![0-9])').test(haystack)
   :haystack.includes(word));
 }
+function searchCatalog(query,items){
+ const q=normalizeFinder(query),lab=q.match(/(?:^|\s)лр\s+(\d+(?:[.,]\d+)*)(?=\s|$)/);
+ const number=lab?.[1].replace(',','.'),rest=lab?q.replace(lab[0],' ').trim():q;
+ const matches=items.filter(item=>{
+  if(number&&item.labNumber!==number&&!item.labNumber?.startsWith(number+'.'))return false;
+  return !rest||finderMatches(rest,[item.title,item.meta,item.detail,item.alias].join(' '));
+ });
+ const rank=item=>(number&&item.labNumber===number?4:0)+(rest&&finderMatches(rest,item.title)?2:0);
+ return matches.sort((a,b)=>rank(b)-rank(a));
+}
 function setupFinder(){
  const dialog=$('#finder'), input=$('#findText'), results=$('#matches');
  const normalize=normalizeFinder;
@@ -314,7 +324,7 @@ function setupFinder(){
  sections.push({title:'Пилот для iPhone',meta:'Быстрый старт и HQV',href:'#/pilot'});
  sections.push({title:'Мои материалы',meta:'Сохранённые сценарии и недавние работы',href:'#/library'});
  const subjects=allSubjects().map(s=>({title:s.title,meta:s.id==='pe'?'Справка · '+s.form:s.teacher+' · '+s.form,href:routeFor(s)}));
- const works=entries().map(e=>({title:workTitle(e),meta:e.s.title,href:e.route,detail:e.detail}));
+ const works=entries().map(e=>({title:workTitle(e),meta:e.s.title,href:e.route,detail:e.detail,labNumber:e.n,alias:[e.s.short,subjectInitials[SUBJECTS.indexOf(e.s)],e.s.teacher,e.s.id].join(" ")}));
  const files=Object.keys(FILES).filter(file=>file.startsWith('modules/')||file.startsWith('delivery/')||file.startsWith('exports/')).map(file=>({title:FILES[file].name,meta:'Скачать · '+file,file}));
 
  sections.push({title:'Экономика брокерского бизнеса',meta:'TRADEFLOW · приток, отток и комиссии',href:'#/brokerage'});
@@ -339,8 +349,7 @@ function setupFinder(){
   const available=catalog;
   const cases=liquidityCases().map(entry=>({title:entry.record.title,meta:'Сохранённый сценарий · Календарь денег',caseId:entry.id}));
   if(query){
-   const found=[...cases,...available].filter(item=>finderMatches(query,[item.title,item.meta,item.detail].join(' ')));
-   found.sort((a,b)=>Number(finderMatches(query,b.title))-Number(finderMatches(query,a.title)));
+   const found=searchCatalog(query,[...cases,...available]);
    results.innerHTML=group('Найдено · '+found.length+(found.length>60?' (первые 60)':''),found.slice(0,60))||'<p class="empty">Нет совпадений. Попробуйте название предмета или номер работы.</p>';
   }else{
    const activity=activityHistory();
