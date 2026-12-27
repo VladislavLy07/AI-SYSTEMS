@@ -49,7 +49,8 @@ function init(){
  function render(){
   const raw=$('source').value;
   const r=analyze(raw);
-  $('length').textContent=raw.length+' / 30000';
+  $('length').textContent='Слов · '+r.words+'   /   Предложений · '+r.sentences;
+  $('length').title=raw.length+' / 30 000 символов';
   for(const [id,value] of Object.entries({words:r.words,unique:r.unique,sentences:r.sentences,duplicates:r.duplicates,minutes:r.minutes,characters:r.characters}))$(id).textContent=String(value);
   $('keywords').replaceChildren();$('summary').replaceChildren();
   if(!r.keywords.length)$('keywords').textContent='Нет значимых слов.';
@@ -340,7 +341,7 @@ function labExecution(e,examples){
  }else if(subject==='design'||subject==='std'){
   mode='Проектный документ / модель';steps='Результат — схема, спецификация или техническая документация. Изучите материалы выбранной работы и скачайте её отдельный отчёт. Численный пересчёт здесь не предусмотрен.';
  }else if(subject==='vmip'&&n==='Демо'){
-  mode='Выполняется JavaScript в браузере';steps='Вставьте текст для анализа или выберите расчёт вклада. Сумма вычисляется по формуле S = P × (1 + r / 1200)^n. Это учебная демонстрация, не подтверждённая ЛР.';source='modules/02-vmip/calculation.py';
+  mode='Выполняется JavaScript в браузере';steps='Вставьте текст для анализа или выберите расчёт вклада. Сумма вычисляется по формуле S = P × (1 + r / 1200)^n. ';source='modules/02-vmip/calculation.py';
  }else if(subject==='db'&&n==='Демо'){
   mode='Поиск по снимку / локальный SQLite';steps='Введите запрос и сегмент. На GitHub Pages фильтруются встроенные учебные данные; с backend — выполняется запрос к локальному SQLite.';source='modules/01-databases/queries.sql';
  }else {mode='Задание требует уточнения';steps='Нет подтверждённого полного задания для этой работы.'}
@@ -357,14 +358,14 @@ function demo(s){
  const related=entries().filter(x=>x.s.id===s.id&&(x.i===e.i||workFiles(x).length)),at=related.findIndex(x=>x.i===e.i);
  const needed=s.id==='std'?'modules/07-standards/solutions.json':s.id==='design'&&e.i<3?'delivery/academic/design/design-lr'+e.n+'.html':null;
  const durations=readStore('planDurations',null);if(e.s.id==='std'&&e.i<3&&Array.isArray(durations)&&durations.length===workingPlan.length)durations.forEach((v,i)=>{if(Number.isInteger(v)&&v>0&&v<=365)workingPlan[i].dur=v});
- const label=/^\d/.test(e.n)?'Лабораторная работа № '+e.n:s.id==='vmip'&&lab===0?'Самостоятельный проект':s.short;
- C.innerHTML='<div class="study-work"><aside class="study-guide panel"><header><span>'+esc(label)+'</span><h1>'+esc(e.title)+'</h1><p>'+esc(e.detail)+'</p></header>'+
+ const label=/^\d/.test(e.n)?'Лабораторная работа № '+e.n:faculty[s.id];
+ C.innerHTML='<div class="study-work"><aside class="study-guide panel"><header><span>'+esc(label)+'</span><h1>'+esc(e.title)+'</h1><p>'+esc(s.id==='vmip'?'ВМИП':/^\d/.test(e.n)?faculty[s.id]:s.short)+'</p></header>'+
  (related.length>1?'<nav class="lab-navigation" aria-label="Выбор лабораторной"><label>Открытая работа <select id="work-nav">'+related.map(x=>'<option value="'+esc(x.route)+'" '+(x.i===e.i?'selected':'')+'>'+esc((/^\d/.test(x.n)?'№ '+x.n+' · ':'')+x.title)+'</option>').join('')+'</select></label><div class="lab-neighbours">'+(at>0?actionLink('← Предыдущая',related[at-1].route,'tool'):'')+(at+1<related.length?actionLink('Следующая →',related[at+1].route,'tool'):'')+'</div></nav>':'')+
  (workFiles(e).length?'<button type="button" class="tool jump-to-files">Отчёт и файлы ↓</button>':'')+
- '<details><summary>Как выполнить работу</summary>'+labExecution(e,examples)+'</details>'+
- '<details><summary>Мой статус</summary>'+workMarkControls(e)+'</details></aside>'+
+ '<details><summary>Как это работает</summary>'+labExecution(e,examples)+'</details>'+
+ '</aside>'+
  '<div class="lab-body"><div id="modelPane"></div>'+serverCase(e)+workDownloads(e)+
- '<details class="panel lab-result"><summary>Заметка о демонстрации</summary><output id="resultText"></output>'+
+ '<details class="panel lab-result"><summary>Заметки</summary><output id="resultText"></output>'+
  '<label>Мой вывод<textarea id="labNote" rows="3"></textarea></label><div class="actions">'+
  '<button class="btn" data-op="2">Сохранить</button><button class="tool" data-op="3">Скачать заметку · JSON</button></div>'+
  '<details class="minor-actions"><summary>Дополнительно</summary><button class="tool" data-op="1">Проверить</button> '+
@@ -372,7 +373,7 @@ function demo(s){
 
  const pane=$('#modelPane');
  if(related.length>1)C.querySelector('#work-nav').onchange=ev=>{location.hash=ev.target.value.slice(1)};
- bindWorkMark(C,e);bindFiles();
+ bindFiles();
  const jump=C.querySelector('.jump-to-files');
  if(jump)jump.onclick=()=>{
   const files=C.querySelector('.work-downloads');

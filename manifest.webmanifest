@@ -1,6 +1,6 @@
 {
-  "name": "AI SYSTEMS",
-  "short_name": "AI SYSTEMS",
+  "name": "ДГТУ",
+  "short_name": "ДГТУ",
   "start_url": "./index.html",
   "display": "standalone",
   "theme_color": "#102a43",
@@ -27,5 +27,5 @@
   ],
   "id": "./",
   "scope": "./",
-  "description": "Интеллектуальная информационная платформа · BANKFLOW"
+  "description": "Прикладная информатика · ВОЗПИ-31"
 }

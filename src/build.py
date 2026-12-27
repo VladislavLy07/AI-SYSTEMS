@@ -81,7 +81,7 @@ for path, record in files.items():
     record['deferred'] = relative
     deferred_paths.append(relative)
 (assets / 'catalog.js').write_text(catalog_text(payload),encoding='utf-8')
-scripts = ['assets/catalog.js','modules/06-server/exercises.js','modules/06-server/lab-solutions.js','src/financial.js','src/deposits.js','src/deposit-studio.js','src/liquidity.js','src/liquidity-studio.js','src/paper.js','src/paper-studio.js','src/quant.js','src/business.js','src/brokerage.js','src/knowledge.js','src/data-quality.js','src/financial-studio.js','src/workspace.js','src/standards.js','src/studio.js','src/laboratory.js','src/app.js']
+scripts = ['assets/catalog.js','modules/06-server/exercises.js','modules/06-server/lab-solutions.js','src/financial.js','src/workspace.js','src/standards.js','src/studio.js','src/laboratory.js','src/app.js']
 styles = ['src/style.css','src/studio.css']
 template = (P/'src/template.html').read_text()
 html = template.replace('__JS__', ''.join('<script src="./'+path+'"></script>' for path in scripts))
