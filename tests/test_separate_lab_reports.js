@@ -3,13 +3,13 @@ const path=require('node:path');
 process.chdir(path.join(__dirname,'..'));
 const source=p=>fs.readFileSync(p,'utf8');
 const ctx=vm.createContext({console,structuredClone,assert,exists:p=>fs.existsSync(p)});
-for(const p of ['assets/catalog.js','modules/06-server/exercises.js','modules/06-server/lab-solutions.js','src/workspace.js','src/studio.js','src/standards.js','src/laboratory.js'])vm.runInContext(source(p),ctx,{filename:p});
+for(const p of ['assets/catalog.js','src/campus-data.js','modules/06-server/exercises.js','modules/06-server/lab-solutions.js','src/workspace.js','src/studio.js','src/standards.js','src/laboratory.js'])vm.runInContext(source(p),ctx,{filename:p});
 vm.runInContext(source('src/app.js').split("$('.skip').onclick")[0],ctx,{filename:'src/app.js'});
 vm.runInContext(`
 const course=SUBJECTS.find(s=>s.id==='server');
 const page=subjectPage(course);
-assert.ok(page.includes('А. Н. Горбанёв'));
-assert.ok(page.includes('Д. С. Гончаров'));
+assert.ok(page.includes('Горбанёв Андрей Николаевич'));
+assert.ok(page.includes('Гончаров Денис Сергеевич'));
 assert.ok(page.includes('Репетиция защиты · 25 вопросов'));
 assert.ok(REHEARSAL.std.length===33);
 const serverLabs=entries().filter(e=>e.s.id==='server');

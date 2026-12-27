@@ -43,8 +43,12 @@ function official(e){
  return ['original_laboratory_file','assignment_variant_unknown'].includes(assignmentFor(e)?.assignment_state);
 }
 function workTitle(e){return (/^\d/.test(e.n)?'Лабораторная работа № '+e.n+' — ':'')+e.title}
+function hasWork(e){return workFiles(e).length>0||(e.s.id==="db"&&/^[1-8]$/.test(e.n));}
 function listedWorks(s){
- return entries().filter(e=>e.s.id===s.id&&workFiles(e).length);
+ const items=entries().filter(e=>e.s.id===s.id&&hasWork(e));
+ if(s.id!=='db')return items;
+ const rank=e=>Number(e.n)|| (e.n==='Курсовая'?13:14);
+ return items.sort((a,b)=>rank(a)-rank(b));
 }
 function workFiles(e){
  return (ACADEMIC_FILES[e.s.id]?.[e.n]||[]).filter((x,i,a)=>Object.hasOwn(FILES,x[1])&&a.findIndex(y=>y[1]===x[1])===i);
@@ -65,11 +69,9 @@ function workDownloads(e){
  (reports.length?'<div class="actions">'+documentButtons(reports)+'</div><p class="muted">В отчёте сохранены исходные результаты.</p>':'')+
  (sources.length?'<div class="actions">'+documentButtons(sources)+'</div>':'')+'</section>';
 }
-const faculty={
- db:'Т. М. Блиновская',vmip:'О. В. Колесникова',iis:'Т. А. Гробер · Д. С. Гончаров',
- isit:'Е. Н. Барашко',design:'М. В. Ступина · Е. Н. Барашко',server:'А. Н. Горбанёв · Д. С. Гончаров',
- std:'Г. И. Каныгин',pe:'ОФП · СМГ'
-};
+const faculty=Object.fromEntries(SUBJECTS.map(s=>[s.id,s.teacher]));
+faculty.pe='ОФП / СМГ · преподаватель уточняется';
+const nameLines=s=>faculty[s.id].split(' · ').map(esc).join('<br>');
 const glyphs=[
  'M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0',
  'M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20M16.5 7.5l-3 6-6 3 3-6z',
@@ -86,7 +88,7 @@ function overview(){
  '<div class="campus-list">'+allSubjects().map((s,i)=>{
  const works=listedWorks(s);
  const title=s.id==='vmip'?'Информационный компас':s.id==='std'?'Разработка и стандартизация ПО и ИТ':s.id==='pe'?'Физическая культура':s.title;
- return '<a class="campus-tile" href="'+(works.length===1?works[0].route:routeFor(s))+'" title="'+esc(s.title)+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+glyphs[i]+'"/></svg><div><h2>'+esc(title)+'</h2><p>'+(s.id==='vmip'?'ВМИП · ':'')+faculty[s.id]+'</p></div><span aria-hidden="true">→</span></a>'
+ return '<a class="campus-tile" href="'+(works.length===1?works[0].route:routeFor(s))+'" title="'+esc(s.title)+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+glyphs[i]+'"/></svg><div><h2>'+esc(title)+'</h2><p>'+(s.id==='vmip'?'ВМИП · ':'')+nameLines(s)+'</p></div><span aria-hidden="true">→</span></a>'
  }).join('')+'</div>';
 }
 function workMarkControls(e){
@@ -125,7 +127,7 @@ function serverCase(e){
  const item=e.s.id==='server'&&serverCases[e.n];if(!item)return '';
  const [name,anchor,page]=item;
  const pdf=workFiles(e).find(x=>x[1].endsWith('.pdf'));
- return '<section class="panel server-example"><h2>А. Н. Горбанёв · ЛР № '+esc(e.n)+'</h2><p>'+esc(name)+' · стр. '+page+' исходного отчёта</p>'+
+ return '<section class="panel server-example"><h2>Горбанёв Андрей Николаевич · ЛР № '+esc(e.n)+'</h2><p>'+esc(name)+' · стр. '+page+' исходного отчёта</p>'+
  '<div class="actions">'+defenseLink(anchor.startsWith('lab-')?'Открыть задание '+anchor.split('-')[2]+' в практикуме':anchor==='api'?'Открыть страницу Express':'Открыть исходный код','labs.html#'+anchor)+(pdf&&typeof EMBEDDED==='undefined'?'<a class="tool" target="_blank" rel="noopener" href="./'+esc(pdf[1])+'">Посмотреть ЛР № '+esc(e.n)+' · PDF</a>':'')+'</div></section>';
 }
 function serverEvidence(n){
@@ -139,14 +141,15 @@ function subjectPage(s){
 
  const works=listedWorks(s);
  const archive=s.id==='server'?'delivery/server/AI_SYSTEMS_SIT.zip':s.folder?'exports/'+s.folder+'.zip':null;
- const shared=s.id==='server'?[['А. Н. Горбанёв · полный отчёт · 13 стр. · PDF','delivery/academic/server/gorbanev-report.pdf'],['Д. С. Гончаров · сводный отчёт · Word','delivery/server/AI_SYSTEMS_SIT.docx'],['Архивная версия · C++','delivery/server/works/lab10.cpp'],['Архивная версия · HTTP','delivery/server/works/http.txt']]:s.id==='design'?[['Сводный проект · Word','delivery/academic/design/project-report.docx']]:s.id==='std'?[['Методичка и полный вариант · Word','modules/07-standards/variant-3.docx']]:[];
- if(archive&&Object.hasOwn(FILES,archive))shared.push([s.id==='server'?'Комплект с отчётом Д. С. Гончарову · ZIP':'Комплект предмета · ZIP',archive]);
+ const shared=s.id==='server'?[['Горбанёв Андрей Николаевич · полный отчёт · 13 стр. · PDF','delivery/academic/server/gorbanev-report.pdf'],['Гончаров Денис Сергеевич · сводный отчёт · Word','delivery/server/AI_SYSTEMS_SIT.docx'],['Архивная версия · C++','delivery/server/works/lab10.cpp'],['Архивная версия · HTTP','delivery/server/works/http.txt']]:s.id==='design'?[['Сводный проект · Word','delivery/academic/design/project-report.docx']]:s.id==='std'?[['Методичка и полный вариант · Word','modules/07-standards/variant-3.docx']]:[];
+ if(s.id!=='db'&&archive&&Object.hasOwn(FILES,archive))shared.push([s.id==='server'?'Гончаров Денис Сергеевич · комплект с отчётом · ZIP':'Комплект предмета · ZIP',archive]);
  if(s.id==='pe')shared.push(['Справка ОФП / СМГ','docs/08-physical-education.md']);
  return actionLink('← ДГТУ','#/study','text-link')+
-  '<div class="page-heading"><h1>'+esc(s.title)+'</h1><p>'+esc(faculty[s.id])+'</p></div>'+
+  '<div class="page-heading"><h1>'+esc(s.title)+'</h1><p>'+nameLines(s)+'</p></div>'+
   (REHEARSAL[s.id]?'<div class="practice-actions"><button type="button" class="tool" data-rehearse>Репетиция защиты · '+REHEARSAL[s.id].length+' '+(s.id==='server'?'вопросов':'вопроса')+'</button>'+(s.id==='server'?defenseLink('Практикум','labs.html')+defenseLink('План защиты','guide.html'):'')+'</div>':'')+
   (s.id==='pe'?'<section class="panel"><h2>Подготовка к зачёту</h2><p>Отметьте, что уже уточнили у преподавателя.</p><div class="pe-list">'+['Группа ОФП или СМГ','Нормативы','Посещаемость','Дата зачёта','Нужна ли письменная работа'].map((t,i)=>'<label><input type="checkbox" data-pe="'+i+'" '+(readStore('pe'+i,false)?'checked':'')+'> '+t+'</label>').join('')+'</div></section>':'')+
-  '<div class="campus-works">'+works.map(e=>'<a href="'+e.route+'"><small>'+(/^\d/.test(e.n)?'ЛР № '+e.n:e.n==='КР1'?'КР':e.n==='Демо'?'Практикум':esc(e.n))+'</small><strong>'+esc(e.title)+'</strong><span>→</span></a>').join('')+'</div>'+
+  (s.id==='db'?'<p class="db-caption">12 лабораторных · Microsoft Access · курсовая работа</p>':'')+
+  '<div class="campus-works'+(s.id==='db'?' db-works':'')+'">'+works.map(e=>'<a href="'+e.route+'"><small>'+(/^\d/.test(e.n)?'ЛР № '+e.n:e.n==='КР1'?'КР':e.n==='Демо'?'Практикум':esc(e.n))+'</small><strong>'+esc(e.title)+'</strong><span>→</span></a>').join('')+'</div>'+
   (shared.length?(s.id==='pe'?'<div class="actions">'+documentButtons(shared)+'</div>':'<details class="panel resources"><summary>Общий архив предмета</summary><div class="actions">'+documentButtons(shared)+'</div></details>'):'');
 }
 function applyTheme(toggle=false){let dark=readStore('theme','light')==='dark';if(toggle){dark=!dark;writeStore('theme',dark?'dark':'light')}document.documentElement.dataset.theme=dark?'dark':'light';const button=document.getElementById('shellTheme');if(button){button.setAttribute('aria-label',dark?'Светлая тема':'Тёмная тема');button.title=button.getAttribute('aria-label');button.innerHTML=dark?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 15.1A8.5 8.5 0 0 1 8.9 4 8.5 8.5 0 1 0 20 15.1Z"/></svg>'}}
@@ -193,7 +196,7 @@ function setupFinder(){
  const normalize=normalizeFinder;
  const sections=[];
  const subjects=allSubjects().map(s=>({title:s.id==='vmip'?'Информационный компас':s.title,meta:faculty[s.id],alias:s.title+' '+s.teacher+' '+s.short,href:routeFor(s)}));
- const works=entries().filter(e=>workFiles(e).length).map(e=>({title:workTitle(e),meta:e.s.title+' · '+faculty[e.s.id],href:e.route,detail:e.detail,labNumber:e.n,alias:[e.s.short,e.s.id==='server'?'СИТ '+serverCases[e.n]?.[0]:'',subjectInitials[SUBJECTS.indexOf(e.s)],e.s.teacher,e.s.id].join(" ")}));
+ const works=entries().filter(hasWork).map(e=>({title:workTitle(e),meta:e.s.title+' · '+faculty[e.s.id],href:e.route,detail:e.detail,labNumber:e.n,alias:[e.s.short,e.s.id==='server'?'СИТ '+serverCases[e.n]?.[0]:'',subjectInitials[SUBJECTS.indexOf(e.s)],e.s.teacher,e.s.id].join(" ")}));
  const catalog=[...subjects,...works.filter(w=>w.href!=='#/vmip/demo/0')];
  function group(label,items){
   if(!items.length)return '';

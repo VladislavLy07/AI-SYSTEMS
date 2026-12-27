@@ -24,16 +24,16 @@ const document = {
 ctx=vm.createContext({console,assert,structuredClone,document,localStorage,read,
  publicFiles:JSON.parse(read('assets/public-files.json')),loadCount:()=>loads,
  block:state=>{blocked=state},failLoad:state=>{fail=state}});
-for(const file of ['assets/catalog.js','src/workspace.js','src/standards.js','src/studio.js','src/laboratory.js'])
+for(const file of ['assets/catalog.js','src/campus-data.js','src/workspace.js','src/standards.js','src/studio.js','src/laboratory.js'])
  vm.runInContext(read(file),ctx,{filename:file});
 vm.runInContext(read('src/app.js').split("$('.skip').onclick")[0],ctx,{filename:'src/app.js'});
 (async()=> {
  await vm.runInContext(`(async()=>{
   const works=entries().map(e=>({title:workTitle(e),labNumber:e.n,meta:e.s.title,alias:e.s.short,detail:e.detail}));
   const firstResults=searchCatalog('ЛР №1',works);
-  assert.equal(firstResults.length,8);
-  assert.ok(firstResults.slice(0,4).every(r=>r.labNumber==='1'));
-  assert.ok(firstResults.slice(4).every(r=>r.labNumber.startsWith('1.')));
+  assert.equal(firstResults.length,9);
+  assert.ok(firstResults.slice(0,5).every(r=>r.labNumber==='1'));
+  assert.ok(firstResults.slice(5).every(r=>r.labNumber.startsWith('1.')));
   assert.equal(searchCatalog('ЛР1 ИИС',works).length,1);
   assert.equal(searchCatalog('ЛР 2,2',works)[0].labNumber,'2.2');
   assert.equal(searchCatalog('ЛР 1',[{title:'ЛР 3',detail:'пункт 1',labNumber:'3'}]).length,0);
@@ -80,7 +80,7 @@ vm.runInContext(read('src/app.js').split("$('.skip').onclick")[0],ctx,{filename:
   assert.equal(home.split('class="campus-tile"').length-1,8);
   assert.ok(home.includes('#/vmip/demo/0')&&home.includes('Информационный компас'));
   assert.ok(!/Psychometric Intelligence|CRM Intelligence|module-banking|module-brokerage/.test(home));
-  assert.equal(SUBJECTS.flatMap(listedWorks).length,34);
+  assert.equal(SUBJECTS.flatMap(listedWorks).length,42);
   const e=entries().find(e=>e.s.id==='design');
   const key=workKey(e);
   assert.equal(signed(e),false);

@@ -57,6 +57,7 @@ import mimetypes
 manifest = ROOT/'assets/public-files.json'
 if manifest.is_file():
     STATIC.update({'/'+name:name for name in json.loads(manifest.read_text())})
+STATIC.update({ '/src/campus-data.js':'src/campus-data.js', '/src/access.js':'src/access.js' })
 MIME={'.html':'text/html; charset=utf-8','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png','.js':'text/javascript; charset=utf-8'}
 
 # Read-only academic query runner: only server-side allowlisted SQL is accepted.

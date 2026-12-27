@@ -19,6 +19,7 @@ self.addEventListener('activate', event => event.waitUntil((async () => {
 self.addEventListener('fetch', event => {
     const url = new URL(event.request.url);
     if (event.request.method !== 'GET' || !url.href.startsWith(self.registration.scope) || url.pathname.includes('/api/')) return;
+    // Core is precached; optional same-origin assets can be fetched on demand.
     if (!paths.has(url.pathname) && event.request.mode !== 'navigate') return;
     event.respondWith((async () => {
         const cache = await caches.open(CACHE);

@@ -590,3 +590,31 @@ body:has(.figure-view[open]){overflow:hidden}
 #main .python-baseline .panel{padding:10px 0;border:none}
 #main .python-baseline summary{cursor:pointer}
 #main .study-work .tool[hidden]{display:none!important}
+
+/* Names and the Access workbook */
+#main .campus-tile p,.study-guide header p{line-height:1.55;text-wrap:pretty}
+#main .campus-tile div{min-width:0}
+#main .study-guide header p{display:block;font-size:13px}
+#main .db-works{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+#main .db-works a{min-width:0;gap:12px;padding:18px}
+#main .db-works small{flex-basis:80px}
+#main .db-works strong{font-size:16px;line-height:1.35}
+.db-caption{font-size:14px;color:var(--muted)}
+.access-fields,.access-model,.access-model label{display:grid;min-width:0;gap:12px}
+#modelPane .access-model>*{margin:0;min-width:0}
+.access-model select,#db-query,.access-model input{width:100%;margin-bottom:6px}
+.access-model output,.access-model #access-output{min-width:0}
+.access-model .model-fields{margin:10px 0}
+.link-model{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;padding:16px;background:var(--bg);border-radius:14px;color:var(--campus)}
+.link-model b{border-radius:12px;border:1px solid var(--line);background:var(--white);padding:12px}
+#modelPane .access-model summary{cursor:pointer}
+#main .study-guide header>span{display:block;line-height:1.5}
+@media(max-width:900px){#main .db-works{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:580px){
+ #main .db-works a{padding:14px;gap:9px}
+ #main .db-works small{flex-basis:70px}
+ #main .db-works strong{font-size:15px}
+ .link-model{flex-direction:column}
+ #main .campus-tile{padding:14px 12px}
+ #main .campus-tile p{font-size:12px}
+}

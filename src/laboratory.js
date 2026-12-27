@@ -174,6 +174,7 @@ function readResult(C,e){
  const pick=sel=>{const el=C.querySelector(sel);return (el?.innerText||el?.textContent||'').trim()};
  if(e.s.id==='server'&&C.querySelector('#exResult'))return pick('#exResult');
  if(e.s.id==='vmip'&&C.querySelector('.word-study:not([hidden])'))return 'Слов: '+pick('#words')+' · Уникальных: '+pick('#unique')+' · Предложений: '+pick('#sentences');
+ if(C.querySelector('#access-output'))return pick('#access-output');
  const primary={db:'#count',vmip:'#calcResult',iis:'.metrics',isit:'#queryResult, #rights, #emp',design:'#nodeDetail',server:'#http-help',std:'#modelValue, .stage-info'};
  return [e.s.id==='server'?pick('#exResult')||pick('#http-help'):pick('#academic-live-output'),pick('#engineering-status'),pick('#apiResult')||pick('#serverLab table'),pick('#engineering-output')||pick(primary[e.s.id])||pick('#stdLab h4, #designLab h3, #serverLab h3, h2')||e.title].filter(Boolean).join('\n').slice(0,5000)
 }
@@ -241,14 +242,7 @@ function academicLive(C,e){
   const run=()=>{rows=labData.tasks.map(t=>{try{return [t[0],t[1],displayResult(t[2]()),'Выполнено']}catch(err){return [t[0],t[1],err.message,'Ошибка']}});out.innerHTML=metrics([['Заданий',rows.length],['Выполнено',rows.filter(r=>r[3]==='Выполнено').length],['Ошибки',rows.filter(r=>r[3]==='Ошибка').length]])+table(['№','Задание','Результат','Статус'],rows)};
   C.querySelector('#academic-run').onclick=run;C.querySelector('#academic-csv').onclick=()=>download(name+'-live.csv',academicCSV(['№','Задание','Результат','Статус'],rows),'text/csv;charset=utf-8');run();
  }
- if(e.s.id==='db'&&e.n==='Курсовая'){
-  C.insertAdjacentHTML('beforeend','<section class="panel"><h2>Расчёт начислений · K5</h2><p>Редактируемая учебная модель: оклад × (100 + надбавки) / 100; налог — параметр модели, не расчёт реального НДФЛ. Исходные значения условные.</p><div class="model-fields">'+numberField('academic-base','Оклад, ₽',50000)+numberField('academic-hazard','Вредность, %',0)+numberField('academic-extra','Надбавка, %',17)+numberField('academic-tax','Условный налог, %',13)+'</div><div id="academic-live-output" aria-live="polite"></div></section>');
-  C.prepend(C.lastElementChild);
-  const out=C.querySelector('#academic-live-output'),fields=['academic-base','academic-hazard','academic-extra','academic-tax'].map(k=>C.querySelector('#'+k));fields[3].max=100;
-  const run=()=>{if(fields.some(f=>!f.checkValidity()||!Number.isFinite(f.valueAsNumber))){out.textContent='Проверьте параметры';out.dataset.invalid='true';return}const [base,hazard,extra,tax]=fields.map(f=>f.valueAsNumber),gross=Math.round(base*(100+hazard+extra))/100,withheld=Math.round(gross*tax)/100;if(!Number.isSafeInteger(Math.round(gross*100))){out.textContent='Сумма превышает точность расчёта';out.dataset.invalid='true';return}out.removeAttribute('data-invalid');out.innerHTML=metrics([['Начислено',money(gross)],['Условный налог',money(withheld)],['К выдаче',money(gross-withheld)]])+studyBars([['Начислено',gross],['Налог',withheld],['К выдаче',gross-withheld]],'Структура выплаты, ₽')};fields.forEach(f=>f.addEventListener('input',run));run();
- }
-
-
+ if(e.s.id==='db'&&e.n==='Курсовая')staffingLab(C);
 }
 
 let academicQuerySupport={};
@@ -345,8 +339,20 @@ function engineeringExamples(container, exampleSet, e){
  }
  function show(){
   revision++;
+  const note=container.querySelector('.access-comparison');
+  if(note)note.remove();
+  if(e.n==='Курсовая')compareAccess(container,e,selected());
   container.querySelector('#query-file').textContent=e.s.id==='isit'?selected().title:'';
   container.querySelector('#engineering-sql').textContent=selected().sql;
+  if(dialect==='Access'){
+   const [labNum,index]=selected().n.split('.');
+   const id='ЛР '+labNum.padStart(2,'0')+'-'+index.padStart(2,'0');
+   const original=Object.entries(ACCESS_DATA.queries[labNum]).find(([k])=>k.startsWith(id+' '));
+   if(original){
+    container.querySelector('#query-file').textContent=original[0]+' · Строк по отчёту Access: '+ACCESS_DATA.counts[selected().n];
+    container.querySelector('#engineering-sql').textContent=original[1];
+   }
+  }
   paint(selected(),false);
   updateRunMode();
  }
@@ -368,7 +374,7 @@ function engineeringExamples(container, exampleSet, e){
   }finally{if(token===revision)run.disabled=false;}
  };
  container.querySelector('#engineering-download-sql').onclick=()=>
-  download(filename()+'-'+dialect.toLowerCase()+'.sql',selected().sql,'text/plain;charset=utf-8');
+  download(filename()+'-'+dialect.toLowerCase()+'.sql',container.querySelector('#engineering-sql').textContent,'text/plain;charset=utf-8');
  exp.onclick=()=>{
   if(Array.isArray(current.rows))download(filename()+'.csv',academicCSV(current.cols,current.rows),'text/csv;charset=utf-8');
   else if(current.output)download(filename()+'.txt',current.output);
@@ -399,6 +405,8 @@ function labExecution(e,examples){
   mode='Проектный документ / модель';steps='Результат — схема, спецификация или техническая документация. Изучите материалы выбранной работы и скачайте её отдельный отчёт. Численный пересчёт здесь не предусмотрен.';
  }else if(subject==='vmip'&&n==='Демо'){
   mode='Выполняется JavaScript в браузере';steps='Вставьте текст для анализа или выберите расчёт вклада. Сумма вычисляется по формуле S = P × (1 + r / 1200)^n. ';source='modules/02-vmip/calculation.py';
+ }else if(subject==='db'&&+n<=8){
+  mode='Проверка в Microsoft Access';steps=e.detail;
  }else if(subject==='db'&&n==='Демо'){
   mode='Поиск по снимку / локальный SQLite';steps='Введите запрос и сегмент. На GitHub Pages фильтруются встроенные учебные данные; с backend — выполняется запрос к локальному SQLite.';source='modules/01-databases/queries.sql';
  }else {mode='Задание требует уточнения';steps='Нет подтверждённого полного задания для этой работы.'}
@@ -412,17 +420,17 @@ function demo(s){
  disposeLabObserver();
  const C=$('#content'),e=entries().find(x=>x.s.id===s.id&&x.i===lab);if(!C||!e)return;
  const key=stageKey(s,lab),saved=savedLab(e),examples=ACADEMIC_EXAMPLES[s.id+':'+e.n];workingPlan??=originalPlan();
- const related=entries().filter(x=>x.s.id===s.id&&(x.i===e.i||workFiles(x).length)),at=related.findIndex(x=>x.i===e.i);
+ const related=listedWorks(s),at=related.findIndex(x=>x.i===e.i);
  const needed=s.id==='std'?'modules/07-standards/solutions.json':s.id==='design'&&e.i<3?'delivery/academic/design/design-lr'+e.n+'.html':null;
  const durations=readStore('planDurations',null);if(e.s.id==='std'&&e.i<3&&Array.isArray(durations)&&durations.length===workingPlan.length)durations.forEach((v,i)=>{if(Number.isInteger(v)&&v>0&&v<=365)workingPlan[i].dur=v});
  const label=/^\d/.test(e.n)?'Лабораторная работа № '+e.n:faculty[s.id];
- C.innerHTML='<div class="study-work"><aside class="study-guide panel"><header><span>'+esc(label)+'</span><h1>'+esc(e.title)+'</h1><p>'+esc(s.id==='vmip'?'ВМИП':/^\d/.test(e.n)?faculty[s.id]:s.short)+'</p></header>'+
+ C.innerHTML='<div class="study-work"><aside class="study-guide panel"><header><span>'+esc(label)+'</span><h1>'+esc(e.title)+'</h1><p>'+(/^\d/.test(e.n)?nameLines(s):esc(s.id==='vmip'?'ВМИП':s.short))+'</p></header>'+
  (related.length>1?'<nav class="lab-navigation" aria-label="Выбор лабораторной"><label>Открытая работа <select id="work-nav">'+related.map(x=>'<option value="'+esc(x.route)+'" '+(x.i===e.i?'selected':'')+'>'+esc((/^\d/.test(x.n)?'№ '+x.n+' · ':'')+x.title)+'</option>').join('')+'</select></label><div class="lab-neighbours">'+(at>0?actionLink('← Предыдущая',related[at-1].route,'tool'):'')+(at+1<related.length?actionLink('Следующая →',related[at+1].route,'tool'):'')+'</div></nav>':'')+
  (workFiles(e).length?'<button type="button" class="tool jump-to-files">Материалы ↓</button>':'')+
  '<button type="button" class="tool focus-button" data-focus-view aria-pressed="false">Развернуть работу</button>'+
  '<details><summary>Как это работает</summary>'+labExecution(e,examples)+'</details>'+
  '</aside>'+
- '<div class="lab-body"><div id="modelPane"></div>'+serverCase(e)+workDownloads(e)+
+ '<div class="lab-body"><div id="modelPane"></div>'+serverCase(e)+workDownloads(e)+(e.s.id==='db'&&/^[1-8]$/.test(e.n)?'<p class="muted">Исходная база Access и отчёт Word находятся в комплекте работ, отправленном преподавателю. Экран показывает интерактивную учебную модель.</p>':'')+
  '<details class="panel lab-result"><summary>Заметки</summary><output id="resultText"></output>'+
  '<label>Мой вывод<textarea id="labNote" rows="3"></textarea></label><div class="actions">'+
  '<button class="btn" data-op="2">Сохранить</button><button class="tool" data-op="3">Скачать заметку · JSON</button></div>'+
@@ -450,7 +458,8 @@ function demo(s){
   }
   load();return;
  }
- if(examples)engineeringExamples(pane,examples,e);
+ if(s.id==='db'&&+e.n>=1&&+e.n<=8)accessLab(pane,e);
+ else if(examples)engineeringExamples(pane,examples,e);
  else if(s.id==='vmip'&&lab===0)compassStudy(pane);
  else legacyDemo(s,pane);
  if(s.id==='design'){
