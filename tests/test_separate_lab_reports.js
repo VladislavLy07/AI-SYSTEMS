@@ -8,8 +8,10 @@ vm.runInContext(source('src/app.js').split("$('.skip').onclick")[0],ctx,{filenam
 vm.runInContext(`
 const course=SUBJECTS.find(s=>s.id==='server');
 const page=subjectPage(course);
-assert.ok(page.includes('А. Н. Горбанёв · материалы для защиты'));
-assert.ok(page.includes('Гончаров Денис Сергеевич'));
+assert.ok(page.includes('А. Н. Горбанёв'));
+assert.ok(page.includes('Д. С. Гончаров'));
+assert.ok(page.includes('Репетиция защиты · 25 вопросов'));
+assert.ok(REHEARSAL.std.length===33);
 const serverLabs=entries().filter(e=>e.s.id==='server');
 assert.equal(serverLabs.length,9);
 for(const e of serverLabs){
@@ -21,7 +23,7 @@ for(const e of serverLabs){
  assert.ok(!workDownloads(e).includes('gorbanev-report.pdf'));
  if(Number(e.n)>6){
   const count=({8:6,9:16,10:3})[e.n];
-  assert.ok(serverEvidence(e.n).includes('проверок — '+count));
+  assert.ok(serverEvidence(e.n).includes('Все · '+count));
   assert.ok(!serverEvidence(e.n).includes('Орлова'));
  }
 }

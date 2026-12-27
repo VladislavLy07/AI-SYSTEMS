@@ -56,7 +56,7 @@ async function initOffline(){
    refresh.type='button';
    refresh.textContent='Обновить страницу';
    refresh.onclick=()=>location.reload();
-   badge.replaceChildren('Готова новая версия. ',refresh);
+   badge.hidden=false;badge.replaceChildren('Готова новая версия. ',refresh);
   }
  });
  try{

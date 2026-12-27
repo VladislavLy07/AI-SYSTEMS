@@ -57,11 +57,13 @@ function documentButtons(files){
  }).join('');
 }
 function workDownloads(e){
- const files=workFiles(e),report=files.filter(f=>f[1].endsWith('.docx')),materials=files.filter(f=>!f[1].endsWith('.docx')&&!(e.s.id==='server'&&f[1].endsWith('.pdf')));
- return '<section class="panel work-downloads" tabindex="-1"><h2>Отчёт и материалы: '+esc(workTitle(e))+'</h2>'+
- (e.s.id==='server'?'<div class="actions">'+documentButtons(files.filter(f=>f[1].endsWith('.pdf')))+'</div>':'')+
- (report.length?'<div class="lab-report"><strong>Отдельный отчёт этой работы</strong><div class="actions">'+documentButtons(report)+'</div><p class="muted">Готовый документ исходного выполнения. Изменения в расчёте на странице не переписывают этот отчёт.</p></div>':'<p class="muted">Отдельный отчёт Word пока отсутствует.</p>')+
- (materials.length?'<h3>Исходники и дополнительные материалы</h3><div class="actions">'+documentButtons(materials)+'</div>':'')+'</section>';
+ const files=workFiles(e);
+ if(!files.length)return '';
+ const reports=files.filter(([,path])=>/\.(docx|pdf)$/i.test(path));
+ const sources=files.filter(f=>!reports.includes(f));
+ return '<section class="panel work-downloads" tabindex="-1"><h2>Материалы</h2>'+
+ (reports.length?'<div class="actions">'+documentButtons(reports)+'</div><p class="muted">В отчёте сохранены исходные результаты.</p>':'')+
+ (sources.length?'<div class="actions">'+documentButtons(sources)+'</div>':'')+'</section>';
 }
 const faculty={
  db:'Т. М. Блиновская',vmip:'О. В. Колесникова',iis:'Т. А. Гробер · Д. С. Гончаров',
@@ -129,7 +131,8 @@ function serverCase(e){
 function serverEvidence(n){
  const log=FILES['delivery/academic/server/http-'+n+'.txt'].content.trim().split('\n').slice(1);
  const rows=log.map(line=>{const [port,path,status,...info]=line.split(' ');return [port,path,status,info.join(' ')]});
- return '<h3>ЛР № '+esc(n)+' · сохранённые результаты HTTP</h3><p>Испытания от 19 декабря 2026 года. Число проверок — '+rows.length+'. Ответы 4xx показывают реакцию на ошибочные запросы.</p>'+
+ return '<h3>Журнал HTTP</h3><p>Сохранённые ответы сервера за 19 декабря 2026 года.</p>'+
+ '<div class="http-filters" role="group" aria-label="Ответы сервера">'+['Все',...new Set(rows.map(r=>r[2]))].map((code,i)=>'<button class="tool" aria-pressed="'+(i===0)+'" data-status="'+(i?esc(code):'')+'">'+esc(code)+' · '+(i?rows.filter(r=>r[2]===code).length:rows.length)+'</button>').join('')+'</div><p id="http-help" role="status">Выберите код ответа для фильтрации записей.</p>'+
  table(['Порт','Путь','HTTP','Ответ'],rows)+(n==='9'?'<p>При создании заявки сервер возвращает 201 и адрес ресурса. GET возвращает список заявок. Данные хранятся до перезапуска сервера.</p>':'');
 }
 function subjectPage(s){
@@ -141,6 +144,7 @@ function subjectPage(s){
  if(s.id==='pe')shared.push(['Справка ОФП / СМГ','docs/08-physical-education.md']);
  return actionLink('← ДГТУ','#/study','text-link')+
   '<div class="page-heading"><h1>'+esc(s.title)+'</h1><p>'+esc(faculty[s.id])+'</p></div>'+
+  (REHEARSAL[s.id]?'<div class="practice-actions"><button type="button" class="tool" data-rehearse>Репетиция защиты · '+REHEARSAL[s.id].length+' '+(s.id==='server'?'вопросов':'вопроса')+'</button>'+(s.id==='server'?defenseLink('Практикум','labs.html')+defenseLink('План защиты','guide.html'):'')+'</div>':'')+
   (s.id==='pe'?'<section class="panel"><h2>Подготовка к зачёту</h2><p>Отметьте, что уже уточнили у преподавателя.</p><div class="pe-list">'+['Группа ОФП или СМГ','Нормативы','Посещаемость','Дата зачёта','Нужна ли письменная работа'].map((t,i)=>'<label><input type="checkbox" data-pe="'+i+'" '+(readStore('pe'+i,false)?'checked':'')+'> '+t+'</label>').join('')+'</div></section>':'')+
   '<div class="campus-works">'+works.map(e=>'<a href="'+e.route+'"><small>'+(/^\d/.test(e.n)?'ЛР № '+e.n:e.n==='КР1'?'КР':e.n==='Демо'?'Практикум':esc(e.n))+'</small><strong>'+esc(e.title)+'</strong><span>→</span></a>').join('')+'</div>'+
   (shared.length?(s.id==='pe'?'<div class="actions">'+documentButtons(shared)+'</div>':'<details class="panel resources"><summary>Общий архив предмета</summary><div class="actions">'+documentButtons(shared)+'</div></details>'):'');
@@ -152,7 +156,7 @@ function renderStudio(){
  else if(subject==='pe'){
   C.innerHTML=subjectPage(pe);
   C.querySelectorAll('[data-pe]').forEach(box=>box.onchange=()=>writeStore('pe'+box.dataset.pe,box.checked));
- }else if(tab==='labs')C.innerHTML=subjectPage(SUBJECTS.find(s=>s.id===subject));
+ }else if(tab==='labs'){C.innerHTML=subjectPage(SUBJECTS.find(s=>s.id===subject));bindRehearsal(C,subject)}
  else return false;
  bindFiles();return true;
 }

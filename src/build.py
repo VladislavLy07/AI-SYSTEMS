@@ -57,6 +57,17 @@ for record in files.values():
 register = json.loads((P / 'docs/strategy-v2/08_REQUIREMENTS_REGISTER.json').read_text())
 payload = {'SUBJECTS': subjects, 'DATA': data, 'FILES': files, 'REGISTER': register, 'ACADEMIC_FILES': academic_files,
            'ACADEMIC_EXAMPLES': json.loads((P/'src/academic-examples.json').read_text(encoding='utf-8'))}
+# Keep the trainer synchronized with the original defence guides.
+import re, html as html_text
+guide = (P/'delivery/server/defense/guide.html').read_text()
+qa = json.loads((P/'modules/07-standards/solutions.json').read_text())['qa']
+def plain(text):
+    return html_text.unescape(re.sub(r'<[^>]+>', '', text)).strip()
+payload['REHEARSAL'] = {
+    'server': [[plain(q), plain(a)] for q,a in re.findall(r'<h3>([0-9]+\. .*?)</h3><p>(.*?)</p>',guide,re.S)],
+    'std': [[q['text'],a['text']] for q,a in zip(qa[::2],qa[1::2])]
+}
+assert len(payload['REHEARSAL']['server'])==25 and len(payload['REHEARSAL']['std'])==33
 def compact(value):
     return json.dumps(value, ensure_ascii=False, separators=(',', ':'))
 def catalog_text(records):
@@ -81,7 +92,7 @@ for path, record in files.items():
     record['deferred'] = relative
     deferred_paths.append(relative)
 (assets / 'catalog.js').write_text(catalog_text(payload),encoding='utf-8')
-scripts = ['assets/catalog.js','modules/06-server/exercises.js','modules/06-server/lab-solutions.js','src/financial.js','src/workspace.js','src/standards.js','src/studio.js','src/laboratory.js','src/app.js']
+scripts = ['assets/catalog.js','modules/06-server/exercises.js','modules/06-server/lab-solutions.js','src/financial.js','src/workspace.js','src/standards.js','src/studio.js','src/visuals.js','src/laboratory.js','src/app.js']
 styles = ['src/style.css','src/studio.css']
 template = (P/'src/template.html').read_text()
 html = template.replace('__JS__', ''.join('<script src="./'+path+'"></script>' for path in scripts))

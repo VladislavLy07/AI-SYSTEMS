@@ -22,6 +22,7 @@ function compassStudy(pane){
  wordsPane.append(grid);
  vmip(cash);
  const tabs=[...pane.querySelectorAll('.study-switch button')];
+ grid.querySelector('#keywords').before(Object.assign(document.createElement('small'),{textContent:'Нажмите на слово, чтобы найти его в тексте.'}));
  tabs.forEach((button,i)=>button.onclick=()=>{
   wordsPane.hidden=i===1;cash.hidden=i===0;
   tabs.forEach(t=>t.setAttribute('aria-pressed',String(t===button)));
@@ -55,7 +56,16 @@ function init(){
   $('keywords').replaceChildren();$('summary').replaceChildren();
   if(!r.keywords.length)$('keywords').textContent='Нет значимых слов.';
   r.keywords.forEach(([word,count])=>{
-   const row=document.createElement('div');row.className='keyword';
+   const row=document.createElement('button');row.type='button';row.className='keyword';
+   row.title='Найти в тексте';row.setAttribute('aria-label',word+' · '+count+' · найти в тексте');
+   let next=0;
+   row.onclick=()=>{
+    const hits=[...raw.matchAll(/[\p{L}\p{N}]+(?:[-’'][\p{L}\p{N}]+)*/gu)].filter(m=>m[0].toLocaleLowerCase('ru')===word);
+    if(!hits.length)return;
+    const pos=next++%hits.length,hit=hits[pos],src=$('source');
+    src.focus();src.setSelectionRange(hit.index,hit.index+hit[0].length);
+    $('length').textContent='«'+word+'» · '+(pos+1)+' из '+hits.length;
+   };
    const label=document.createElement('span');label.textContent=word;
    const bar=document.createElement('progress');bar.max=r.keywords[0][1];bar.value=count;bar.setAttribute('aria-label',word);
    const num=document.createElement('strong');num.textContent=String(count);row.append(label,bar,num);$('keywords').append(row);
@@ -131,7 +141,7 @@ function explainStandard(i,values){
 }
 function enhanceModel(C,e){
  if(e.s.id==='std'&&e.i<3){
-  const duration=C.querySelector('#stageDays');if(duration)duration.onchange=()=>{if(!duration.reportValidity())return;workingPlan[selectedStage-1].dur=duration.valueAsNumber;writeStore('planDurations',workingPlan.map(r=>r.dur));std(C);enhanceModel(C,e)};
+  const duration=C.querySelector('#stageDays');if(duration)duration.onchange=()=>{if(!duration.reportValidity())return;workingPlan[selectedStage-1].dur=duration.valueAsNumber;writeStore('planDurations',workingPlan.map(r=>r.dur));std(C);enhanceModel(C,e);bindFigures(C)};
  }
  if(e.s.id==='std'&&[4,5,6].includes(e.i)){
   const box=C.querySelector('#modelControls');if(!box)return;
@@ -149,7 +159,7 @@ function enhanceModel(C,e){
     const values=controls.map(f=>f.valueAsNumber),current=explainStandard(e.i,values);
     const changed=fields.some((f,i)=>f[2]!==values[i]);
     out.textContent=current.summary;
-    trace.innerHTML='<h4>Ход расчёта</h4>'+table(['Шаг','Подстановка','Результат'],current.steps)+(changed?'<p>Исходный расчёт — '+esc(explainStandard(e.i,fields.map(f=>f[2])).summary)+'</p>':'');
+    trace.innerHTML=reliabilityPlot(e.i,values)+'<h4>Ход расчёта</h4>'+table(['Шаг','Подстановка','Результат'],current.steps)+(changed?'<p>Исходный расчёт — '+esc(explainStandard(e.i,fields.map(f=>f[2])).summary)+'</p>':'');
     save.onclick=()=>download('std-'+e.n+'-steps.csv',academicCSV(['ЛР '+e.n,'Параметр или выражение','Значение'],[...fields.map((f,i)=>['Ввод',f[1],values[i]]),...current.steps,['Итог','',current.summary]]),'text/csv;charset=utf-8');
     save.disabled=false;
    }catch(error){out.textContent=error.message;out.dataset.invalid='true'}
@@ -162,9 +172,10 @@ function enhanceModel(C,e){
 function inputs(C){return [...C.querySelectorAll('input[id],select[id]')].filter(el=>!['labSelect','stageDays','sampleName'].includes(el.id)&&el.type!=='file')}
 function readResult(C,e){
  const pick=sel=>{const el=C.querySelector(sel);return (el?.innerText||el?.textContent||'').trim()};
+ if(e.s.id==='server'&&C.querySelector('#exResult'))return pick('#exResult');
  if(e.s.id==='vmip'&&C.querySelector('.word-study:not([hidden])'))return 'Слов: '+pick('#words')+' · Уникальных: '+pick('#unique')+' · Предложений: '+pick('#sentences');
- const primary={db:'#count',vmip:'#calcResult',iis:'.metrics',isit:'#queryResult, #rights, #emp',design:'#nodeDetail',server:'#exResult',std:'#modelValue, .stage-info'};
- return [pick('#academic-live-output'),pick('#engineering-status'),pick('#apiResult')||pick('#serverLab table'),pick('#engineering-output')||pick(primary[e.s.id])||pick('#stdLab h4, #designLab h3, #serverLab h3, h2')||e.title].filter(Boolean).join('\n').slice(0,5000)
+ const primary={db:'#count',vmip:'#calcResult',iis:'.metrics',isit:'#queryResult, #rights, #emp',design:'#nodeDetail',server:'#http-help',std:'#modelValue, .stage-info'};
+ return [e.s.id==='server'?pick('#exResult')||pick('#http-help'):pick('#academic-live-output'),pick('#engineering-status'),pick('#apiResult')||pick('#serverLab table'),pick('#engineering-output')||pick(primary[e.s.id])||pick('#stdLab h4, #designLab h3, #serverLab h3, h2')||e.title].filter(Boolean).join('\n').slice(0,5000)
 }
 
 /* Academic calculation layer. Saved artifacts remain immutable; live outputs are separately exportable. */
@@ -205,7 +216,11 @@ function academicLive(C,e){
  if(e.s.id==='iis'&&e.n==='1'){
   const reference=C.querySelector('h2');
   if(reference)reference.textContent='Исходный результат Python при пороге 72 ч';
-  C.insertAdjacentHTML('afterbegin','<section class="panel"><h2>Автоматический пересчёт исходного датасета</h2><p>Исходные 361 синтетическая запись; удаление точных дублей, нормализация категорий, заполнение медианой. Граница 72 ч соответствует Python-отчёту.</p><div class="model-fields">'+numberField('academic-limit','Максимум часов',72,.01)+'</div><div id="academic-live-output" aria-live="polite"></div><div id="cleanTrace"></div><div class="actions"><button class="tool" id="academic-csv">Скачать пересчитанный CSV</button><button class="tool" id="changesCSV">Скачать журнал изменений · CSV</button><button class="tool" id="resetLimit">Вернуть 72 ч</button></div></section>');
+  C.insertAdjacentHTML('afterbegin','<section class="panel"><h2>Очистка данных</h2><p>Меняйте порог в часах. Значения выше порога заменяются медианой. В исходном расчёте Python порог равен 72 ч.</p><div class="model-fields">'+numberField('academic-limit','Максимум часов',72,.01)+'</div><div id="academic-live-output" aria-live="polite"></div><div id="cleanTrace"></div><div class="actions"><button class="tool" id="academic-csv">Скачать пересчитанный CSV</button><button class="tool" id="changesCSV">Скачать журнал изменений · CSV</button><button class="tool" id="resetLimit">Вернуть 72 ч</button></div></section>');
+  const baseline=document.createElement('details');
+  baseline.className='panel python-baseline';
+  baseline.innerHTML='<summary>Сравнить с исходным расчётом Python · 72 ч</summary>';
+  baseline.append(...[...C.children].slice(1));C.append(baseline);
   const input=C.querySelector('#academic-limit'),out=C.querySelector('#academic-live-output'),button=C.querySelector('#academic-csv');let result;
   const trace=C.querySelector('#cleanTrace'),changesCSV=C.querySelector('#changesCSV'),headers=['ID','Причина','Было','Стало'];
   C.querySelector('#resetLimit').onclick=()=>{input.value=72;input.dispatchEvent(new Event('input',{bubbles:true}))};
@@ -216,12 +231,12 @@ function academicLive(C,e){
    const replaced=result.missing+result.invalid,valid=result.rows.length-replaced;
    trace.innerHTML='<h3>Как изменились строки</h3><p>Медиана рассчитана по '+valid+' допустимым значениям. Заменено длительностей — '+replaced+'. Удалено дублей — '+result.duplicates+'.</p>'+table(headers,result.changes.slice(0,8))+(result.changes.length>8?'<details><summary>Остальные изменения ('+(result.changes.length-8)+')</summary>'+table(headers,result.changes.slice(8))+'</details>':'');
    changesCSV.disabled=false;out.removeAttribute('data-invalid');
-   out.innerHTML=metrics([['До очистки',DATA.raw.length],['После',result.rows.length],['Дубли',result.duplicates],['Медиана',fmt(result.median)],['Пропуски',result.missing],['Вне диапазона',result.invalid]])+notice(result.unique?'ID уникальны; длительности проверены':'Внимание: остались повторяющиеся ID')+studyBars(result.summary.map(r=>[r[0],r[2]]),'Средняя длительность по категориям, ч')+table(['Категория','N','Среднее, ч','Мин.','Макс.'],result.summary.map(r=>[r[0],r[1],...r.slice(2).map(fmt)]));button.disabled=false}catch(err){result=null;trace.replaceChildren();changesCSV.disabled=true;out.dataset.invalid="true";out.textContent=err.message;button.disabled=true}};
+   out.innerHTML=metrics([['До очистки',DATA.raw.length],['После',result.rows.length],['Дубли',result.duplicates],['Медиана',fmt(result.median)],['Пропуски',result.missing],['Вне диапазона',result.invalid]])+(result.unique?'':notice('Остались повторяющиеся ID'))+studyBars(result.summary.map(r=>[r[0],r[2]]),'Средняя длительность по категориям, ч')+table(['Категория','N','Среднее, ч','Мин.','Макс.'],result.summary.map(r=>[r[0],r[1],...r.slice(2).map(fmt)]));button.disabled=false}catch(err){result=null;trace.replaceChildren();changesCSV.disabled=true;out.dataset.invalid="true";out.textContent=err.message;button.disabled=true}};
   input.addEventListener('input',recalc);button.onclick=()=>{if(!result)return;const cols=Object.keys(result.rows[0]);download(name+'-live.csv',academicCSV(cols,result.rows.map(r=>cols.map(k=>r[k]))),'text/csv;charset=utf-8')};recalc();
  }
  if(e.s.id==='server'&&/^[1-6]$/.test(e.n)){
   const labData=JS_LABS.find(l=>l.n===Number(e.n));if(!labData)return;
-  C.insertAdjacentHTML('beforeend','<section class="panel"><h2>Автоматический прогон всех заданий</h2><p>Выполняются функции из исходного файла ЛР. Результаты не являются проверкой преподавателем; часы — снимок времени запуска.</p><button class="tool" id="academic-run">Пересчитать всё</button> <button class="tool" id="academic-csv">Скачать результаты CSV</button><div id="academic-live-output" aria-live="polite"></div></section>');
+  C.insertAdjacentHTML('beforeend','<section class="panel"><h2>Итоги выполнения заданий</h2><p>Выполняются функции из исходного файла ЛР. Результаты не являются проверкой преподавателем; часы — снимок времени запуска.</p><button class="tool" id="academic-run">Пересчитать всё</button> <button class="tool" id="academic-csv">Скачать результаты CSV</button><div id="academic-live-output" aria-live="polite"></div></section>');
   const out=C.querySelector('#academic-live-output');let rows=[];
   const run=()=>{rows=labData.tasks.map(t=>{try{return [t[0],t[1],displayResult(t[2]()),'Выполнено']}catch(err){return [t[0],t[1],err.message,'Ошибка']}});out.innerHTML=metrics([['Заданий',rows.length],['Выполнено',rows.filter(r=>r[3]==='Выполнено').length],['Ошибки',rows.filter(r=>r[3]==='Ошибка').length]])+table(['№','Задание','Результат','Статус'],rows)};
   C.querySelector('#academic-run').onclick=run;C.querySelector('#academic-csv').onclick=()=>download(name+'-live.csv',academicCSV(['№','Задание','Результат','Статус'],rows),'text/csv;charset=utf-8');run();
@@ -230,13 +245,23 @@ function academicLive(C,e){
   C.insertAdjacentHTML('beforeend','<section class="panel"><h2>Расчёт начислений · K5</h2><p>Редактируемая учебная модель: оклад × (100 + надбавки) / 100; налог — параметр модели, не расчёт реального НДФЛ. Исходные значения условные.</p><div class="model-fields">'+numberField('academic-base','Оклад, ₽',50000)+numberField('academic-hazard','Вредность, %',0)+numberField('academic-extra','Надбавка, %',17)+numberField('academic-tax','Условный налог, %',13)+'</div><div id="academic-live-output" aria-live="polite"></div></section>');
   C.prepend(C.lastElementChild);
   const out=C.querySelector('#academic-live-output'),fields=['academic-base','academic-hazard','academic-extra','academic-tax'].map(k=>C.querySelector('#'+k));fields[3].max=100;
-  const run=()=>{if(fields.some(f=>!f.checkValidity()||!Number.isFinite(f.valueAsNumber))){out.textContent='Проверьте параметры';return}const [base,hazard,extra,tax]=fields.map(f=>f.valueAsNumber),gross=base*(100+hazard+extra)/100,withheld=Math.round(gross*tax)/100;out.innerHTML=metrics([['Начислено',money(gross)],['Условный налог',money(withheld)],['К выдаче',money(gross-withheld)]])+studyBars([['Начислено',gross],['Налог',withheld],['К выдаче',gross-withheld]],'Структура выплаты, ₽')};fields.forEach(f=>f.addEventListener('input',run));run();
+  const run=()=>{if(fields.some(f=>!f.checkValidity()||!Number.isFinite(f.valueAsNumber))){out.textContent='Проверьте параметры';out.dataset.invalid='true';return}const [base,hazard,extra,tax]=fields.map(f=>f.valueAsNumber),gross=Math.round(base*(100+hazard+extra))/100,withheld=Math.round(gross*tax)/100;if(!Number.isSafeInteger(Math.round(gross*100))){out.textContent='Сумма превышает точность расчёта';out.dataset.invalid='true';return}out.removeAttribute('data-invalid');out.innerHTML=metrics([['Начислено',money(gross)],['Условный налог',money(withheld)],['К выдаче',money(gross-withheld)]])+studyBars([['Начислено',gross],['Налог',withheld],['К выдаче',gross-withheld]],'Структура выплаты, ₽')};fields.forEach(f=>f.addEventListener('input',run));run();
  }
 
- if(e.s.id==='server'&&['8','9','10'].includes(e.n))C.insertAdjacentHTML('beforeend','<section class="panel"><h3>Тип результата: серверный запуск</h3><p>Браузер не выполняет Node.js, Express или Winsock как локальный сервер. Используйте исходник и протокол ниже; демонстрационный HTTP не считается фактическим запуском.</p></section>');
+
 }
 
 let academicQuerySupport={};
+const mysqlLabels={
+ '1':['Создание пользователя','Выдача прав','Дочерние учётные записи','Разрешённое чтение','Запрет на добавление','Отзыв прав и удаление','Проверка удаления'],
+ '2':['Таблица сотрудников','Добавление столбцов','Обновление данных'],
+ '3':['Создание базы и таблицы','Структура таблицы','Список баз','Новая запись','Все сотрудники','Имена и почта','Оклад, надбавки и стаж','Число записей','Оклад и фамилия','Загрузка примеров','Возраст старше 30 лет','Веб-разработчики','Оклад до 100 000 включительно','Надбавки свыше 16 000','Бухгалтеры','Фамилии на К','Поиск слова «продавец»','Имена с буквой «к»','Программисты','Средний возраст по должности'],
+ 'КР1':['Схема медпункта','Наполнение таблиц','Журнал посещений','Поиск по фамилии и дате','Больничный лист','Сводка по пациентам','Целостность связей','Структура таблиц']
+};
+function queryCaption(item,index,e){
+ const title=e.s.id==='isit'&&mysqlLabels[e.n]?.[index];
+ return title?(index+1)+' · '+title:item.n+' · '+item.title;
+}
 function engineeringExamples(container, exampleSet, e){
  const dialect=e.s.id==='isit'?'MySQL':e.n==='Курсовая'?'SQLite':'Access';
  container.innerHTML='<section class="panel engineering-example"><h2>Запросы и результаты</h2>'+
@@ -247,48 +272,80 @@ function engineeringExamples(container, exampleSet, e){
   '<button type="button" class="tool" id="engineering-export">Скачать результат</button></div>'+
   '<p id="engineering-status" role="status"></p><div id="engineering-output"></div></section>';
  const selector=container.querySelector('#engineering-query');
+ selector.insertAdjacentHTML('afterend','<small id="query-file"></small>');
  const output=container.querySelector('#engineering-output');
  const status=container.querySelector('#engineering-status');
  const run=container.querySelector('#engineering-run');
  const exp=container.querySelector('#engineering-export');
  selector.replaceChildren(...exampleSet.examples.map((item,index)=>
-  new Option(item.title===item.n?item.title:item.n+' · '+item.title,index)));
+  new Option(queryCaption(item,index,e),index)));
  const selected=()=>exampleSet.examples[Number(selector.value)];
  const filename=()=>[e.s.id,e.n,selected().n].join('-').replace(/[^a-zA-Z0-9._Ѐ-ӿ-]/g,'-');
  const canRun=()=>e.s.id==='db'&&Boolean(academicQuerySupport[e.n==='Курсовая'?'coursework':'labs']);
  let current,revision=0;
  function paint(item,live){
   current=item;
-  const label=live?'Результат SQLite (новое выполнение)':'Сохранённый результат (не новый запуск)';
+  const label=live?'Результат SQLite (новое выполнение)':'Сохранённый результат';
   output.innerHTML=Array.isArray(item.rows)
    ? '<h3>'+label+'</h3>'+table(item.cols,item.rows)+'<p class="muted">Строк: '+item.rows.length+'</p>'
-   : item.output?'<h3>'+label+'</h3><pre>'+esc(item.output)+'</pre>':'<p>Для этого запроса вывод не сохранён.</p>';
-  if(item.rows?.length){
+   : item.output?'<h3>'+label+'</h3><pre>'+esc(item.output)+'</pre>':'<p>В исходном файле нет вывода. Проверьте условие в SQL.</p><pre class="code">'+esc(item.sql)+'</pre>';
+  if(item.rows?.length>1){
    const filter=document.createElement('input');
    filter.type='search';filter.placeholder='Поиск по результату';filter.setAttribute('aria-label',filter.placeholder);
    const count=document.createElement('p');count.setAttribute('role','status');
    output.querySelector('h3').after(filter,count);
    const rows=[...output.querySelectorAll('tbody tr')];
-   filter.oninput=()=>{
+   const headers=[...output.querySelectorAll('th')];
+   const body=output.querySelector('tbody');
+   const order=rows.map((row,index)=>({row,index}));
+   const collator=new Intl.Collator('ru',{numeric:true,sensitivity:'base'});
+   let column=-1,direction=1;
+   function update(){
     const q=filter.value.trim().toLowerCase();
-    rows.forEach(row=>row.hidden=![...row.cells].some(c=>c.textContent.toLowerCase().includes(q)));
-    count.textContent=q?'Найдено строк: '+rows.filter(row=>!row.hidden).length+' из '+rows.length+'. CSV содержит полный результат.':'';
-   };
+    const visible=[];
+    for(const entry of order){
+     entry.row.hidden=!!q&&![...entry.row.cells].some(c=>c.textContent.toLowerCase().includes(q));
+     if(!entry.row.hidden)visible.push(item.rows[entry.index]);
+    }
+    current={...item,rows:visible};
+    exp.disabled=!visible.length;
+    count.textContent=q?'Показано '+visible.length+' из '+order.length+' · CSV учитывает фильтр':'';
+   }
+   if(rows.length>1)headers.forEach((head,i)=>{
+    const label=head.textContent;
+    const button=document.createElement('button');
+    button.type='button';button.textContent=label;button.title='Сортировать по столбцу «'+label+'»';
+    head.replaceChildren(button);head.setAttribute('aria-sort','none');
+    button.onclick=()=>{
+     direction=column===i?-direction:1;column=i;
+     const number=x=>x!==null&&String(x).trim()!==''&&Number.isFinite(Number(x));
+     const numeric=item.rows.every(r=>number(r[i]));
+     order.sort((a,b)=>{
+      const x=item.rows[a.index][i],y=item.rows[b.index][i];
+      return direction*(numeric?Number(x)-Number(y):collator.compare(x??'',y??''))||a.index-b.index;
+     });
+     headers.forEach((cell,j)=>cell.setAttribute('aria-sort',i===j?(direction===1?'ascending':'descending'):'none'));
+     body.replaceChildren(...order.map(o=>o.row));update();
+    };
+   });
+   filter.oninput=update;
   }
-  exp.disabled=!Array.isArray(item.rows)&&!item.output;
+  if(!live)explainQuery(output,e,item);
+  exp.hidden=exp.disabled=!Array.isArray(item.rows)&&!item.output;
   exp.textContent=Array.isArray(item.rows)?'Скачать CSV':'Скачать вывод · TXT';
  }
  function updateRunMode(){
-  run.hidden=e.s.id!=='db';
+  run.hidden=!canRun();
   run.disabled=!canRun();
-  if(e.s.id==='isit')status.textContent='В браузере показан сохранённый результат. Для фактического выполнения скачайте SQL и запустите в MySQL 8.';
+  if(e.s.id==='isit')status.textContent='Скрипт можно выполнить в MySQL 8.';
   else if(!canRun())status.textContent=e.n==='Курсовая'
    ? 'Для выполнения запроса запустите локальный сервер.'
-   : 'Для выполнения запроса подключите локальную SQLite-копию через --academic-db.';
+   : 'Для запуска SQL нужна локальная база SQLite.';
   else status.textContent=dialect==='Access'?'При запуске запрос адаптируется для SQLite.':'';
  }
  function show(){
   revision++;
+  container.querySelector('#query-file').textContent=e.s.id==='isit'?selected().title:'';
   container.querySelector('#engineering-sql').textContent=selected().sql;
   paint(selected(),false);
   updateRunMode();
@@ -361,7 +418,8 @@ function demo(s){
  const label=/^\d/.test(e.n)?'Лабораторная работа № '+e.n:faculty[s.id];
  C.innerHTML='<div class="study-work"><aside class="study-guide panel"><header><span>'+esc(label)+'</span><h1>'+esc(e.title)+'</h1><p>'+esc(s.id==='vmip'?'ВМИП':/^\d/.test(e.n)?faculty[s.id]:s.short)+'</p></header>'+
  (related.length>1?'<nav class="lab-navigation" aria-label="Выбор лабораторной"><label>Открытая работа <select id="work-nav">'+related.map(x=>'<option value="'+esc(x.route)+'" '+(x.i===e.i?'selected':'')+'>'+esc((/^\d/.test(x.n)?'№ '+x.n+' · ':'')+x.title)+'</option>').join('')+'</select></label><div class="lab-neighbours">'+(at>0?actionLink('← Предыдущая',related[at-1].route,'tool'):'')+(at+1<related.length?actionLink('Следующая →',related[at+1].route,'tool'):'')+'</div></nav>':'')+
- (workFiles(e).length?'<button type="button" class="tool jump-to-files">Отчёт и файлы ↓</button>':'')+
+ (workFiles(e).length?'<button type="button" class="tool jump-to-files">Материалы ↓</button>':'')+
+ '<button type="button" class="tool focus-button" data-focus-view aria-pressed="false">Развернуть работу</button>'+
  '<details><summary>Как это работает</summary>'+labExecution(e,examples)+'</details>'+
  '</aside>'+
  '<div class="lab-body"><div id="modelPane"></div>'+serverCase(e)+workDownloads(e)+
@@ -372,6 +430,7 @@ function demo(s){
  '<button class="tool" data-op="4">Сбросить</button></details><p id="labMessage" role="status"></p></details></div></div>';
 
  const pane=$('#modelPane');
+ bindFocusView(C.querySelector('.study-work'));
  if(related.length>1)C.querySelector('#work-nav').onchange=ev=>{location.hash=ev.target.value.slice(1)};
  bindFiles();
  const jump=C.querySelector('.jump-to-files');
@@ -406,7 +465,7 @@ function demo(s){
   }
  }
  bindFiles();
- enhanceModel(pane,e);academicLive(pane,e);$('#labNote').value=saved?.note||'';
+ enhanceModel(pane,e);academicLive(pane,e);bindFigures(pane);$('#labNote').value=saved?.note||'';
  const restoreInputs=data=>{for(const el of inputs(pane)){if(!Object.hasOwn(data,el.id))continue;el.value=data[el.id];el.dispatchEvent(new Event(el.tagName==='SELECT'?'change':'input',{bubbles:true}))}};
  if(saved){restoreInputs(saved.inputs||{});pane.querySelector('#runExercise')?.click()}
  const refresh=()=>{if(pane.isConnected)$('#resultText').textContent=readResult(pane,e)};refresh();pane.addEventListener('input',refresh);pane.addEventListener('change',refresh);pane.addEventListener('click',()=>queueMicrotask(()=>{if(pane.isConnected)refresh()}));
@@ -415,7 +474,7 @@ function demo(s){
  C.querySelectorAll('[data-zone].tool').forEach(b=>b.onclick=()=>C.querySelector('.lab-grid').dataset.zone=b.dataset.zone);
  C.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{
  const msg=$('#labMessage');if(b.dataset.op==='4'){const all=readStore('experiments',{});delete all[key];if(e.s.id==='std'&&e.i<3){workingPlan=originalPlan();writeStore('planDurations',workingPlan.map(r=>r.dur))}writeStore('experiments',all);demo(s);return}
- const invalid=pane.querySelector('input:invalid:not(#sampleName)');if(invalid||pane.querySelector('[data-invalid=true]')){msg.textContent='Проверьте входные параметры';invalid?.reportValidity();return}
+ const invalid=[...pane.querySelectorAll('input:invalid:not(#sampleName),[data-invalid=true]')].find(el=>!el.closest('[hidden]'));if(invalid){msg.textContent='Проверьте входные параметры';invalid?.reportValidity?.();return}
  if(b.dataset.op==='0'){pane.querySelector('#runExercise')?.click();for(const el of inputs(pane))el.dispatchEvent(new Event('input',{bubbles:true}));refresh();msg.textContent='Модель обновлена'}
  if(b.dataset.op==='1'){
   refresh();let verdict='Проверены входные поля и наличие результата. Содержательный вывод сверьте с заданием.';
