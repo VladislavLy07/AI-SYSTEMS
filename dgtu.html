@@ -391,6 +391,63 @@ pre,.code{max-width:100%;overflow-x:auto;overflow-wrap:normal}
 .lab-result[hidden]{display:none!important}
 @media(max-width:760px){.simple-head>div,.directory-view .simple-head>div{flex-wrap:wrap;gap:8px}.simple-head #nav,.directory-view .simple-head #nav{order:3;flex:0 0 100%;justify-content:space-between;gap:5px}.simple-head #nav .rail-link{min-height:38px;padding:8px 0;font-size:13px}.study-dashboard{grid-template-columns:1fr;gap:8px}.lab-navigation{align-items:stretch;flex-direction:column;gap:8px}.lab-neighbours{justify-content:space-between}.lab-progress{align-items:flex-start}}
 @media print{.lab-navigation,.lab-progress,.study-dashboard{display:none!important}}
+
+/* Course workbench */
+.study-work{display:grid;grid-template-columns:minmax(0,1fr) 316px;gap:22px;align-items:start;margin-top:16px}
+.study-work>.lab-body{display:block;min-width:0;grid-area:1/1}
+.study-work .study-guide{grid-area:1/2;position:sticky;top:14px;margin:0;padding:20px;max-height:calc(100dvh - 28px);overflow:auto;border-top:4px solid #16877e}
+.study-guide header span{font-size:13px;font-weight:700;color:var(--muted)}
+.study-guide h1{font-size:23px;line-height:1.2;margin:8px 0}
+.study-guide p{font-size:14px;line-height:1.5}
+.study-work .lab-navigation,.study-work .lab-progress{display:block;padding:0}
+.study-work .lab-neighbours,.study-switch{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.study-guide details{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.study-guide summary{cursor:pointer;font-weight:600}
+.study-guide .lab-execution{padding:0;border:none;box-shadow:none}
+.study-guide .lab-execution h2{display:none}
+.study-work :is(select,input,textarea,img,svg){max-width:100%;min-width:0}
+.study-work :is(.panel,.field,.metric,.lab-navigation label,#modelPane){min-width:0;overflow-wrap:anywhere}
+.study-work .panel{max-width:100%}
+.study-work #modelPane>.panel:first-child,.study-work .study-switch{margin-top:0}
+.study-work .metrics{grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr))}
+.study-switch button[aria-pressed=true]{background:#12695f;color:white;border-color:#12695f}
+.word-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.word-grid .panel{margin:0;padding:18px}
+.word-grid textarea{width:100%;min-height:220px;resize:vertical;font:inherit;line-height:1.5}
+.word-grid .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+.word-grid .stat{font-size:12px;line-height:1.3}
+.word-grid .stat strong{font-size:22px;display:block}
+.keyword,.study-bars>div{display:grid;grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto;align-items:center;gap:10px;font-size:13px;padding:3px 0}
+.study-work :is(progress,meter){width:100%;accent-color:#158379}
+.study-bars,.yield-chart{margin:18px 0;padding:16px;background:var(--bg);border-radius:14px}
+.study-work figcaption{font-weight:650;margin-bottom:8px}
+.yield-chart svg{width:100%;color:#169688}
+.yield-chart>div{display:flex;justify-content:space-between;flex-wrap:wrap;font-size:13px}
+.study-work [hidden]{display:none!important}
+.study-work .table-wrap,.study-work pre{max-width:100%;overflow:auto}
+@media(max-width:940px),print{
+ .study-work{display:block}
+ .study-work .study-guide{position:static;max-height:none;margin-bottom:14px;padding:14px}
+ .study-guide header p,.study-guide .lab-neighbours{display:none}
+ .study-guide h1{font-size:20px}
+ .study-guide .lab-navigation{margin:6px 0}
+ .study-guide>details:not([open]){display:inline-block;margin:4px 8px;padding:0;border:none;font-size:13px}
+}
+@media(max-width:680px){
+ .word-grid{grid-template-columns:minmax(0,1fr)}
+ .word-grid textarea{min-height:124px}
+ .study-work .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .study-work .metric strong{font-size:17px}
+ .study-work .panel{padding:14px}
+}
+#modelPane .word-grid #source{min-height:240px}
+#modelPane .word-grid .stat{padding:9px}
+#modelPane .word-grid .stat strong{font-size:21px}
+#modelPane>select{width:100%;margin-bottom:14px}
+@media(max-width:680px){
+ #modelPane .word-grid #source{min-height:135px}
+ .study-guide .lab-navigation select{font-size:15px}
+}
 </style></head>
 <body><a class="skip" href="#main">К содержимому</a><div class="layout">
 <header class="simple-head"><div><button class="brand" id="brand" aria-label="Главная"><svg class="brand-hex" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20.25 7.25v9.5L12 21.5 3.75 16.75v-9.5Z"/></svg><span class="brand-copy"><strong>AI SYSTEMS</strong><small>INTELLIGENT WORKSPACE</small></span></button><nav id="nav" aria-label="Основная навигация"></nav><div class="shell-tools"><button class="shell-tool" id="globalSearch" aria-label="Поиск" title="Поиск (Ctrl+K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></button><button class="shell-tool" id="shellTheme" aria-label="Переключить тему" title="Переключить тему"></button></div></div></header><div class="workspace"><main class="main" id="main" tabindex="-1"><p role="status">Загрузка учебных материалов…</p><p><a href="./study-downloads.html">Открыть список файлов</a></p></main>
@@ -2067,6 +2124,7 @@ function subjectPage(s){
  if(s.id==='pe')shared.push(['Справка ОФП / СМГ','docs/08-physical-education.md']);
  return actionLink('← ДГТУ','#/study','text-link')+
   '<div class="page-heading"><h1>'+esc(s.title)+'</h1><p>'+esc(s.id==='pe'?s.form:s.teacher)+'</p></div>'+
+  (s.id==='pe'?'<section class="panel"><h2>Подготовка к зачёту</h2>'+FILES['docs/08-physical-education.md'].content.trim().split('\n\n').slice(1).map(t=>'<p>'+esc(t)+'</p>').join('')+'</section>':'')+
   (s.id==='server'?serverIntro():'')+
   (works.length?'<ul class="course-works">'+works.map(e=>'<li>'+
    actionLink(workTitle(e),e.route,'work-description')+'<small>'+esc(e.detail)+'</small><small class="course-status">'+esc(signed(e)?'Принято (личная отметка)':planLabels[mark(e)]||'Не проверено')+'</small></li>').join('')+'</ul>':'')+
@@ -2370,6 +2428,81 @@ function bindSubjectTools() {
  }
 }
 
+// Preserve saved routes and progress keys for the original independent project.
+{
+ const course=SUBJECTS.find(s=>s.id==='vmip');
+ course.lead='Анализ текста и финансовая математика';
+ course.labs[0]=['Демо','Информационный компас','Самостоятельный проект · анализ текста, ключевые слова, краткое содержание и расчёт вклада.'];
+}
+
+function studyBars(rows,label){
+ const max=Math.max(1,...rows.map(row=>row[1]));
+ return '<figure class="study-bars"><figcaption>'+esc(label)+'</figcaption>'+rows.map(([name,value])=>
+ '<div><span>'+esc(name)+'</span><meter min="0" max="'+max+'" value="'+value+'" aria-label="'+esc(name)+'"></meter><b>'+esc(fmt(value))+'</b></div>').join('')+'</figure>';
+}
+
+// Same tokenizer, sentence ranking and TXT export as the standalone Information Compass.
+function compassStudy(pane){
+ const doc=new DOMParser().parseFromString(FILES['modules/02-vmip/information-compass.html'].content,'text/html');
+ pane.innerHTML='<div class="study-switch"><button class="tool" aria-pressed="true">Анализ текста</button><button class="tool" aria-pressed="false">Расчёт вклада</button></div><div class="word-study"></div><div class="money-study" hidden></div>';
+ const wordsPane=pane.querySelector('.word-study'),cash=pane.querySelector('.money-study');
+ const grid=doc.querySelector('#compass + .grid');
+ grid.className='word-grid';
+ grid.querySelectorAll('button').forEach(button=>button.className='tool');
+ wordsPane.append(grid);
+ vmip(cash);
+ const tabs=[...pane.querySelectorAll('.study-switch button')];
+ tabs.forEach((button,i)=>button.onclick=()=>{
+  wordsPane.hidden=i===1;cash.hidden=i===0;
+  tabs.forEach(t=>t.setAttribute('aria-pressed',String(t===button)));
+ });
+const SAMPLE="Информационная система помогает организовать данные и ускорить поиск. Программные алгоритмы позволяют выделять ключевые слова и находить повторения. Анализ текста превращает неструктурированные данные в понятные показатели. Данные можно обрабатывать локально без отправки на сервер. Такой подход полезен при работе с учебными материалами и деловой документацией. Алгоритмы помогают проверить качество информации и подготовить краткое содержание.";
+function analyze(source) {
+ const text=String(source).trim();
+ const words=s=>s.toLocaleLowerCase('ru').match(/[\p{L}\p{N}]+(?:[-’'][\p{L}\p{N}]+)*/gu)||[];
+ const stop=new Set('а и в во на не но с со к ко у о об от до по из за для или же что это как так при мы вы он она они я ты его ее её их то ли бы уже еще ещё если где когда который которая которые быть есть'.split(' '));
+ const tokens=words(text);
+ const units=(text.match(/[^.!?…\n]+(?:[.!?…]+|$)|[^.!?…\n]+(?=\n)/gu)||[]).map(s=>s.trim()).filter(s=>words(s).length);
+ const counts=new Map();
+ for(const w of tokens)if(w.length>2&&!stop.has(w)&&/\p{L}/u.test(w))counts.set(w,(counts.get(w)||0)+1);
+ const keywords=[...counts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ru')).slice(0,8);
+ const unique=new Set(tokens);
+ const lines=text.split(/\r?\n/).map(x=>x.trim().replace(/\s+/g,' ').toLocaleLowerCase('ru')).filter(Boolean);
+ const duplicates=lines.length-new Set(lines).size;
+ const seen=new Set();
+ const ranked=units.map((sentence,index)=>{const ts=words(sentence);const score=[...new Set(ts)].reduce((acc,w)=>acc+(counts.get(w)||0),0)/Math.sqrt(ts.length||1);return {sentence,index,score,key:ts.join(' ')}}).filter(x=>{if(seen.has(x.key))return false;seen.add(x.key);return true;});
+ const summary=ranked.sort((a,b)=>b.score-a.score||a.index-b.index).slice(0,Math.min(3,Math.max(1,Math.ceil(ranked.length/3)))).sort((a,b)=>a.index-b.index).map(x=>x.sentence);
+ return {characters:[...text].length,words:tokens.length,unique:unique.size,sentences:units.length,duplicates,minutes:tokens.length?Math.max(1,Math.ceil(tokens.length/180)):0,keywords,summary};
+}
+function init(){
+ const $=id=>document.getElementById(id);
+ function render(){
+  const raw=$('source').value;
+  const r=analyze(raw);
+  $('length').textContent=raw.length+' / 30000';
+  for(const [id,value] of Object.entries({words:r.words,unique:r.unique,sentences:r.sentences,duplicates:r.duplicates,minutes:r.minutes,characters:r.characters}))$(id).textContent=String(value);
+  $('keywords').replaceChildren();$('summary').replaceChildren();
+  if(!r.keywords.length)$('keywords').textContent='Нет значимых слов.';
+  r.keywords.forEach(([word,count])=>{
+   const row=document.createElement('div');row.className='keyword';
+   const label=document.createElement('span');label.textContent=word;
+   const bar=document.createElement('progress');bar.max=r.keywords[0][1];bar.value=count;bar.setAttribute('aria-label',word);
+   const num=document.createElement('strong');num.textContent=String(count);row.append(label,bar,num);$('keywords').append(row);
+  });
+  if(!r.summary.length)$('summary').textContent='Введите текст, чтобы получить краткое содержание.';
+  r.summary.forEach(sentence=>{const p=document.createElement('p');p.textContent=sentence;$('summary').append(p)});
+  $('export').disabled=!r.words;
+  return r;
+ }
+ $('source').addEventListener('input',render);
+ $('example').addEventListener('click',()=>{$('source').value=SAMPLE;render()});
+ $('clear').addEventListener('click',()=>{$('source').value='';render();$('source').focus()});
+ $('export').addEventListener('click',()=>{const r=render();const report=['AI SYSTEMS · Информационный компас','Слов: '+r.words,'Уникальных слов: '+r.unique,'Предложений: '+r.sentences,'Символов: '+r.characters,'Повторных строк: '+r.duplicates,'Чтение (мин, 180 слов/мин): '+r.minutes,'','Ключевые слова:',...r.keywords.map(([w,n])=>w+' — '+n),'','Краткое содержание:',...r.summary].join('\n');const url=URL.createObjectURL(new Blob([report],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='AI_SYSTEMS_text_report.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+ $('source').value=SAMPLE;render();
+}
+
+ init();
+}
 let defenseRoute='',defenseStep=0;
 const stagesOfDefense=['Цель работы','Постановка задачи','Исходные данные','Демонстрация','Результаты','Вывод','Код и документы'];
 const savedLab=e=>readStore('experiments',{})[stageKey(e.s,e.i)];
@@ -2458,6 +2591,7 @@ function enhanceModel(C,e){
 function inputs(C){return [...C.querySelectorAll('input[id],select[id]')].filter(el=>!['labSelect','stageDays','sampleName'].includes(el.id)&&el.type!=='file')}
 function readResult(C,e){
  const pick=sel=>{const el=C.querySelector(sel);return (el?.innerText||el?.textContent||'').trim()};
+ if(e.s.id==='vmip'&&C.querySelector('.word-study:not([hidden])'))return 'Слов: '+pick('#words')+' · Уникальных: '+pick('#unique')+' · Предложений: '+pick('#sentences');
  const primary={db:'#count',vmip:'#calcResult',iis:'.metrics',isit:'#queryResult, #rights, #emp',design:'#nodeDetail',server:'#exResult',std:'#modelValue, .stage-info'};
  return [pick('#academic-live-output'),pick('#engineering-status'),pick('#apiResult')||pick('#serverLab table'),pick('#engineering-output')||pick(primary[e.s.id])||pick('#stdLab h4, #designLab h3, #serverLab h3, h2')||e.title].filter(Boolean).join('\n').slice(0,5000)
 }
@@ -2511,7 +2645,7 @@ function academicLive(C,e){
    const replaced=result.missing+result.invalid,valid=result.rows.length-replaced;
    trace.innerHTML='<h3>Как изменились строки</h3><p>Медиана рассчитана по '+valid+' допустимым значениям. Заменено длительностей — '+replaced+'. Удалено дублей — '+result.duplicates+'.</p>'+table(headers,result.changes.slice(0,8))+(result.changes.length>8?'<details><summary>Остальные изменения ('+(result.changes.length-8)+')</summary>'+table(headers,result.changes.slice(8))+'</details>':'');
    changesCSV.disabled=false;out.removeAttribute('data-invalid');
-   out.innerHTML=metrics([['До очистки',DATA.raw.length],['После',result.rows.length],['Дубли',result.duplicates],['Медиана',fmt(result.median)],['Пропуски',result.missing],['Вне диапазона',result.invalid]])+notice(result.unique?'ID уникальны; длительности проверены':'Внимание: остались повторяющиеся ID')+table(['Категория','N','Среднее, ч','Мин.','Макс.'],result.summary.map(r=>[r[0],r[1],...r.slice(2).map(fmt)]));button.disabled=false}catch(err){result=null;trace.replaceChildren();changesCSV.disabled=true;out.dataset.invalid="true";out.textContent=err.message;button.disabled=true}};
+   out.innerHTML=metrics([['До очистки',DATA.raw.length],['После',result.rows.length],['Дубли',result.duplicates],['Медиана',fmt(result.median)],['Пропуски',result.missing],['Вне диапазона',result.invalid]])+notice(result.unique?'ID уникальны; длительности проверены':'Внимание: остались повторяющиеся ID')+studyBars(result.summary.map(r=>[r[0],r[2]]),'Средняя длительность по категориям, ч')+table(['Категория','N','Среднее, ч','Мин.','Макс.'],result.summary.map(r=>[r[0],r[1],...r.slice(2).map(fmt)]));button.disabled=false}catch(err){result=null;trace.replaceChildren();changesCSV.disabled=true;out.dataset.invalid="true";out.textContent=err.message;button.disabled=true}};
   input.addEventListener('input',recalc);button.onclick=()=>{if(!result)return;const cols=Object.keys(result.rows[0]);download(name+'-live.csv',academicCSV(cols,result.rows.map(r=>cols.map(k=>r[k]))),'text/csv;charset=utf-8')};recalc();
  }
  if(e.s.id==='server'&&/^[1-6]$/.test(e.n)){
@@ -2523,8 +2657,9 @@ function academicLive(C,e){
  }
  if(e.s.id==='db'&&e.n==='Курсовая'){
   C.insertAdjacentHTML('beforeend','<section class="panel"><h2>Расчёт начислений · K5</h2><p>Редактируемая учебная модель: оклад × (100 + надбавки) / 100; налог — параметр модели, не расчёт реального НДФЛ. Исходные значения условные.</p><div class="model-fields">'+numberField('academic-base','Оклад, ₽',50000)+numberField('academic-hazard','Вредность, %',0)+numberField('academic-extra','Надбавка, %',17)+numberField('academic-tax','Условный налог, %',13)+'</div><div id="academic-live-output" aria-live="polite"></div></section>');
+  C.prepend(C.lastElementChild);
   const out=C.querySelector('#academic-live-output'),fields=['academic-base','academic-hazard','academic-extra','academic-tax'].map(k=>C.querySelector('#'+k));fields[3].max=100;
-  const run=()=>{if(fields.some(f=>!f.checkValidity()||!Number.isFinite(f.valueAsNumber))){out.textContent='Проверьте параметры';return}const [base,hazard,extra,tax]=fields.map(f=>f.valueAsNumber),gross=base*(100+hazard+extra)/100,withheld=Math.round(gross*tax)/100;out.innerHTML=metrics([['Начислено',money(gross)],['Условный налог',money(withheld)],['К выдаче',money(gross-withheld)]])};fields.forEach(f=>f.addEventListener('input',run));run();
+  const run=()=>{if(fields.some(f=>!f.checkValidity()||!Number.isFinite(f.valueAsNumber))){out.textContent='Проверьте параметры';return}const [base,hazard,extra,tax]=fields.map(f=>f.valueAsNumber),gross=base*(100+hazard+extra)/100,withheld=Math.round(gross*tax)/100;out.innerHTML=metrics([['Начислено',money(gross)],['Условный налог',money(withheld)],['К выдаче',money(gross-withheld)]])+studyBars([['Начислено',gross],['Налог',withheld],['К выдаче',gross-withheld]],'Структура выплаты, ₽')};fields.forEach(f=>f.addEventListener('input',run));run();
  }
 
  if(e.s.id==='server'&&['8','9','10'].includes(e.n))C.insertAdjacentHTML('beforeend','<section class="panel"><h3>Тип результата: серверный запуск</h3><p>Браузер не выполняет Node.js, Express или Winsock как локальный сервер. Используйте исходник и протокол ниже; демонстрационный HTTP не считается фактическим запуском.</p></section>');
@@ -2535,7 +2670,7 @@ function engineeringExamples(container, exampleSet, e){
  const dialect=e.s.id==='isit'?'MySQL':e.n==='Курсовая'?'SQLite':'Access';
  container.innerHTML='<section class="panel engineering-example"><h2>Запросы и результаты</h2>'+
   '<label>Запрос <select id="engineering-query"></select></label>'+
-  '<details class="source-view" open><summary>Исходный SQL · '+dialect+'</summary><pre class="code" id="engineering-sql"></pre></details>'+
+  '<details class="source-view"><summary>Исходный SQL · '+dialect+'</summary><pre class="code" id="engineering-sql"></pre></details>'+
   '<div class="actions"><button type="button" class="tool" id="engineering-run" disabled>Выполнить в SQLite</button>'+
   '<button type="button" class="tool" id="engineering-download-sql">Скачать SQL · '+dialect+'</button>'+
   '<button type="button" class="tool" id="engineering-export">Скачать результат</button></div>'+
@@ -2557,6 +2692,18 @@ function engineeringExamples(container, exampleSet, e){
   output.innerHTML=Array.isArray(item.rows)
    ? '<h3>'+label+'</h3>'+table(item.cols,item.rows)+'<p class="muted">Строк: '+item.rows.length+'</p>'
    : item.output?'<h3>'+label+'</h3><pre>'+esc(item.output)+'</pre>':'<p>Для этого запроса вывод не сохранён.</p>';
+  if(item.rows?.length){
+   const filter=document.createElement('input');
+   filter.type='search';filter.placeholder='Поиск по результату';filter.setAttribute('aria-label',filter.placeholder);
+   const count=document.createElement('p');count.setAttribute('role','status');
+   output.querySelector('h3').after(filter,count);
+   const rows=[...output.querySelectorAll('tbody tr')];
+   filter.oninput=()=>{
+    const q=filter.value.trim().toLowerCase();
+    rows.forEach(row=>row.hidden=![...row.cells].some(c=>c.textContent.toLowerCase().includes(q)));
+    count.textContent=q?'Найдено строк: '+rows.filter(row=>!row.hidden).length+' из '+rows.length+'. CSV содержит полный результат.':'';
+   };
+  }
   exp.disabled=!Array.isArray(item.rows)&&!item.output;
   exp.textContent=Array.isArray(item.rows)?'Скачать CSV':'Скачать вывод · TXT';
  }
@@ -2623,7 +2770,7 @@ function labExecution(e,examples){
  }else if(subject==='design'||subject==='std'){
   mode='Проектный документ / модель';steps='Результат — схема, спецификация или техническая документация. Изучите материалы выбранной работы и скачайте её отдельный отчёт. Численный пересчёт здесь не предусмотрен.';
  }else if(subject==='vmip'&&n==='Демо'){
-  mode='Выполняется JavaScript в браузере';steps='Измените сумму, годовую ставку и срок. Сумма вычисляется по формуле S = P × (1 + r / 1200)^n. Это учебная демонстрация, не подтверждённая ЛР.';source='modules/02-vmip/calculation.py';
+  mode='Выполняется JavaScript в браузере';steps='Вставьте текст для анализа или выберите расчёт вклада. Сумма вычисляется по формуле S = P × (1 + r / 1200)^n. Это учебная демонстрация, не подтверждённая ЛР.';source='modules/02-vmip/calculation.py';
  }else if(subject==='db'&&n==='Демо'){
   mode='Поиск по снимку / локальный SQLite';steps='Введите запрос и сегмент. На GitHub Pages фильтруются встроенные учебные данные; с backend — выполняется запрос к локальному SQLite.';source='modules/01-databases/queries.sql';
  }else {mode='Задание требует уточнения';steps='Нет подтверждённого полного задания для этой работы.'}
@@ -2637,20 +2784,24 @@ function demo(s){
  disposeLabObserver();
  const C=$('#content'),e=entries().find(x=>x.s.id===s.id&&x.i===lab);if(!C||!e)return;
  const key=stageKey(s,lab),saved=savedLab(e),examples=ACADEMIC_EXAMPLES[s.id+':'+e.n];workingPlan??=originalPlan();
- const related=entries().filter(x=>x.s.id===s.id),at=related.findIndex(x=>x.i===e.i);
+ const related=entries().filter(x=>x.s.id===s.id&&(x.i===e.i||workFiles(x).length)),at=related.findIndex(x=>x.i===e.i);
  const needed=s.id==='std'?'modules/07-standards/solutions.json':s.id==='design'&&e.i<3?'delivery/academic/design/design-lr'+e.n+'.html':null;
  const durations=readStore('planDurations',null);if(e.s.id==='std'&&e.i<3&&Array.isArray(durations)&&durations.length===workingPlan.length)durations.forEach((v,i)=>{if(Number.isInteger(v)&&v>0&&v<=365)workingPlan[i].dur=v});
- C.innerHTML='<header class="page-heading lab-heading"><h1>'+esc(workTitle(e))+'</h1><p>'+esc(e.detail)+'</p>'+
- (workFiles(e).length?'<button type="button" class="tool jump-to-files">К скачиванию</button>':'')+'</header>'+
- '<nav class="lab-navigation" aria-label="Выбор лабораторной"><label>Открытая работа <select id="work-nav">'+related.map(x=>'<option value="'+esc(x.route)+'" '+(x.i===e.i?'selected':'')+'>'+esc(workTitle(x))+'</option>').join('')+'</select></label><div class="lab-neighbours">'+(at>0?actionLink('← Предыдущая',related[at-1].route,'tool'):'')+(at+1<related.length?actionLink('Следующая →',related[at+1].route,'tool'):'')+'</div></nav>'+workMarkControls(e)+serverCase(e)+labExecution(e,examples)+'<div class="lab-body"><div id="modelPane"></div>'+workDownloads(e)+
+ const label=/^\d/.test(e.n)?'Лабораторная работа № '+e.n:s.id==='vmip'&&lab===0?'Самостоятельный проект':s.short;
+ C.innerHTML='<div class="study-work"><aside class="study-guide panel"><header><span>'+esc(label)+'</span><h1>'+esc(e.title)+'</h1><p>'+esc(e.detail)+'</p></header>'+
+ (related.length>1?'<nav class="lab-navigation" aria-label="Выбор лабораторной"><label>Открытая работа <select id="work-nav">'+related.map(x=>'<option value="'+esc(x.route)+'" '+(x.i===e.i?'selected':'')+'>'+esc((/^\d/.test(x.n)?'№ '+x.n+' · ':'')+x.title)+'</option>').join('')+'</select></label><div class="lab-neighbours">'+(at>0?actionLink('← Предыдущая',related[at-1].route,'tool'):'')+(at+1<related.length?actionLink('Следующая →',related[at+1].route,'tool'):'')+'</div></nav>':'')+
+ (workFiles(e).length?'<button type="button" class="tool jump-to-files">Отчёт и файлы ↓</button>':'')+
+ '<details><summary>Как выполнить работу</summary>'+labExecution(e,examples)+'</details>'+
+ '<details><summary>Мой статус</summary>'+workMarkControls(e)+'</details></aside>'+
+ '<div class="lab-body"><div id="modelPane"></div>'+serverCase(e)+workDownloads(e)+
  '<details class="panel lab-result"><summary>Заметка о демонстрации</summary><output id="resultText"></output>'+
  '<label>Мой вывод<textarea id="labNote" rows="3"></textarea></label><div class="actions">'+
  '<button class="btn" data-op="2">Сохранить</button><button class="tool" data-op="3">Скачать заметку · JSON</button></div>'+
  '<details class="minor-actions"><summary>Дополнительно</summary><button class="tool" data-op="1">Проверить</button> '+
- '<button class="tool" data-op="4">Сбросить</button></details><p id="labMessage" role="status"></p></details></div>';
+ '<button class="tool" data-op="4">Сбросить</button></details><p id="labMessage" role="status"></p></details></div></div>';
 
  const pane=$('#modelPane');
- C.querySelector('#work-nav').onchange=ev=>{location.hash=ev.target.value.slice(1)};
+ if(related.length>1)C.querySelector('#work-nav').onchange=ev=>{location.hash=ev.target.value.slice(1)};
  bindWorkMark(C,e);bindFiles();
  const jump=C.querySelector('.jump-to-files');
  if(jump)jump.onclick=()=>{
@@ -2670,7 +2821,19 @@ function demo(s){
   load();return;
  }
  if(examples)engineeringExamples(pane,examples,e);
+ else if(s.id==='vmip'&&lab===0)compassStudy(pane);
  else legacyDemo(s,pane);
+ if(s.id==='design'){
+  const headings=[...pane.querySelectorAll('.design-preview :is(h2,h3),.idef-diagram h2')];
+  if(headings.length>1){
+   const menu=document.createElement('select');
+   menu.setAttribute('aria-label','Разделы работы');
+   menu.add(new Option('Перейти к разделу…',''));
+   headings.forEach((h,i)=>menu.add(new Option(h.textContent,i)));
+   menu.onchange=()=>{if(menu.value!=='')headings[Number(menu.value)].scrollIntoView({block:'start'});menu.value=''};
+   pane.prepend(menu);
+  }
+ }
  bindFiles();
  enhanceModel(pane,e);academicLive(pane,e);$('#labNote').value=saved?.note||'';
  const restoreInputs=data=>{for(const el of inputs(pane)){if(!Object.hasOwn(data,el.id))continue;el.value=data[el.id];el.dispatchEvent(new Event(el.tagName==='SELECT'?'change':'input',{bubbles:true}))}};
@@ -2780,7 +2943,11 @@ function legacyDemo(s,C){if(['db','vmip','iis'].includes(s.id)&&lab>0){C.innerHT
 function selector(s,labels){return `<div class="control-row"><div class="field"><label for="labSelect">Работа / демонстрация</label><select id="labSelect">${labels.map((n,i)=>`<option value="${i}" ${lab===i?'selected':''}>${esc(n)}</option>`).join('')}</select></div></div>`}
 function bindSelector(){const e=$('#labSelect');if(e)e.onchange=()=>{if(subject==="defense"){const entry=entries().find(x=>x.route===defenseRoute)||lastLab();defenseRoute="#/"+entry.s.id+"/demo/"+e.value;showDefense();return}setRoute(subject,'demo',+e.value)}}
 function db(C){C.innerHTML=`<div class="panel"><div class="row"><h2>Клиентский реестр</h2><span class="pill green" id="dbMode">${server?'SQLite · API':'Локальный снимок'}</span></div><p class="muted">Демонстрационный поиск по имени, городу и сегменту. Все данные вымышлены.</p><div class="control-row"><div class="field search"><label for="search">Поиск клиента</label><input id="search" placeholder="Например: Орлова или Ростов"></div><div class="field"><label for="segment">Сегмент</label><select id="segment"><option value="">Все</option><option>Стандарт</option><option>Премиум</option><option>Бизнес</option></select></div></div><div class="row"><small id="count"></small><button class="btn ghost small" id="csv">Экспорт CSV</button></div><div id="clientRows"></div></div><div class="panel"><h3>Связи базы данных</h3><div class="diagram"><div class="branch"><div class="node">clients · 60</div><div class="node">employees · 15</div><div class="node">products · 15</div></div><div class="edge"></div><div class="node orange">requests · 360<br><small>client_id · employee_id · product_id</small></div></div>${notice('При открытии HTML поиск выполняется на встроенном снимке. При запуске backend/server.py — реальный параметризованный запрос к SQLite. Обязательная СУБД по БД пока неизвестна.','info')}</div><div class="panel"><h3>SQL — примеры поиска и связей</h3><details class="source-view"><summary>Показать исходный код</summary><pre class="code">${esc(FILES['modules/01-databases/queries.sql'].content)}</pre></details><button class="btn secondary small" data-file="modules/01-databases/queries.sql">Скачать запросы</button></div>`;let found=[];async function update(){let id=++requestId;const q=$('#search').value.trim(),seg=$('#segment').value;let rows=DATA.clients.filter(c=>(c.name+' '+c.city+' '+c.segment).toLocaleLowerCase('ru').includes(q.toLocaleLowerCase('ru')));if(server){try{const r=await fetch('/api/clients?q='+encodeURIComponent(q));if(!r.ok)throw Error();rows=await r.json()}catch{if($('#dbMode'))$('#dbMode').textContent='Снимок · API недоступен'}}if(id!==requestId||subject!=='db'||!$('#clientRows'))return;found=rows.filter(c=>!seg||c.segment===seg);$('#count').textContent=`Найдено ${found.length} из ${DATA.clients.length}`;$('#clientRows').innerHTML=table(['ID','Клиент','Сегмент','Город'],found.map(c=>[c.id,c.name,c.segment,c.city]));}$('#search').oninput=update;$('#segment').onchange=update;$('#csv').onclick=()=>download('bankflow-clients.csv','\ufeffid;name;segment;city\n'+found.map(c=>[c.id,c.name,c.segment,c.city].join(';')).join('\n'),'text/csv;charset=utf-8');update()}
-function vmip(C){C.innerHTML=`<div class="panel"><h2>Вычислительный модуль</h2><p>Калькулятор вклада с ежемесячной капитализацией — дополнительная демонстрация алгоритма, не подтверждённое задание Колесниковой.</p><div class="control-row"><div class="field"><label for="amount">Сумма, ₽</label><input type="number" id="amount" min="0" max="1000000000" value="100000"></div><div class="field"><label for="rate">Годовая ставка, %</label><input type="number" id="rate" min="0" max="100" step=".1" value="12"></div><div class="field"><label for="months">Месяцев</label><input type="number" id="months" min="1" max="120" value="12"></div></div><div id="calcResult"></div><div id="calcTable"></div>${notice('Формула: S = P × (1 + r / 1200)^n. Учебная модель без налогов, пополнений и изменений ставки.','info')}</div><div class="panel"><h3>Python-реализация</h3><details class="source-view"><summary>Показать исходный код</summary><pre class="code">${esc(FILES['modules/02-vmip/calculation.py'].content)}</pre></details><button class="btn secondary" data-file="modules/02-vmip/calculation.py">Скачать код</button></div>`;function calc(){const a=Number($('#amount').value),r=Number($('#rate').value),m=Number($('#months').value);if(!Number.isFinite(a+r+m)||a<0||a>1e9||r<0||r>100||m<1||m>120||!Number.isInteger(m)){$('#calcResult').innerHTML=notice('Введите допустимые параметры.');$('#calcTable').innerHTML='';return}const b=Financial.monthly(a,r,m);$('#calcResult').innerHTML=`<div class="result">Итог: ${money(b)} · Доход: ${money(b-a)}</div>`;$('#calcTable').innerHTML=table(['Месяц','Баланс, ₽','Начислено, ₽'],Array.from({length:m},(_,i)=>[i+1,fmt(Financial.monthly(a,r,i+1)),fmt(Financial.monthly(a,r,i)*r/1200)]))}['amount','rate','months'].forEach(k=>$('#'+k).oninput=calc);calc()}
+function vmip(C){C.innerHTML=`<div class="panel"><h2>Рост вклада</h2><p>Измените параметры, чтобы увидеть доход с ежемесячной капитализацией.</p><div class="control-row"><div class="field"><label for="amount">Сумма, ₽</label><input required type="number" id="amount" min="0" max="1000000000" value="100000"></div><div class="field"><label for="rate">Годовая ставка, %</label><input required type="number" id="rate" min="0" max="100" step=".1" value="12"></div><div class="field"><label for="months">Месяцев</label><input required type="number" id="months" min="1" max="120" value="12"></div></div><div id="calcResult"></div><div id="calcTable"></div>${notice('Формула: S = P × (1 + r / 1200)^n. Учебная модель без налогов, пополнений и изменений ставки.','info')}</div><div class="panel"><h3>Python-реализация</h3><details class="source-view"><summary>Показать исходный код</summary><pre class="code">${esc(FILES['modules/02-vmip/calculation.py'].content)}</pre></details><button class="btn secondary" data-file="modules/02-vmip/calculation.py">Скачать код</button></div>`;function calc(){const a=Number($('#amount').value),r=Number($('#rate').value),m=Number($('#months').value);if(C.querySelector('input:invalid')||!Number.isFinite(a+r+m)||a<0||a>1e9||r<0||r>100||m<1||m>120||!Number.isInteger(m)){$('#calcResult').innerHTML=notice('Введите допустимые параметры.');$('#calcTable').innerHTML='';return}const b=Financial.monthly(a,r,m);$('#calcResult').innerHTML=`<div class="result">Итог: ${money(b)} · Доход: ${money(b-a)}</div>`;const points=Array.from({length:m+1},(_,i)=>[i,Financial.monthly(a,r,i)-a]);
+const line=points.map(([i,v])=>[10+i/m*580,135-v/(b-a||1)*120].join(',')).join(' ');
+$('#calcTable').innerHTML=`<figure class="yield-chart"><figcaption>Накопленный доход, ₽</figcaption><svg viewBox="0 0 600 145" role="img" aria-label="Доход за ${m} мес. от 0 до ${money(b-a)}"><path d="M10 15H590M10 75H590M10 135H590" stroke="currentColor" opacity=".16"/><polygon points="10,135 ${line} 590,135" fill="currentColor" opacity=".1"/><polyline points="${line}" stroke="currentColor" stroke-width="4" fill="none"/><circle cx="590" cy="${b===a?135:15}" r="6" fill="currentColor"/></svg><div>Старт · 0 ₽<strong>${m} мес. · ${money(b-a)}</strong></div></figure><button class="tool" id="monthCsv">Скачать расчёт CSV</button>`+table(['Месяц','Баланс, ₽','Начислено, ₽'],Array.from({length:m},(_,i)=>[i+1,fmt(Financial.monthly(a,r,i+1)),fmt(Financial.monthly(a,r,i)*r/1200)]));
+$('#monthCsv').onclick=()=>download('vmip.csv',academicCSV(['Месяц','Баланс','Доход с начала срока'],points.slice(1).map(([i,v])=>[i,(a+v).toFixed(2),v.toFixed(2)])),'text/csv;charset=utf-8');
+}['amount','rate','months'].forEach(k=>$('#'+k).oninput=calc);calc()}
 function iis(C){const raw=DATA.raw, clean=DATA.clean;const cats=[...new Set(clean.map(r=>r.category))];const summary=cats.map(c=>{const a=clean.filter(r=>r.category===c);return [c,Math.round(a.reduce((s,r)=>s+Number(r.hours),0)/a.length*10)/10]});C.innerHTML=`<div class="panel"><div class="row"><h2>ЛР1 · Подготовка датасета</h2><span class="pill green">Python-расчёт выполнен</span></div><p>Синтетические обращения BANKFLOW. В исходных данных специально внесены пропуск, неверные значения, несогласованная категория и дубликат.</p>${metrics([['Строк до',raw.length],['После очистки',clean.length,1],['Признаков',9],['Пропусков после',clean.filter(r=>r.hours===null).length]])}<div class="row"><h3>Среднее время обработки по категориям</h3><span class="pill">Часы</span></div>${bar(summary,' ч')}<div class="control-row"><div class="field"><label for="datasetMode">Набор данных</label><select id="datasetMode"><option value="clean">После очистки</option><option value="raw">Исходный</option></select></div><button class="btn secondary" id="csvAI">Скачать CSV</button></div><div id="dataset"></div></div><div class="panel"><h3>Что сделано в Python</h3><p>Дубликат удалён, категория нормализована, значения за пределами 0–72 ч признаны неверными и заменены медианой вместе с пропуском. Проверены уникальность ID и допустимый диапазон.</p><button class="btn" data-file="modules/03-iis/BANKFLOW_LR1.ipynb">Выполненный Notebook ↓</button> <button class="btn secondary" data-file="modules/03-iis/BANKFLOW_LR1_report.docx">Отчёт Word ↓</button> <button class="btn ghost" data-file="modules/03-iis/analysis-results.txt">Результаты Python</button>${notice('Датасет необходимо согласовать с преподавателем и убедиться, что его не выбрал другой студент. В Notebook сохранены результаты 6 выполненных ячеек и графики; отчёт Word содержит снимки локального запуска. В Colab повторить выполнение; согласование датасета остаётся обязательным.')}</div><div class="panel"><h3>Визуализация распределения</h3><img class="imgchart" src="${assetURL('modules/03-iis/hours_hist.png')}" alt="Гистограмма времени обработки из Python"><img class="imgchart" src="${assetURL('modules/03-iis/status_hours.png')}" alt="Среднее время по статусу из Python"></div>`;function update(){const d=$('#datasetMode').value==='raw'?raw:clean;$('#dataset').innerHTML=table(['ID','Категория','Дата','Часы','Статус'],d.slice(0,20).map(r=>[r.id,r.category,r.date,r.hours??'Пропуск',r.status]));$('#csvAI').onclick=()=>dlFile($('#datasetMode').value==='raw'?'data/requests_raw.csv':'modules/03-iis/requests_clean.csv')}$('#datasetMode').onchange=update;update()}
 function isit(C){const s=SUBJECTS.find(s=>s.id==='isit');if(lab>=4)lab=0;C.innerHTML=`<div class="panel"><h2>MySQL · лабораторный стенд</h2>${selector(s,s.labs.map(l=>'ЛР / '+l[0]+' — '+l[1]))}<div id="isitLab"></div></div>`;bindSelector();const A=$('#isitLab');if(lab===0){A.innerHTML=`<h3>ЛР1 — модель прав доступа</h3><p>Выберите роль, чтобы показать операции. Это визуальная модель GRANT/REVOKE, не реальное выполнение MySQL.</p><div class="control-row"><div class="field"><label for="role">Пользователь</label><select id="role"><option value="reader">bf_reader</option><option value="operator">RenamedUser</option></select></div><button class="btn secondary" id="grantToggle">Отозвать права</button></div><div id="rights"></div><details class="source-view"><summary>Показать исходный код</summary><pre class="code">${esc(FILES['modules/04-isit/lab01_access.sql'].content)}</pre></details><button class="btn" data-file="modules/04-isit/lab01_access.sql">Скачать SQL ЛР1</button>`;let revoked=false;function upd(){const r=$('#role').value;$('#rights').innerHTML=table(['Операция','Доступ'],['SELECT','INSERT','UPDATE','DELETE','CREATE','DROP'].map(x=>[x,!revoked&&(r==='reader'||x!=='INSERT')?'Разрешено':'Запрещено']));$('#grantToggle').textContent=revoked?'Восстановить права':'Отозвать права'}$('#role').onchange=()=>{revoked=false;upd()};$('#grantToggle').onclick=()=>{revoked=!revoked;upd()};upd()}else if(lab===1){A.innerHTML=`<h3>ЛР2 — таблица сотрудников</h3><p>Структура: имя, фамилия, возраст, должность, стаж, зарплата. Нажмите, чтобы продемонстрировать UPDATE (изменение только в текущем сеансе).</p><button class="btn" id="updateEmployee">Изменить должность и зарплату</button><div id="emp"></div><details class="source-view"><summary>Показать исходный код</summary><pre class="code">${esc(FILES['modules/04-isit/lab02_employees.sql'].content)}</pre></details><button class="btn secondary" data-file="modules/04-isit/lab02_employees.sql">Скачать SQL ЛР2</button>`;let e=DATA.employees.map(r=>({...r}));function upd(){$('#emp').innerHTML=table(['Имя','Возраст','Должность','Стаж','Зарплата'],e.map(r=>[r.name,r.age,r.role,r.experience,money(r.salary)]))}$('#updateEmployee').onclick=()=>{e[0].role='Старший менеджер';e[0].salary=72000;e[2].role='Старший менеджер';e[2].salary=72000;upd()};upd()}else if(lab===2){A.innerHTML=`<h3>ЛР3 — SELECT / WHERE / LIKE / GROUP BY</h3><div class="control-row"><div class="field"><label for="queryChoice">Запрос</label><select id="queryChoice"><option value="0">SELECT — первые 20 клиентов</option><option value="1">WHERE — зарплата ≥ 65 000</option><option value="2">LIKE — имя начинается на Анна</option><option value="3">GROUP BY — клиенты по городу</option><option value="4">JOIN — обращения и клиенты</option></select></div></div><details class="source-view"><summary>Показать исходный код</summary><pre class="code" id="querySQL"></pre></details><div id="queryResult"></div><button class="btn secondary" data-file="modules/04-isit/lab03_queries.sql">Скачать все 19 SQL-заданий</button>${notice('Результаты здесь вычисляет JavaScript на том же снимке данных. Все 19 пунктов ЛР3 есть в SQL-файле. Для сдачи нужен реальный запуск MySQL.')}`;function upd(){const c=+$('#queryChoice').value;const q=['SELECT * FROM clients LIMIT 20;','SELECT * FROM employees WHERE salary >= 65000;','SELECT * FROM clients WHERE name LIKE \'Анна%\';','SELECT city, COUNT(*) AS n FROM clients GROUP BY city HAVING COUNT(*) >= 5;','SELECT r.id,c.name,r.status FROM requests r JOIN clients c ON c.id=r.client_id LIMIT 20;'];$('#querySQL').textContent=q[c];let h,rows;if(c===0||c===2){h=['ID','Имя','Город'];rows=(c===0?DATA.clients.slice(0,20):DATA.clients.filter(r=>r.name.startsWith('Анна'))).map(r=>[r.id,r.name,r.city])}else if(c===1){h=['Имя','Зарплата'];rows=DATA.employees.filter(r=>r.salary>=65000).map(r=>[r.name,money(r.salary)])}else if(c===3){h=['Город','Количество'];rows=[...new Set(DATA.clients.map(r=>r.city))].map(x=>[x,DATA.clients.filter(r=>r.city===x).length])}else{h=['Обращение','Клиент','Статус'];rows=DATA.requests.slice(0,20).map(r=>[r.id,DATA.clients.find(c=>c.id===r.client_id).name,r.status])}$('#queryResult').innerHTML=table(h,rows)}$('#queryChoice').onchange=upd;upd()}else{A.innerHTML=`<h3>Контрольная №1 — пример «Банк»</h3>${metrics([['Клиенты',60],['Сотрудники',15],['Продукты',15],['Обращения',360]])}<p>В каждой из четырёх связанных таблиц не менее 15 записей. Доступны MySQL-схема и тестовые данные.</p><button class="btn" data-file="modules/04-isit/mysql_bankflow.sql">Скачать MySQL базу ↓</button>${notice('Тема «Банк» — вариант 1. Твой вариант определяется последней цифрой зачётки, а не номером в списке. Контрольная не готова к сдаче без подтверждения варианта, запросов и печатного отчёта.')}`}}
 function design(C){

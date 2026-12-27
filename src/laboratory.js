@@ -1,3 +1,78 @@
+// Preserve saved routes and progress keys for the original independent project.
+{
+ const course=SUBJECTS.find(s=>s.id==='vmip');
+ course.lead='Анализ текста и финансовая математика';
+ course.labs[0]=['Демо','Информационный компас','Самостоятельный проект · анализ текста, ключевые слова, краткое содержание и расчёт вклада.'];
+}
+
+function studyBars(rows,label){
+ const max=Math.max(1,...rows.map(row=>row[1]));
+ return '<figure class="study-bars"><figcaption>'+esc(label)+'</figcaption>'+rows.map(([name,value])=>
+ '<div><span>'+esc(name)+'</span><meter min="0" max="'+max+'" value="'+value+'" aria-label="'+esc(name)+'"></meter><b>'+esc(fmt(value))+'</b></div>').join('')+'</figure>';
+}
+
+// Same tokenizer, sentence ranking and TXT export as the standalone Information Compass.
+function compassStudy(pane){
+ const doc=new DOMParser().parseFromString(FILES['modules/02-vmip/information-compass.html'].content,'text/html');
+ pane.innerHTML='<div class="study-switch"><button class="tool" aria-pressed="true">Анализ текста</button><button class="tool" aria-pressed="false">Расчёт вклада</button></div><div class="word-study"></div><div class="money-study" hidden></div>';
+ const wordsPane=pane.querySelector('.word-study'),cash=pane.querySelector('.money-study');
+ const grid=doc.querySelector('#compass + .grid');
+ grid.className='word-grid';
+ grid.querySelectorAll('button').forEach(button=>button.className='tool');
+ wordsPane.append(grid);
+ vmip(cash);
+ const tabs=[...pane.querySelectorAll('.study-switch button')];
+ tabs.forEach((button,i)=>button.onclick=()=>{
+  wordsPane.hidden=i===1;cash.hidden=i===0;
+  tabs.forEach(t=>t.setAttribute('aria-pressed',String(t===button)));
+ });
+const SAMPLE="Информационная система помогает организовать данные и ускорить поиск. Программные алгоритмы позволяют выделять ключевые слова и находить повторения. Анализ текста превращает неструктурированные данные в понятные показатели. Данные можно обрабатывать локально без отправки на сервер. Такой подход полезен при работе с учебными материалами и деловой документацией. Алгоритмы помогают проверить качество информации и подготовить краткое содержание.";
+function analyze(source) {
+ const text=String(source).trim();
+ const words=s=>s.toLocaleLowerCase('ru').match(/[\p{L}\p{N}]+(?:[-’'][\p{L}\p{N}]+)*/gu)||[];
+ const stop=new Set('а и в во на не но с со к ко у о об от до по из за для или же что это как так при мы вы он она они я ты его ее её их то ли бы уже еще ещё если где когда который которая которые быть есть'.split(' '));
+ const tokens=words(text);
+ const units=(text.match(/[^.!?…\n]+(?:[.!?…]+|$)|[^.!?…\n]+(?=\n)/gu)||[]).map(s=>s.trim()).filter(s=>words(s).length);
+ const counts=new Map();
+ for(const w of tokens)if(w.length>2&&!stop.has(w)&&/\p{L}/u.test(w))counts.set(w,(counts.get(w)||0)+1);
+ const keywords=[...counts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ru')).slice(0,8);
+ const unique=new Set(tokens);
+ const lines=text.split(/\r?\n/).map(x=>x.trim().replace(/\s+/g,' ').toLocaleLowerCase('ru')).filter(Boolean);
+ const duplicates=lines.length-new Set(lines).size;
+ const seen=new Set();
+ const ranked=units.map((sentence,index)=>{const ts=words(sentence);const score=[...new Set(ts)].reduce((acc,w)=>acc+(counts.get(w)||0),0)/Math.sqrt(ts.length||1);return {sentence,index,score,key:ts.join(' ')}}).filter(x=>{if(seen.has(x.key))return false;seen.add(x.key);return true;});
+ const summary=ranked.sort((a,b)=>b.score-a.score||a.index-b.index).slice(0,Math.min(3,Math.max(1,Math.ceil(ranked.length/3)))).sort((a,b)=>a.index-b.index).map(x=>x.sentence);
+ return {characters:[...text].length,words:tokens.length,unique:unique.size,sentences:units.length,duplicates,minutes:tokens.length?Math.max(1,Math.ceil(tokens.length/180)):0,keywords,summary};
+}
+function init(){
+ const $=id=>document.getElementById(id);
+ function render(){
+  const raw=$('source').value;
+  const r=analyze(raw);
+  $('length').textContent=raw.length+' / 30000';
+  for(const [id,value] of Object.entries({words:r.words,unique:r.unique,sentences:r.sentences,duplicates:r.duplicates,minutes:r.minutes,characters:r.characters}))$(id).textContent=String(value);
+  $('keywords').replaceChildren();$('summary').replaceChildren();
+  if(!r.keywords.length)$('keywords').textContent='Нет значимых слов.';
+  r.keywords.forEach(([word,count])=>{
+   const row=document.createElement('div');row.className='keyword';
+   const label=document.createElement('span');label.textContent=word;
+   const bar=document.createElement('progress');bar.max=r.keywords[0][1];bar.value=count;bar.setAttribute('aria-label',word);
+   const num=document.createElement('strong');num.textContent=String(count);row.append(label,bar,num);$('keywords').append(row);
+  });
+  if(!r.summary.length)$('summary').textContent='Введите текст, чтобы получить краткое содержание.';
+  r.summary.forEach(sentence=>{const p=document.createElement('p');p.textContent=sentence;$('summary').append(p)});
+  $('export').disabled=!r.words;
+  return r;
+ }
+ $('source').addEventListener('input',render);
+ $('example').addEventListener('click',()=>{$('source').value=SAMPLE;render()});
+ $('clear').addEventListener('click',()=>{$('source').value='';render();$('source').focus()});
+ $('export').addEventListener('click',()=>{const r=render();const report=['AI SYSTEMS · Информационный компас','Слов: '+r.words,'Уникальных слов: '+r.unique,'Предложений: '+r.sentences,'Символов: '+r.characters,'Повторных строк: '+r.duplicates,'Чтение (мин, 180 слов/мин): '+r.minutes,'','Ключевые слова:',...r.keywords.map(([w,n])=>w+' — '+n),'','Краткое содержание:',...r.summary].join('\n');const url=URL.createObjectURL(new Blob([report],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='AI_SYSTEMS_text_report.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+ $('source').value=SAMPLE;render();
+}
+
+ init();
+}
 let defenseRoute='',defenseStep=0;
 const stagesOfDefense=['Цель работы','Постановка задачи','Исходные данные','Демонстрация','Результаты','Вывод','Код и документы'];
 const savedLab=e=>readStore('experiments',{})[stageKey(e.s,e.i)];
@@ -86,6 +161,7 @@ function enhanceModel(C,e){
 function inputs(C){return [...C.querySelectorAll('input[id],select[id]')].filter(el=>!['labSelect','stageDays','sampleName'].includes(el.id)&&el.type!=='file')}
 function readResult(C,e){
  const pick=sel=>{const el=C.querySelector(sel);return (el?.innerText||el?.textContent||'').trim()};
+ if(e.s.id==='vmip'&&C.querySelector('.word-study:not([hidden])'))return 'Слов: '+pick('#words')+' · Уникальных: '+pick('#unique')+' · Предложений: '+pick('#sentences');
  const primary={db:'#count',vmip:'#calcResult',iis:'.metrics',isit:'#queryResult, #rights, #emp',design:'#nodeDetail',server:'#exResult',std:'#modelValue, .stage-info'};
  return [pick('#academic-live-output'),pick('#engineering-status'),pick('#apiResult')||pick('#serverLab table'),pick('#engineering-output')||pick(primary[e.s.id])||pick('#stdLab h4, #designLab h3, #serverLab h3, h2')||e.title].filter(Boolean).join('\n').slice(0,5000)
 }
@@ -139,7 +215,7 @@ function academicLive(C,e){
    const replaced=result.missing+result.invalid,valid=result.rows.length-replaced;
    trace.innerHTML='<h3>Как изменились строки</h3><p>Медиана рассчитана по '+valid+' допустимым значениям. Заменено длительностей — '+replaced+'. Удалено дублей — '+result.duplicates+'.</p>'+table(headers,result.changes.slice(0,8))+(result.changes.length>8?'<details><summary>Остальные изменения ('+(result.changes.length-8)+')</summary>'+table(headers,result.changes.slice(8))+'</details>':'');
    changesCSV.disabled=false;out.removeAttribute('data-invalid');
-   out.innerHTML=metrics([['До очистки',DATA.raw.length],['После',result.rows.length],['Дубли',result.duplicates],['Медиана',fmt(result.median)],['Пропуски',result.missing],['Вне диапазона',result.invalid]])+notice(result.unique?'ID уникальны; длительности проверены':'Внимание: остались повторяющиеся ID')+table(['Категория','N','Среднее, ч','Мин.','Макс.'],result.summary.map(r=>[r[0],r[1],...r.slice(2).map(fmt)]));button.disabled=false}catch(err){result=null;trace.replaceChildren();changesCSV.disabled=true;out.dataset.invalid="true";out.textContent=err.message;button.disabled=true}};
+   out.innerHTML=metrics([['До очистки',DATA.raw.length],['После',result.rows.length],['Дубли',result.duplicates],['Медиана',fmt(result.median)],['Пропуски',result.missing],['Вне диапазона',result.invalid]])+notice(result.unique?'ID уникальны; длительности проверены':'Внимание: остались повторяющиеся ID')+studyBars(result.summary.map(r=>[r[0],r[2]]),'Средняя длительность по категориям, ч')+table(['Категория','N','Среднее, ч','Мин.','Макс.'],result.summary.map(r=>[r[0],r[1],...r.slice(2).map(fmt)]));button.disabled=false}catch(err){result=null;trace.replaceChildren();changesCSV.disabled=true;out.dataset.invalid="true";out.textContent=err.message;button.disabled=true}};
   input.addEventListener('input',recalc);button.onclick=()=>{if(!result)return;const cols=Object.keys(result.rows[0]);download(name+'-live.csv',academicCSV(cols,result.rows.map(r=>cols.map(k=>r[k]))),'text/csv;charset=utf-8')};recalc();
  }
  if(e.s.id==='server'&&/^[1-6]$/.test(e.n)){
@@ -151,8 +227,9 @@ function academicLive(C,e){
  }
  if(e.s.id==='db'&&e.n==='Курсовая'){
   C.insertAdjacentHTML('beforeend','<section class="panel"><h2>Расчёт начислений · K5</h2><p>Редактируемая учебная модель: оклад × (100 + надбавки) / 100; налог — параметр модели, не расчёт реального НДФЛ. Исходные значения условные.</p><div class="model-fields">'+numberField('academic-base','Оклад, ₽',50000)+numberField('academic-hazard','Вредность, %',0)+numberField('academic-extra','Надбавка, %',17)+numberField('academic-tax','Условный налог, %',13)+'</div><div id="academic-live-output" aria-live="polite"></div></section>');
+  C.prepend(C.lastElementChild);
   const out=C.querySelector('#academic-live-output'),fields=['academic-base','academic-hazard','academic-extra','academic-tax'].map(k=>C.querySelector('#'+k));fields[3].max=100;
-  const run=()=>{if(fields.some(f=>!f.checkValidity()||!Number.isFinite(f.valueAsNumber))){out.textContent='Проверьте параметры';return}const [base,hazard,extra,tax]=fields.map(f=>f.valueAsNumber),gross=base*(100+hazard+extra)/100,withheld=Math.round(gross*tax)/100;out.innerHTML=metrics([['Начислено',money(gross)],['Условный налог',money(withheld)],['К выдаче',money(gross-withheld)]])};fields.forEach(f=>f.addEventListener('input',run));run();
+  const run=()=>{if(fields.some(f=>!f.checkValidity()||!Number.isFinite(f.valueAsNumber))){out.textContent='Проверьте параметры';return}const [base,hazard,extra,tax]=fields.map(f=>f.valueAsNumber),gross=base*(100+hazard+extra)/100,withheld=Math.round(gross*tax)/100;out.innerHTML=metrics([['Начислено',money(gross)],['Условный налог',money(withheld)],['К выдаче',money(gross-withheld)]])+studyBars([['Начислено',gross],['Налог',withheld],['К выдаче',gross-withheld]],'Структура выплаты, ₽')};fields.forEach(f=>f.addEventListener('input',run));run();
  }
 
  if(e.s.id==='server'&&['8','9','10'].includes(e.n))C.insertAdjacentHTML('beforeend','<section class="panel"><h3>Тип результата: серверный запуск</h3><p>Браузер не выполняет Node.js, Express или Winsock как локальный сервер. Используйте исходник и протокол ниже; демонстрационный HTTP не считается фактическим запуском.</p></section>');
@@ -163,7 +240,7 @@ function engineeringExamples(container, exampleSet, e){
  const dialect=e.s.id==='isit'?'MySQL':e.n==='Курсовая'?'SQLite':'Access';
  container.innerHTML='<section class="panel engineering-example"><h2>Запросы и результаты</h2>'+
   '<label>Запрос <select id="engineering-query"></select></label>'+
-  '<details class="source-view" open><summary>Исходный SQL · '+dialect+'</summary><pre class="code" id="engineering-sql"></pre></details>'+
+  '<details class="source-view"><summary>Исходный SQL · '+dialect+'</summary><pre class="code" id="engineering-sql"></pre></details>'+
   '<div class="actions"><button type="button" class="tool" id="engineering-run" disabled>Выполнить в SQLite</button>'+
   '<button type="button" class="tool" id="engineering-download-sql">Скачать SQL · '+dialect+'</button>'+
   '<button type="button" class="tool" id="engineering-export">Скачать результат</button></div>'+
@@ -185,6 +262,18 @@ function engineeringExamples(container, exampleSet, e){
   output.innerHTML=Array.isArray(item.rows)
    ? '<h3>'+label+'</h3>'+table(item.cols,item.rows)+'<p class="muted">Строк: '+item.rows.length+'</p>'
    : item.output?'<h3>'+label+'</h3><pre>'+esc(item.output)+'</pre>':'<p>Для этого запроса вывод не сохранён.</p>';
+  if(item.rows?.length){
+   const filter=document.createElement('input');
+   filter.type='search';filter.placeholder='Поиск по результату';filter.setAttribute('aria-label',filter.placeholder);
+   const count=document.createElement('p');count.setAttribute('role','status');
+   output.querySelector('h3').after(filter,count);
+   const rows=[...output.querySelectorAll('tbody tr')];
+   filter.oninput=()=>{
+    const q=filter.value.trim().toLowerCase();
+    rows.forEach(row=>row.hidden=![...row.cells].some(c=>c.textContent.toLowerCase().includes(q)));
+    count.textContent=q?'Найдено строк: '+rows.filter(row=>!row.hidden).length+' из '+rows.length+'. CSV содержит полный результат.':'';
+   };
+  }
   exp.disabled=!Array.isArray(item.rows)&&!item.output;
   exp.textContent=Array.isArray(item.rows)?'Скачать CSV':'Скачать вывод · TXT';
  }
@@ -251,7 +340,7 @@ function labExecution(e,examples){
  }else if(subject==='design'||subject==='std'){
   mode='Проектный документ / модель';steps='Результат — схема, спецификация или техническая документация. Изучите материалы выбранной работы и скачайте её отдельный отчёт. Численный пересчёт здесь не предусмотрен.';
  }else if(subject==='vmip'&&n==='Демо'){
-  mode='Выполняется JavaScript в браузере';steps='Измените сумму, годовую ставку и срок. Сумма вычисляется по формуле S = P × (1 + r / 1200)^n. Это учебная демонстрация, не подтверждённая ЛР.';source='modules/02-vmip/calculation.py';
+  mode='Выполняется JavaScript в браузере';steps='Вставьте текст для анализа или выберите расчёт вклада. Сумма вычисляется по формуле S = P × (1 + r / 1200)^n. Это учебная демонстрация, не подтверждённая ЛР.';source='modules/02-vmip/calculation.py';
  }else if(subject==='db'&&n==='Демо'){
   mode='Поиск по снимку / локальный SQLite';steps='Введите запрос и сегмент. На GitHub Pages фильтруются встроенные учебные данные; с backend — выполняется запрос к локальному SQLite.';source='modules/01-databases/queries.sql';
  }else {mode='Задание требует уточнения';steps='Нет подтверждённого полного задания для этой работы.'}
@@ -265,20 +354,24 @@ function demo(s){
  disposeLabObserver();
  const C=$('#content'),e=entries().find(x=>x.s.id===s.id&&x.i===lab);if(!C||!e)return;
  const key=stageKey(s,lab),saved=savedLab(e),examples=ACADEMIC_EXAMPLES[s.id+':'+e.n];workingPlan??=originalPlan();
- const related=entries().filter(x=>x.s.id===s.id),at=related.findIndex(x=>x.i===e.i);
+ const related=entries().filter(x=>x.s.id===s.id&&(x.i===e.i||workFiles(x).length)),at=related.findIndex(x=>x.i===e.i);
  const needed=s.id==='std'?'modules/07-standards/solutions.json':s.id==='design'&&e.i<3?'delivery/academic/design/design-lr'+e.n+'.html':null;
  const durations=readStore('planDurations',null);if(e.s.id==='std'&&e.i<3&&Array.isArray(durations)&&durations.length===workingPlan.length)durations.forEach((v,i)=>{if(Number.isInteger(v)&&v>0&&v<=365)workingPlan[i].dur=v});
- C.innerHTML='<header class="page-heading lab-heading"><h1>'+esc(workTitle(e))+'</h1><p>'+esc(e.detail)+'</p>'+
- (workFiles(e).length?'<button type="button" class="tool jump-to-files">К скачиванию</button>':'')+'</header>'+
- '<nav class="lab-navigation" aria-label="Выбор лабораторной"><label>Открытая работа <select id="work-nav">'+related.map(x=>'<option value="'+esc(x.route)+'" '+(x.i===e.i?'selected':'')+'>'+esc(workTitle(x))+'</option>').join('')+'</select></label><div class="lab-neighbours">'+(at>0?actionLink('← Предыдущая',related[at-1].route,'tool'):'')+(at+1<related.length?actionLink('Следующая →',related[at+1].route,'tool'):'')+'</div></nav>'+workMarkControls(e)+serverCase(e)+labExecution(e,examples)+'<div class="lab-body"><div id="modelPane"></div>'+workDownloads(e)+
+ const label=/^\d/.test(e.n)?'Лабораторная работа № '+e.n:s.id==='vmip'&&lab===0?'Самостоятельный проект':s.short;
+ C.innerHTML='<div class="study-work"><aside class="study-guide panel"><header><span>'+esc(label)+'</span><h1>'+esc(e.title)+'</h1><p>'+esc(e.detail)+'</p></header>'+
+ (related.length>1?'<nav class="lab-navigation" aria-label="Выбор лабораторной"><label>Открытая работа <select id="work-nav">'+related.map(x=>'<option value="'+esc(x.route)+'" '+(x.i===e.i?'selected':'')+'>'+esc((/^\d/.test(x.n)?'№ '+x.n+' · ':'')+x.title)+'</option>').join('')+'</select></label><div class="lab-neighbours">'+(at>0?actionLink('← Предыдущая',related[at-1].route,'tool'):'')+(at+1<related.length?actionLink('Следующая →',related[at+1].route,'tool'):'')+'</div></nav>':'')+
+ (workFiles(e).length?'<button type="button" class="tool jump-to-files">Отчёт и файлы ↓</button>':'')+
+ '<details><summary>Как выполнить работу</summary>'+labExecution(e,examples)+'</details>'+
+ '<details><summary>Мой статус</summary>'+workMarkControls(e)+'</details></aside>'+
+ '<div class="lab-body"><div id="modelPane"></div>'+serverCase(e)+workDownloads(e)+
  '<details class="panel lab-result"><summary>Заметка о демонстрации</summary><output id="resultText"></output>'+
  '<label>Мой вывод<textarea id="labNote" rows="3"></textarea></label><div class="actions">'+
  '<button class="btn" data-op="2">Сохранить</button><button class="tool" data-op="3">Скачать заметку · JSON</button></div>'+
  '<details class="minor-actions"><summary>Дополнительно</summary><button class="tool" data-op="1">Проверить</button> '+
- '<button class="tool" data-op="4">Сбросить</button></details><p id="labMessage" role="status"></p></details></div>';
+ '<button class="tool" data-op="4">Сбросить</button></details><p id="labMessage" role="status"></p></details></div></div>';
 
  const pane=$('#modelPane');
- C.querySelector('#work-nav').onchange=ev=>{location.hash=ev.target.value.slice(1)};
+ if(related.length>1)C.querySelector('#work-nav').onchange=ev=>{location.hash=ev.target.value.slice(1)};
  bindWorkMark(C,e);bindFiles();
  const jump=C.querySelector('.jump-to-files');
  if(jump)jump.onclick=()=>{
@@ -298,7 +391,19 @@ function demo(s){
   load();return;
  }
  if(examples)engineeringExamples(pane,examples,e);
+ else if(s.id==='vmip'&&lab===0)compassStudy(pane);
  else legacyDemo(s,pane);
+ if(s.id==='design'){
+  const headings=[...pane.querySelectorAll('.design-preview :is(h2,h3),.idef-diagram h2')];
+  if(headings.length>1){
+   const menu=document.createElement('select');
+   menu.setAttribute('aria-label','Разделы работы');
+   menu.add(new Option('Перейти к разделу…',''));
+   headings.forEach((h,i)=>menu.add(new Option(h.textContent,i)));
+   menu.onchange=()=>{if(menu.value!=='')headings[Number(menu.value)].scrollIntoView({block:'start'});menu.value=''};
+   pane.prepend(menu);
+  }
+ }
  bindFiles();
  enhanceModel(pane,e);academicLive(pane,e);$('#labNote').value=saved?.note||'';
  const restoreInputs=data=>{for(const el of inputs(pane)){if(!Object.hasOwn(data,el.id))continue;el.value=data[el.id];el.dispatchEvent(new Event(el.tagName==='SELECT'?'change':'input',{bubbles:true}))}};

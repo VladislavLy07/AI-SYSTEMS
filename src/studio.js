@@ -229,6 +229,7 @@ function subjectPage(s){
  if(s.id==='pe')shared.push(['Справка ОФП / СМГ','docs/08-physical-education.md']);
  return actionLink('← ДГТУ','#/study','text-link')+
   '<div class="page-heading"><h1>'+esc(s.title)+'</h1><p>'+esc(s.id==='pe'?s.form:s.teacher)+'</p></div>'+
+  (s.id==='pe'?'<section class="panel"><h2>Подготовка к зачёту</h2>'+FILES['docs/08-physical-education.md'].content.trim().split('\n\n').slice(1).map(t=>'<p>'+esc(t)+'</p>').join('')+'</section>':'')+
   (s.id==='server'?serverIntro():'')+
   (works.length?'<ul class="course-works">'+works.map(e=>'<li>'+
    actionLink(workTitle(e),e.route,'work-description')+'<small>'+esc(e.detail)+'</small><small class="course-status">'+esc(signed(e)?'Принято (личная отметка)':planLabels[mark(e)]||'Не проверено')+'</small></li>').join('')+'</ul>':'')+
