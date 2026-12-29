@@ -258,3 +258,17 @@ function setupFinder(){
  });
 }
 
+
+function workBrief(e){
+ const goal=workGoals[e.s.id]?.[e.n];
+ if(!goal)return '';
+ const report=workFiles(e).find(([,path])=>path.endsWith('.docx'));
+ const id=e.s.id;
+ const mode=id==='db'&&+e.n<=8?'Модель Access':
+   id==='isit'?'Результаты MySQL':
+   id==='db'&&e.n!=='Демо'?'SQL · примеры запросов':
+   id==='server'&&+e.n>=8?'Журнал HTTP':
+   id==='design'||(id==='std'&&['1.4','3'].includes(e.n))?'Разбор проекта':'В браузере';
+ return '<section class="work-brief"><div><h2>Цель работы</h2><span>'+mode+'</span></div><p>'+esc(goal)+'</p>'+
+ (report?documentButtons([['Скачать Word · DOCX',report[1]]]):'')+'</section>';
+}

@@ -423,14 +423,15 @@ function demo(s){
  const related=listedWorks(s),at=related.findIndex(x=>x.i===e.i);
  const needed=s.id==='std'?'modules/07-standards/solutions.json':s.id==='design'&&e.i<3?'delivery/academic/design/design-lr'+e.n+'.html':null;
  const durations=readStore('planDurations',null);if(e.s.id==='std'&&e.i<3&&Array.isArray(durations)&&durations.length===workingPlan.length)durations.forEach((v,i)=>{if(Number.isInteger(v)&&v>0&&v<=365)workingPlan[i].dur=v});
- const label=/^\d/.test(e.n)?'Лабораторная работа № '+e.n:faculty[s.id];
+ const label=e.n==='Курсовая'?'Курсовая работа':e.n==='КР1'?'Контрольная · вариант № 9':e.n==='Демо'?(s.id==='db'?'Дополнительный практикум':'Самостоятельный проект'):/^\d/.test(e.n)?'Лабораторная работа № '+e.n:faculty[s.id];
  C.innerHTML='<div class="study-work"><aside class="study-guide panel"><header><span>'+esc(label)+'</span><h1>'+esc(e.title)+'</h1><p>'+(/^\d/.test(e.n)?nameLines(s):esc(s.id==='vmip'?'ВМИП':s.short))+'</p></header>'+
  (related.length>1?'<nav class="lab-navigation" aria-label="Выбор лабораторной"><label>Открытая работа <select id="work-nav">'+related.map(x=>'<option value="'+esc(x.route)+'" '+(x.i===e.i?'selected':'')+'>'+esc((/^\d/.test(x.n)?'№ '+x.n+' · ':'')+x.title)+'</option>').join('')+'</select></label><div class="lab-neighbours">'+(at>0?actionLink('← Предыдущая',related[at-1].route,'tool'):'')+(at+1<related.length?actionLink('Следующая →',related[at+1].route,'tool'):'')+'</div></nav>':'')+
+ workBrief(e)+
  (workFiles(e).length?'<button type="button" class="tool jump-to-files">Материалы ↓</button>':'')+
  '<button type="button" class="tool focus-button" data-focus-view aria-pressed="false">Развернуть работу</button>'+
  '<details><summary>Как это работает</summary>'+labExecution(e,examples)+'</details>'+
  '</aside>'+
- '<div class="lab-body"><div id="modelPane"></div>'+serverCase(e)+workDownloads(e)+(e.s.id==='db'&&/^[1-8]$/.test(e.n)?'<p class="muted">Исходная база Access и отчёт Word находятся в комплекте работ, отправленном преподавателю. Экран показывает интерактивную учебную модель.</p>':'')+
+ '<div class="lab-body"><div id="modelPane"></div>'+serverCase(e)+workDownloads(e)+(e.s.id==='db'&&/^[1-8]$/.test(e.n)?'<p class="muted">В браузере работает учебная модель. Исходная база Access передана преподавателю отдельно.</p>':'')+
  '<details class="panel lab-result"><summary>Заметки</summary><output id="resultText"></output>'+
  '<label>Мой вывод<textarea id="labNote" rows="3"></textarea></label><div class="actions">'+
  '<button class="btn" data-op="2">Сохранить</button><button class="tool" data-op="3">Скачать заметку · JSON</button></div>'+
@@ -474,7 +475,7 @@ function demo(s){
   }
  }
  bindFiles();
- enhanceModel(pane,e);academicLive(pane,e);bindFigures(pane);$('#labNote').value=saved?.note||'';
+ projectCase(pane,e);enhanceModel(pane,e);academicLive(pane,e);bindFigures(pane);$('#labNote').value=saved?.note||'';
  const restoreInputs=data=>{for(const el of inputs(pane)){if(!Object.hasOwn(data,el.id))continue;el.value=data[el.id];el.dispatchEvent(new Event(el.tagName==='SELECT'?'change':'input',{bubbles:true}))}};
  if(saved){restoreInputs(saved.inputs||{});pane.querySelector('#runExercise')?.click()}
  const refresh=()=>{if(pane.isConnected)$('#resultText').textContent=readResult(pane,e)};refresh();pane.addEventListener('input',refresh);pane.addEventListener('change',refresh);pane.addEventListener('click',()=>queueMicrotask(()=>{if(pane.isConnected)refresh()}));
@@ -506,4 +507,49 @@ function showDefense(){
  if(defenseStep===3){lab=e.i;$('#slideBody').innerHTML='<div id="content"></div>';demo(e.s)}
  if(defenseStep===6){$('#slideBody').innerHTML=actionLink('Исходники и документы','#/'+e.s.id+'/code/0')+' <button class="tool" data-file="exports/'+e.s.folder+'.zip">Скачать комплект</button>';bindFiles()}
  $('#defLab').onchange=ev=>{defenseRoute=ev.target.value;defenseStep=0;showDefense()};$('#prevSlide').onclick=()=>{defenseStep--;showDefense()};$('#nextSlide').onclick=()=>{defenseStep++;showDefense()};$('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{notify('Полный экран недоступен в этом браузере')}};
+}
+
+// Short interactive cases for work that otherwise consists of diagrams or prose.
+function projectCase(pane,e){
+ const cases={
+  'design:1':['Этап обслуживания',
+   ['Поступил запрос','Зарегистрируйте обращение. В сравнительной таблице эту операцию поддерживают Jira SM, GLPI и Zammad.'],
+   ['Работа передана коллеге','Назначьте исполнителя. Проверьте соответствующую строку сравнения трёх систем.'],
+   ['Клиент уточняет статус','Найдите текущее состояние обращения. Все три аналога поддерживают эту функцию.']],
+  'design:2':['Операция',
+   ['Регистрация запроса','Менеджер регистрирует клиента и уточняет потребности.'],
+   ['Проверка сведений','Специалист проверяет полноту данных и передаёт результат менеджеру.'],
+   ['Контроль сроков','Руководитель проверяет нагрузку и распределяет обращения.']],
+  'design:3':['Граница проекта',
+   ['Принять обращение','Входит в ТЗ. Начальное событие — регистрация запроса клиента.'],
+   ['Сохранить ответ клиента','Входит в ТЗ. В истории обращения должно остаться решение клиента.'],
+   ['Провести платёж','За пределами рассматриваемого процесса. Он завершается фиксацией решения.']],
+  'design:4':['Элемент IDEF0',
+   ['Запрос клиента','Вход слева. Запрос преобразуется в предложение.'],
+   ['Правила подготовки','Управление сверху. Правила ограничивают допустимые действия.'],
+   ['Менеджер','Механизм снизу. Менеджер выполняет работу.'],
+   ['Зафиксированное решение','Выход справа. Результат процесса можно передать дальше.']],
+  'design:5':['Состояние процесса',
+   ['Проверены только данные','Ожидание. Для соединения AND требуется также завершить выявление целей.'],
+   ['Данные и цели проверены','Обе ветви завершены. Менеджер готовит предложение.'],
+   ['Клиент согласен','Выбрана одна ветвь XOR. Менеджер фиксирует согласие.'],
+   ['Клиент отказался','Выбрана другая ветвь XOR. Менеджер фиксирует отказ.']],
+  'std:1.4':['Бронь номера 101 на 10–12 июня',
+   ['Второй запрос на те же даты','Конфликт дат. Из двух заявок подтверждается только одна.'],
+   ['Новый заезд 12 июня','Дата выезда не занята предыдущей бронью. При отсутствии других броней заезд доступен.'],
+   ['Две ночи по 3 500 ₽, оплачено 5 000 ₽','Остаток к оплате составляет 2 × 3 500 − 5 000 = 2 000 ₽. Стойка регистрации не может изменить оплату.']],
+  'std:3':['Событие в проекте',
+   ['Первая версия','Идентификация конфигурации. Укажите состав версии и присвойте ей уникальное обозначение.'],
+   ['Предложено исправление','Контроль изменений. Зарегистрируйте запрос и согласуйте изменение до включения в версию.'],
+   ['Выпуск версии','Проверка конфигурации. Сопоставьте фактический состав поставки с утверждённым перечнем.']]
+ }[e.s.id+':'+e.n];
+ if(!cases)return;
+ const [label,...choices]=cases;
+ const box=document.createElement('section');
+ box.className='panel project-case';
+ box.innerHTML='<h3>Учебный сценарий</h3><label>'+esc(label)+'<select>'+choices.map(([name])=>'<option>'+esc(name)+'</option>').join('')+'</select></label><p role="status"></p>';
+ const select=box.querySelector('select');
+ select.onchange=()=>{box.querySelector('p').textContent=choices[select.selectedIndex][1]};
+ select.onchange();
+ pane.prepend(box);
 }
