@@ -12,7 +12,7 @@ assert.ok(page.includes('Горбанёв Андрей Николаевич'));
 assert.ok(page.includes('Гончаров Денис Сергеевич'));
 assert.ok(page.includes('Репетиция защиты · 25 вопросов'));
 assert.ok(REHEARSAL.std.length===33);
-const serverLabs=entries().filter(e=>e.s.id==='server');
+const serverLabs=entries().filter(e=>e.s.id==='server'&&!extraFor(e));
 assert.equal(serverLabs.length,9);
 for(const e of serverLabs){
  const paths=workFiles(e).map(x=>x[1]);

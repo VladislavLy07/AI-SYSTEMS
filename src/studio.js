@@ -66,7 +66,7 @@ function workDownloads(e){
  const reports=files.filter(([,path])=>/\.(docx|pdf)$/i.test(path));
  const sources=files.filter(f=>!reports.includes(f));
  return '<section class="panel work-downloads" tabindex="-1"><h2>Материалы</h2>'+
- (reports.length?'<div class="actions">'+documentButtons(reports)+'</div><p class="muted">В отчёте сохранены исходные результаты.</p>':'')+
+ (reports.length?'<div class="actions">'+documentButtons(reports)+'</div><p class="muted">Word доступен отдельно от исходников.</p>':'')+
  (sources.length?'<div class="actions">'+documentButtons(sources)+'</div>':'')+'</section>';
 }
 const faculty=Object.fromEntries(SUBJECTS.map(s=>[s.id,s.teacher]));
@@ -89,7 +89,7 @@ function overview(){
  const works=listedWorks(s);
  const title=s.id==='vmip'?'Информационный компас':s.id==='std'?'Разработка и стандартизация ПО и ИТ':s.id==='pe'?'Физическая культура':s.title;
  return '<a class="campus-tile" href="'+(works.length===1?works[0].route:routeFor(s))+'" title="'+esc(s.title)+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+glyphs[i]+'"/></svg><div><h2>'+esc(title)+'</h2><p>'+(s.id==='vmip'?'ВМИП · ':'')+nameLines(s)+'</p></div><span aria-hidden="true">→</span></a>'
- }).join('')+'</div>';
+ }).join('')+'</div>'+(typeof EMBEDDED==='undefined'?'<a class="tool" href="./study-downloads.html">Все отчёты Word · 45</a>':'');
 }
 function workMarkControls(e){
  const key=esc(workKey(e));
@@ -140,7 +140,7 @@ function serverEvidence(n){
 function subjectPage(s){
 
  const works=listedWorks(s);
- const archive=s.id==='server'?'delivery/server/AI_SYSTEMS_SIT.zip':s.folder?'exports/'+s.folder+'.zip':null;
+ const archive=s.id==='iis'?'delivery/iis/AI_SYSTEMS_IIS.zip':s.id==='server'?'delivery/server/AI_SYSTEMS_SIT.zip':s.folder?'exports/'+s.folder+'.zip':null;
  const shared=s.id==='server'?[['Горбанёв Андрей Николаевич · полный отчёт · 13 стр. · PDF','delivery/academic/server/gorbanev-report.pdf'],['Гончаров Денис Сергеевич · сводный отчёт · Word','delivery/server/AI_SYSTEMS_SIT.docx'],['Архивная версия · C++','delivery/server/works/lab10.cpp'],['Архивная версия · HTTP','delivery/server/works/http.txt']]:s.id==='design'?[['Сводный проект · Word','delivery/academic/design/project-report.docx']]:s.id==='std'?[['Методичка и полный вариант · Word','modules/07-standards/variant-3.docx']]:[];
  if(s.id!=='db'&&archive&&Object.hasOwn(FILES,archive))shared.push([s.id==='server'?'Гончаров Денис Сергеевич · комплект с отчётом · ZIP':'Комплект предмета · ZIP',archive]);
  if(s.id==='pe')shared.push(['Справка ОФП / СМГ','docs/08-physical-education.md']);
@@ -148,8 +148,8 @@ function subjectPage(s){
   '<div class="page-heading"><h1>'+esc(s.title)+'</h1><p>'+nameLines(s)+'</p></div>'+
   (REHEARSAL[s.id]?'<div class="practice-actions"><button type="button" class="tool" data-rehearse>Репетиция защиты · '+REHEARSAL[s.id].length+' '+(s.id==='server'?'вопросов':'вопроса')+'</button>'+(s.id==='server'?defenseLink('Практикум','labs.html')+defenseLink('План защиты','guide.html'):'')+'</div>':'')+
   (s.id==='pe'?'<section class="panel"><h2>Подготовка к зачёту</h2><p>Отметьте, что уже уточнили у преподавателя.</p><div class="pe-list">'+['Группа ОФП или СМГ','Нормативы','Посещаемость','Дата зачёта','Нужна ли письменная работа'].map((t,i)=>'<label><input type="checkbox" data-pe="'+i+'" '+(readStore('pe'+i,false)?'checked':'')+'> '+t+'</label>').join('')+'</div></section>':'')+
-  (s.id==='db'?'<p class="db-caption">12 лабораторных · Microsoft Access · курсовая работа</p>':'')+
-  '<div class="campus-works'+(s.id==='db'?' db-works':'')+'">'+works.map(e=>'<a href="'+e.route+'"><small>'+(/^\d/.test(e.n)?'ЛР № '+e.n:e.n==='КР1'?'КР':e.n==='Демо'?'Практикум':esc(e.n))+'</small><strong>'+esc(e.title)+'</strong><span>→</span></a>').join('')+'</div>'+
+  (s.id==='pe'?'':'<p class="db-caption">'+esc(({db:'12 лабораторных · курсовая · практикум',iis:'ЛР № 1 · два дополнительных эксперимента',server:'47 заданий JavaScript · Node.js · Express · C++ · .NET',design:'5 лабораторных · 9 схем IDEF и Swim Lane',isit:'3 лабораторных · контрольная «Медпункт» · 38 файлов MySQL',std:'8 работ по варианту № 3',vmip:'Анализ текста и финансовые расчёты'})[s.id])+'</p>')+
+  taskList(s)+'<div class="campus-works'+(s.id==='db'?' db-works':'')+'">'+works.map(e=>'<a href="'+e.route+'"><small>'+(/^\d/.test(e.n)?'ЛР № '+e.n:e.n==='КР1'?'КР':e.n==='Демо'?'Практикум':esc(e.n))+'</small><strong>'+esc(e.title)+'</strong><span>→</span></a>').join('')+'</div>'+
   (shared.length?(s.id==='pe'?'<div class="actions">'+documentButtons(shared)+'</div>':'<details class="panel resources"><summary>Общий архив предмета</summary><div class="actions">'+documentButtons(shared)+'</div></details>'):'');
 }
 function applyTheme(toggle=false){let dark=readStore('theme','light')==='dark';if(toggle){dark=!dark;writeStore('theme',dark?'dark':'light')}document.documentElement.dataset.theme=dark?'dark':'light';const button=document.getElementById('shellTheme');if(button){button.setAttribute('aria-label',dark?'Светлая тема':'Тёмная тема');button.title=button.getAttribute('aria-label');button.innerHTML=dark?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 15.1A8.5 8.5 0 0 1 8.9 4 8.5 8.5 0 1 0 20 15.1Z"/></svg>'}}
@@ -161,7 +161,7 @@ function renderStudio(){
   C.querySelectorAll('[data-pe]').forEach(box=>box.onchange=()=>writeStore('pe'+box.dataset.pe,box.checked));
  }else if(tab==='labs'){C.innerHTML=subjectPage(SUBJECTS.find(s=>s.id===subject));bindRehearsal(C,subject)}
  else return false;
- bindFiles();return true;
+ bindTaskList(C);bindFiles();return true;
 }
 function initStudio(){
  applyTheme();const theme=document.getElementById('shellTheme');if(theme)theme.onclick=()=>applyTheme(true);
@@ -197,11 +197,12 @@ function setupFinder(){
  const sections=[];
  const subjects=allSubjects().map(s=>({title:s.id==='vmip'?'Информационный компас':s.title,meta:faculty[s.id],alias:s.title+' '+s.teacher+' '+s.short,href:routeFor(s)}));
  const works=entries().filter(hasWork).map(e=>({title:workTitle(e),meta:e.s.title+' · '+faculty[e.s.id],href:e.route,detail:e.detail,labNumber:e.n,alias:[e.s.short,e.s.id==='server'?'СИТ '+serverCases[e.n]?.[0]:'',subjectInitials[SUBJECTS.indexOf(e.s)],e.s.teacher,e.s.id].join(" ")}));
- const catalog=[...subjects,...works.filter(w=>w.href!=='#/vmip/demo/0')];
+ const catalog=[...subjects,...works.filter(w=>w.href!=='#/vmip/demo/0'),...SUBJECTS.flatMap(taskIndex)];
  function group(label,items){
   if(!items.length)return '';
   return '<h3>'+esc(label)+'</h3>'+items.map(item=>{
    const text='<span><b>'+esc(item.title)+'</b><small>'+esc(item.meta)+'</small></span>';
+   if(item.task)return '<button data-task="'+esc(item.task)+'">'+text+'</button>';
    if(item.caseId)return '<button data-case-id="'+esc(item.caseId)+'">'+text+'</button>';
    return item.file?'<button data-download="'+esc(item.file)+'">'+text+'</button>':
                     '<a href="'+esc(item.href)+'">'+text+'</a>';
@@ -232,6 +233,7 @@ function setupFinder(){
   const item=event.target.closest('a,button');
   if(!item)return;
   dialog.close();
+  if(item.dataset.task)openTask(item.dataset.task);
   if(item.dataset.download)dlFile(item.dataset.download);
   
  };
@@ -264,11 +266,53 @@ function workBrief(e){
  if(!goal)return '';
  const report=workFiles(e).find(([,path])=>path.endsWith('.docx'));
  const id=e.s.id;
- const mode=id==='db'&&+e.n<=8?'Модель Access':
+ const mode=extraFor(e)?.[4]||(id==='db'&&+e.n<=8?'Модель Access':
    id==='isit'?'Результаты MySQL':
    id==='db'&&e.n!=='Демо'?'SQL · примеры запросов':
    id==='server'&&+e.n>=8?'Журнал HTTP':
-   id==='design'||(id==='std'&&['1.4','3'].includes(e.n))?'Разбор проекта':'В браузере';
+   id==='design'||(id==='std'&&['1.4','3'].includes(e.n))?'Разбор проекта':'В браузере');
  return '<section class="work-brief"><div><h2>Цель работы</h2><span>'+mode+'</span></div><p>'+esc(goal)+'</p>'+
  (report?documentButtons([['Скачать Word · DOCX',report[1]]]):'')+'</section>';
+}
+
+// Search individual tasks without renumbering laboratory work or saved progress.
+function taskIndex(s){
+ return listedWorks(s).flatMap(e=>{
+  const js=s.id==='server'&&JS_LABS.find(l=>l.n===Number(e.n));
+  const sql=ACADEMIC_EXAMPLES[s.id+':'+e.n]?.examples;
+  const access=s.id==='db'&&Object.keys(ACCESS_DATA.queries[e.n]||{});
+  const names=js?js.tasks.map(([n,t])=>n+' · '+t):sql?sql.map((x,i)=>queryCaption(x,i,e)):access||[];
+  return names.map((title,i)=>({title,meta:s.short+' · '+workTitle(e),labNumber:e.n,alias:s.id+' '+s.title,
+   task:[s.id,e.i,js?'js':sql?'sql':'access',i].join('/')}))
+ });
+}
+function openTask(key){
+ const [id,labIndex,kind,index]=key.split('/');
+ setRoute(id,'demo',Number(labIndex));
+ const control=kind==='js'?document.querySelector('[data-exact="'+index+'"]'):document.querySelector(kind==='sql'?'#engineering-query':'#db-query');
+ if(!control)return;
+ if(kind==='js')control.click();
+ else{
+  control.selectedIndex=Number(index);
+  control.dispatchEvent(new Event('change',{bubbles:true}));
+  if(kind==='sql')document.querySelector('#engineering-sql').closest('details').open=true;
+ }
+ control.focus({preventScroll:true});
+ control.scrollIntoView({block:'center'});
+}
+function taskList(s){
+ if(!['db','server','isit'].includes(s.id))return '';
+ const tasks=taskIndex(s);
+ return '<details class="panel task-index"><summary>Задания и запросы · '+tasks.length+'</summary><label>Поиск внутри предмета<input type="search" placeholder="Название или номер задания"></label><p role="status"></p><div>'+tasks.map(x=>'<button type="button" class="tool" data-task="'+x.task+'"><small>'+esc(x.meta)+'</small>'+esc(x.title)+'</button>').join('')+'</div></details>';
+}
+function bindTaskList(root){
+ const list=root.querySelector('.task-index');
+ if(!list)return;
+ const input=list.querySelector('input'),items=[...list.querySelectorAll('button')];
+ list.onclick=event=>{const task=event.target.closest('[data-task]');if(task)openTask(task.dataset.task)};
+ input.oninput=()=>{
+  const q=normalizeFinder(input.value);
+  for(const item of items)item.hidden=!!q&&!finderMatches(q,item.textContent);
+  list.querySelector('p').textContent='Найдено заданий и запросов — '+items.filter(x=>!x.hidden).length;
+ };
 }

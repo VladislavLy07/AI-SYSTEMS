@@ -19,7 +19,7 @@ with sync_playwright() as pw:
     p.on('pageerror',lambda error:errors.append(str(error)))
     p.goto(url)
     works=p.evaluate("SUBJECTS.flatMap(s=>listedWorks(s).map(e=>[e.route,workFiles(e).find(x=>x[1].endsWith('.docx'))[1]]))")
-    assert len(set(f for r,f in works))==len(works)==42
+    assert len(set(f for r,f in works))==len(works)==45
     for width in [360,1366]:
         p.set_viewport_size(dict(width=width,height=820))
         for route,path in works:
@@ -34,9 +34,43 @@ with sync_playwright() as pw:
                 before=case.locator('p').inner_text()
                 case.locator('select').select_option(index=1)
                 assert before!=case.locator('p').inner_text()
+            if route=='#/iis/demo/0':
+                assert '358' in p.locator('#clean-compare').inner_text()
+            if route=='#/iis/demo/2':
+                assert '24 из 30' in p.locator('#modelPane').inner_text()
+                p.fill('#iris-0','')
+                assert 'Укажите' in p.locator('#extra-result').inner_text()
+            if route=='#/iis/demo/3':
+                assert '117' in p.locator('#extra-result').inner_text()
+                p.fill('#ticket-0','24')
+                assert '111' in p.locator('#extra-result').inner_text()
+            if route=='#/server/demo/9':
+                for value,expected in [('90','1.5'),('-1','400'),('abc','404')]:
+                    p.fill('#http-minutes',value)
+                    assert expected in p.locator('#extra-result').inner_text()
             if width==360:
                 with p.expect_download() as download:link.click()
                 with zipfile.ZipFile(download.value.path()) as archive:
                     assert archive.testzip() is None and 'word/document.xml' in archive.namelist()
+    for course,total in [('db',62),('server',47),('isit',38)]:
+        p.evaluate("id=>setRoute(id,'labs',0)",course)
+        assert p.locator('.task-index button').count()==total
+        p.locator('.task-index summary').click()
+        p.fill('.task-index input','неттакогозадания')
+        assert p.locator('.task-index button:visible').count()==0
+        p.fill('.task-index input','')
+        keys=p.locator('.task-index button').evaluate_all("bs=>bs.map(b=>b.dataset.task)")
+        for key in keys:
+            p.evaluate('key=>openTask(key)',key)
+            kind,i=key.split('/')[-2:]
+            if kind=='js':
+                assert p.locator('#exact-'+i).is_visible()
+                assert not p.locator('#exact-'+i).inner_text().startswith('Ошибка')
+            else:
+                assert p.locator('#engineering-query' if kind=='sql' else '#db-query').evaluate('e=>e.selectedIndex')==int(i)
+    p.click('#globalSearch')
+    p.fill('#findText','бисекции')
+    p.locator('#matches [data-task]').first.click()
+    assert p.locator('#exact-3').is_visible()
     assert not errors,errors
-    print('PASS 42 individual Word reports and 84 views')
+    print('PASS 45 individual Word reports and 90 views')

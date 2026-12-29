@@ -172,6 +172,7 @@ function enhanceModel(C,e){
 function inputs(C){return [...C.querySelectorAll('input[id],select[id]')].filter(el=>!['labSelect','stageDays','sampleName'].includes(el.id)&&el.type!=='file')}
 function readResult(C,e){
  const pick=sel=>{const el=C.querySelector(sel);return (el?.innerText||el?.textContent||'').trim()};
+ if(extraFor(e))return pick('#extra-result');
  if(e.s.id==='server'&&C.querySelector('#exResult'))return pick('#exResult');
  if(e.s.id==='vmip'&&C.querySelector('.word-study:not([hidden])'))return 'Слов: '+pick('#words')+' · Уникальных: '+pick('#unique')+' · Предложений: '+pick('#sentences');
  if(C.querySelector('#access-output'))return pick('#access-output');
@@ -230,6 +231,13 @@ function academicLive(C,e){
    if(!input.checkValidity())throw Error('Укажите границу от 0,01 ч');
    result=academicClean(DATA.raw,input.valueAsNumber);
    const replaced=result.missing+result.invalid,valid=result.rows.length-replaced;
+   let comparison=C.querySelector('#clean-compare');
+   if(!comparison){comparison=document.createElement('section');comparison.id='clean-compare';comparison.className='panel';C.insertBefore(comparison,baseline)}
+   const omitted=new Set(result.changes.filter(x=>x[1].startsWith('Вне диапазона')).map(x=>x[0]));
+   const kept=result.rows.filter(x=>!omitted.has(x.id));
+   const summary=rows=>[rows.length,(rows.reduce((s,x)=>s+x.hours,0)/rows.length).toFixed(3)];
+   comparison.innerHTML='<h3>Два способа обработки аномалий</h3><p>В обоих случаях удалён точный дубль и заполнены пропуски. Сравните влияние замены и удаления недопустимых значений на среднее время.</p>'+table(['Способ','Строк','Среднее, ч'],[['Замена медианой',...summary(result.rows)],['Удаление аномалий',...summary(kept)]]);
+
    trace.innerHTML='<h3>Как изменились строки</h3><p>Медиана рассчитана по '+valid+' допустимым значениям. Заменено длительностей — '+replaced+'. Удалено дублей — '+result.duplicates+'.</p>'+table(headers,result.changes.slice(0,8))+(result.changes.length>8?'<details><summary>Остальные изменения ('+(result.changes.length-8)+')</summary>'+table(headers,result.changes.slice(8))+'</details>':'');
    changesCSV.disabled=false;out.removeAttribute('data-invalid');
    out.innerHTML=metrics([['До очистки',DATA.raw.length],['После',result.rows.length],['Дубли',result.duplicates],['Медиана',fmt(result.median)],['Пропуски',result.missing],['Вне диапазона',result.invalid]])+(result.unique?'':notice('Остались повторяющиеся ID'))+studyBars(result.summary.map(r=>[r[0],r[2]]),'Средняя длительность по категориям, ч')+table(['Категория','N','Среднее, ч','Мин.','Макс.'],result.summary.map(r=>[r[0],r[1],...r.slice(2).map(fmt)]));button.disabled=false}catch(err){result=null;trace.replaceChildren();changesCSV.disabled=true;out.dataset.invalid="true";out.textContent=err.message;button.disabled=true}};
@@ -386,7 +394,8 @@ function engineeringExamples(container, exampleSet, e){
 function labExecution(e,examples){
  const subject=e.s.id,n=e.n;
  let mode='Учебная демонстрация',steps='Измените входные данные, если доступны поля, и изучите результат.',code='',source='';
- if(examples){
+ if(extraFor(e)){mode=extraFor(e)[4];steps=extraFor(e)[5]}
+ else if(examples){
   mode=subject==='isit'?'Сохранённый вывод MySQL · запуск отдельно':'SQL · сохранённый вывод / локальный SQLite';
   steps=subject==='isit'?'Выберите точный запрос, прочитайте SQL, сравните сохранённый результат. Для фактического выполнения необходим MySQL.':'Выберите запрос. SQL виден сразу. На GitHub Pages результат сохранённый; локальный backend выполняет запрос с подключённой базой.';
  }else if(subject==='iis'&&n==='1'){
@@ -395,7 +404,7 @@ function labExecution(e,examples){
   mode='Выполняется JavaScript в браузере';steps='Введите параметры в редактируемый пример. Ниже доступны все пункты выбранной ЛР: запуск, исходный код и отдельный результат. Автоматический прогон выполняет тот же набор функций.';source='modules/06-server/lab-solutions.js';
  }else if(subject==='server'){
   mode='Сохранённые испытания · запуск сервера локально';
-  steps=n==='8'?'Сервер использует каталог web с файлами 1.1.html, 1.2.html и изображениями images/drink.jpg и images/sushi.jpg. Эти ресурсы в приложенном PDF отсутствуют. При наличии папки web запустите node lab8.cjs и откройте http://127.0.0.1:8088/.':n==='9'?'Распакуйте проект Express. В папке проекта выполните npm ci, затем npm start. Откройте http://127.0.0.1:3000/#api, создайте заявку через POST и найдите её через GET. На сайте доступны предпросмотр страницы и сохранённые проверки.':'В Linux выполните g++ -std=c++17 socket10.cpp -o sit10 и запустите ./sit10. Откройте http://127.0.0.1:8000/demo?lab=10 и проверьте метод и путь.';
+  steps=n==='8'?'Сервер использует каталог web с файлами 1.1.html, 1.2.html и изображениями images/drink.jpg и images/sushi.jpg. В полном ZIP по СИТ эти ресурсы находятся в папке web. Распакуйте архив, запустите node lab8.cjs и откройте http://127.0.0.1:8088/.':n==='9'?'Распакуйте проект Express. В папке проекта выполните npm ci, затем npm start. Откройте http://127.0.0.1:3000/#api, создайте заявку через POST и найдите её через GET. На сайте доступны предпросмотр страницы и сохранённые проверки.':'В Linux выполните g++ -std=c++17 socket10.cpp -o sit10 и запустите ./sit10. Откройте http://127.0.0.1:8000/demo?lab=10 и проверьте метод и путь.';
   source=n==='8'?'delivery/server/works/lab8.cjs':n==='9'?'delivery/server/defense/server.js':'delivery/academic/server/socket10.cpp';
  }else if(subject==='std'&&e.i<3){
   mode='Выполняется JavaScript в браузере';steps='Выберите этап и измените длительность. Прямой проход рассчитывает ранние даты, обратный — поздние даты и резерв. Таблица и диаграмма обновляются.';code=calculatePlan.toString();source='modules/07-standards/schedule.py';
@@ -423,7 +432,7 @@ function demo(s){
  const related=listedWorks(s),at=related.findIndex(x=>x.i===e.i);
  const needed=s.id==='std'?'modules/07-standards/solutions.json':s.id==='design'&&e.i<3?'delivery/academic/design/design-lr'+e.n+'.html':null;
  const durations=readStore('planDurations',null);if(e.s.id==='std'&&e.i<3&&Array.isArray(durations)&&durations.length===workingPlan.length)durations.forEach((v,i)=>{if(Number.isInteger(v)&&v>0&&v<=365)workingPlan[i].dur=v});
- const label=e.n==='Курсовая'?'Курсовая работа':e.n==='КР1'?'Контрольная · вариант № 9':e.n==='Демо'?(s.id==='db'?'Дополнительный практикум':'Самостоятельный проект'):/^\d/.test(e.n)?'Лабораторная работа № '+e.n:faculty[s.id];
+ const label=extraFor(e)?'Дополнительная работа':e.n==='Курсовая'?'Курсовая работа':e.n==='КР1'?'Контрольная · вариант № 9':e.n==='Демо'?(s.id==='db'?'Дополнительный практикум':'Самостоятельный проект'):/^\d/.test(e.n)?'Лабораторная работа № '+e.n:faculty[s.id];
  C.innerHTML='<div class="study-work"><aside class="study-guide panel"><header><span>'+esc(label)+'</span><h1>'+esc(e.title)+'</h1><p>'+(/^\d/.test(e.n)?nameLines(s):esc(s.id==='vmip'?'ВМИП':s.short))+'</p></header>'+
  (related.length>1?'<nav class="lab-navigation" aria-label="Выбор лабораторной"><label>Открытая работа <select id="work-nav">'+related.map(x=>'<option value="'+esc(x.route)+'" '+(x.i===e.i?'selected':'')+'>'+esc((/^\d/.test(x.n)?'№ '+x.n+' · ':'')+x.title)+'</option>').join('')+'</select></label><div class="lab-neighbours">'+(at>0?actionLink('← Предыдущая',related[at-1].route,'tool'):'')+(at+1<related.length?actionLink('Следующая →',related[at+1].route,'tool'):'')+'</div></nav>':'')+
  workBrief(e)+
@@ -459,7 +468,8 @@ function demo(s){
   }
   load();return;
  }
- if(s.id==='db'&&+e.n>=1&&+e.n<=8)accessLab(pane,e);
+ if(extraFor(e))extraPractice(pane,e);
+ else if(s.id==='db'&&+e.n>=1&&+e.n<=8)accessLab(pane,e);
  else if(examples)engineeringExamples(pane,examples,e);
  else if(s.id==='vmip'&&lab===0)compassStudy(pane);
  else legacyDemo(s,pane);
@@ -552,4 +562,47 @@ function projectCase(pane,e){
  select.onchange=()=>{box.querySelector('p').textContent=choices[select.selectedIndex][1]};
  select.onchange();
  pane.prepend(box);
+}
+
+function extraPractice(pane,e){
+ const name=e.n;
+ pane.innerHTML='<section class="panel"><h2>'+esc(e.title)+'</h2><div class="extra-input"></div><div id="extra-result" aria-live="polite"></div></section>';
+ const box=pane.querySelector('.extra-input'),result=pane.querySelector('#extra-result');
+ if(name==='Ирисы'){
+  const {centers,sd,test}=irisModel,labels=['setosa','versicolor','virginica'];
+  function predict(x){
+   const distances=centers.map(c=>c.reduce((sum,v,i)=>sum+((v-x[i])/sd[i])**2,0));
+   return {distances,index:distances.indexOf(Math.min(...distances))};
+  }
+  const matrix=labels.map(()=>[0,0,0]);
+  for(const sample of test)matrix[sample[4]][predict(sample).index]++;
+  const correct=matrix.reduce((s,row,i)=>s+row[i],0);
+  box.innerHTML='<p>Выберите контрольное наблюдение или измените размеры цветка в сантиметрах. Побеждает класс с наименьшим квадратом расстояния до центра после стандартизации.</p><label>Наблюдение<select id="iris-row">'+test.map((x,i)=>'<option value="'+i+'">'+(i+1)+' · '+labels[x[4]]+'</option>').join('')+'</select></label><div class="model-fields">'+['Длина чашелистика','Ширина чашелистика','Длина лепестка','Ширина лепестка'].map((s,i)=>numberField('iris-'+i,s,1,0.01)).join('')+'</div>';
+  const fields=[...box.querySelectorAll('input')],select=box.querySelector('select');
+  pane.querySelector('section').insertAdjacentHTML('beforeend','<h3>Контрольная выборка · '+correct+' из '+test.length+' ('+Math.round(correct/test.length*100)+' %)</h3><p>Строки обозначают фактический вид, столбцы — прогноз. Изменения выше влияют только на один пробный расчёт.</p>'+table(['Вид',...labels],matrix.map((row,i)=>[labels[i],...row])));
+  function calc(){
+   const x=fields.map(f=>f.valueAsNumber);
+   if(fields.some(f=>!f.checkValidity()||f.valueAsNumber>100)){result.textContent='Укажите размеры от 0,01 до 100 см.';return}
+   const r=predict(x),source=test[select.selectedIndex];
+   result.innerHTML='<h3>Прогноз · '+labels[r.index]+'</h3><p>'+(x.every((v,i)=>v===source[i])?(source[4]===r.index?'Совпадает с контрольным классом.':'Ошибка классификации. Фактический вид — '+labels[source[4]]+'.'):'Собственные измерения. Фактический вид неизвестен.')+'</p>'+table(['Класс','Квадрат расстояния'],labels.map((v,i)=>[v,r.distances[i].toFixed(4)]));
+  }
+  fields.forEach(f=>f.oninput=calc);
+  select.onchange=()=>{fields.forEach((f,i)=>f.value=test[select.selectedIndex][i]);calc()};select.onchange();
+ }else if(name==='Prolog'){
+  box.innerHTML='<p>Просроченной считается открытая заявка старше 24 часов. Время закрытых заявок входит в общую сумму.</p><div class="model-fields">'+[30,12,48,27].map((v,i)=>numberField('ticket-'+i,'Заявка '+('abcd'[i])+' · часы',v,0,1)).join('')+'</div><label><input type="checkbox" id="closed-c" checked> Заявка c закрыта</label>';
+  box.oninput=()=>{
+   const inputs=[...box.querySelectorAll('input[type=number]')],x=inputs.map(f=>f.valueAsNumber);
+   if(inputs.some(f=>!f.checkValidity()||f.valueAsNumber>1000000)){result.textContent='Введите целые часы от 0 до 1 000 000.';return}
+   const late=x.map((v,i)=>v>24&&(i!==2||!box.querySelector('#closed-c').checked)?'abcd'[i]:'').filter(Boolean);
+   result.innerHTML=metrics([['Просрочены',late.join(', ')||'Нет'],['Уровень a',x[0]>24?'urgent':'regular'],['Всего часов',x.reduce((s,v)=>s+v,0)]])+'<pre class="code">late(X) :- ticket(X,H), H &gt; 24, not(closed(X)).</pre>';
+  };box.oninput();
+ }else{
+  box.innerHTML='<p>Модель маршрута /hours/{minutes:int}. Попробуйте 90, −1 и abc. Запрос не отправляется на сервер.</p><label>Минуты<input id="http-minutes" value="90" maxlength="24"></label>';
+  box.oninput=()=>{
+   const raw=box.querySelector('input').value.trim(),v=Number(raw);
+   const ok=/^[+-]?[0-9]+$/.test(raw)&&v>=-2147483648&&v<=2147483647;
+   const reply=!ok?'404 · маршрут не найден':v<0?'400 · отрицательное время':'200 · application/xml\n<duration>\n  <hours>'+Number((v/60).toFixed(8))+'</hours>\n</duration>';
+   result.innerHTML='<pre class="code">'+esc('GET /hours/'+encodeURIComponent(raw)+'\n'+reply)+'</pre><p>Дробные значения в модели округляются до восьми знаков.</p>';
+  };box.oninput();
+ }
 }

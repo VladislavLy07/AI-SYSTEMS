@@ -630,3 +630,11 @@ body:has(.figure-view[open]){overflow:hidden}
 @media print{#main .work-brief .tool{display:none}}
 #main .project-case select{display:block;width:100%;min-width:0;margin:8px 0 12px}
 #main .project-case p{line-height:1.5;margin:0}
+#main .task-index summary{color:var(--campus);font-weight:600;cursor:pointer}
+#main .task-index label{display:block;margin:12px 0}
+#main .task-index>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:8px;max-height:52vh;overflow:auto}
+#main .task-index button{display:block;text-align:left;white-space:normal;height:auto;padding:12px;line-height:1.45}
+#main .task-index button[hidden]{display:none}
+#main .task-index small{display:block;font-size:12px;color:var(--campus);margin-bottom:4px}
+#main .extra-input select,#main .extra-input input:not([type=checkbox]){width:100%;margin:6px 0 12px}
+#main .extra-input input[type=checkbox]{width:auto}

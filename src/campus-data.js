@@ -69,3 +69,23 @@ const workGoals={
   3:'Разобрать, как ISO/IEC TR 15846:1998 описывает процессы управления конфигурацией программного обеспечения.'
  }
 };
+
+// Additional work from the submitted source bundles. Existing route indices stay stable.
+const extras={
+ iris:['iis','Ирисы','Классификация ирисов','Определить вид цветка по четырём измерениям и проверить точность на 30 контрольных наблюдениях.','Python · ближайший центр','Скачайте ZIP и запустите python classifier.py с pandas и numpy. Сравните матрицу с результатом в браузере.'],
+ rules:['iis','Prolog','Правила обработки обращений','Проверить, как время, статус и рекурсия влияют на список просроченных заявок и сумму часов.','Модель Turbo Prolog','В Turbo Prolog откройте rules.pro и выполните goal. В браузере та же логика реализована на JavaScript.'],
+ hours:['server','.NET','Перевод минут в часы · XML','Разобрать GET-запрос и проверить, как ASP.NET Core возвращает часы в формате XML.','Модель .NET 8','Распакуйте ZIP и выполните dotnet run --project net --urls http://127.0.0.1:5060 в среде .NET SDK 8. Сравните /hours/90 с моделью.']
+};
+for(const [file,[id,n,title,goal]] of Object.entries(extras)){
+ SUBJECTS.find(s=>s.id===id).labs.push([n,title,goal]);
+ workGoals[id][n]=goal;
+ registerReport(id,n,file);
+ const path='delivery/academic/'+id+'/'+file+'.zip';
+ FILES[path]={subject:id,name:file+'.zip',encoding:'base64',mime:'application/zip'};
+ ACADEMIC_FILES[id][n].push(['Исходники · ZIP',path]);
+}
+const extraFor=e=>Object.values(extras).find(([id,n])=>id===e.s.id&&n===e.n);
+FILES['delivery/server/inches.html']??={subject:'server',name:'inches.html',mime:'text/html',encoding:'base64'};
+if(!ACADEMIC_FILES.server['3'].some(x=>x[1]==='delivery/server/inches.html'))
+ ACADEMIC_FILES.server['3'].push(['Задание 3.1 · HTML','delivery/server/inches.html']);
+const irisModel={"centers": [[5.005, 3.4225000000000003, 1.48, 0.255], [5.9325, 2.785, 4.2025, 1.3074999999999999], [6.63, 3.0, 5.5725, 2.0100000000000002]], "sd": [0.8464255871072212, 0.43536825585621525, 1.758914071660294, 0.7515805008777968], "test": [[4.6, 3.2, 1.4, 0.2, 0], [7.7, 2.6, 6.9, 2.3, 2], [5.5, 2.5, 4.0, 1.3, 1], [4.6, 3.4, 1.4, 0.3, 0], [6.3, 2.5, 4.9, 1.5, 1], [6.2, 2.8, 4.8, 1.8, 2], [5.8, 4.0, 1.2, 0.2, 0], [6.9, 3.1, 5.4, 2.1, 2], [6.6, 2.9, 4.6, 1.3, 1], [4.6, 3.6, 1.0, 0.2, 0], [6.0, 2.7, 5.1, 1.6, 1], [5.8, 2.7, 5.1, 1.9, 2], [4.9, 3.1, 1.5, 0.1, 0], [5.9, 3.2, 4.8, 1.8, 1], [4.8, 3.4, 1.6, 0.2, 0], [6.3, 3.3, 6.0, 2.5, 2], [6.3, 2.3, 4.4, 1.3, 1], [5.5, 3.5, 1.3, 0.2, 0], [6.4, 3.2, 5.3, 2.3, 2], [6.4, 2.8, 5.6, 2.2, 2], [5.5, 2.4, 3.8, 1.1, 1], [4.9, 3.0, 1.4, 0.2, 0], [6.3, 3.3, 4.7, 1.6, 1], [5.6, 2.8, 4.9, 2.0, 2], [5.6, 2.7, 4.2, 1.3, 1], [5.4, 3.4, 1.7, 0.2, 0], [6.9, 3.2, 5.7, 2.3, 2], [5.0, 3.4, 1.5, 0.2, 0], [5.5, 2.6, 4.4, 1.2, 1], [6.0, 2.2, 5.0, 1.5, 2]]};
