@@ -12,7 +12,7 @@ function activityHistory(){
  return Array.isArray(value)?value.filter(item=>item&&typeof item.route==='string'&&typeof item.kind==='string'):[];
 }
 function nav(){
- queueMicrotask(()=>{document.title=($('#main h1')?.textContent||'Прикладная информатика')+' · ДГТУ'});
+ queueMicrotask(()=>{document.title=($('#main h1')?.textContent||'Business Informatics')+' · ДГТУ'});
 }
 function logActivity(kind,label,route,file){
  const item={kind,label,route,file,time:new Date().toISOString()};
@@ -84,7 +84,7 @@ const glyphs=[
 ];
 function overview(){
  const waves=Array.from({length:32},(_,i)=>'<path d="M0 '+(110-i*1.6)+' C130 '+(155-i*4)+' 162 '+(-98+i*6)+' 285 '+(62+i*2)+' S440 '+(120-i*6)+' 530 '+(10+i*3)+'"/>').join('');
- return '<section class="campus-hero"><div><p>ВОЗПИ-31 &nbsp; / &nbsp; 3 курс</p><h1>Прикладная информатика</h1></div><svg aria-hidden="true" viewBox="0 0 530 160" fill="none" stroke="currentColor" stroke-width="1">'+waves+'</svg></section>'+
+ return '<section class="campus-hero"><div><p>ВОЗПИ-31 &nbsp; / &nbsp; 3 курс</p><h1>Business Informatics</h1></div><svg aria-hidden="true" viewBox="0 0 530 160" fill="none" stroke="currentColor" stroke-width="1">'+waves+'</svg></section>'+
  '<div class="campus-list">'+allSubjects().map((s,i)=>{
  const works=listedWorks(s);
  const title=s.id==='vmip'?'Информационный компас':s.id==='std'?'Разработка и стандартизация ПО и ИТ':s.id==='pe'?'Физическая культура':s.title;
